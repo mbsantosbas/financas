@@ -19,5 +19,29 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
+ ],
+ "shortcuts": [
+  {
+   "name": "Lançar gasto",
+   "short_name": "Lançar",
+   "url": "./#lancar",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Gastos do mês",
+   "short_name": "Gastos",
+   "url": "./#gastos",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
  ]
 }
