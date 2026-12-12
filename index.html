@@ -643,7 +643,7 @@ function showTab(t){if(!TABS.includes(t))t="mes";tab=t;document.querySelectorAll
   document.querySelectorAll("nav.bot button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#msel").style.display=(t==="mes"||t==="resumo")?"":"none";
   $("#ttl").textContent={mes:"Finanças do mês",resumo:"Resumo do mês",lancar:"Lançar gasto",metas:"Metas e guardado",simular:"Simular compra"}[t];
-  if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);render();window.scrollTo(0,0);if(t==="lancar")setTimeout(()=>$("#fV").focus(),60)}
+  if(location.hash!=="#"+t&&!/access_token|error=|type=/.test(location.hash))history.replaceState(null,"","#"+t);render();window.scrollTo(0,0);if(t==="lancar")setTimeout(()=>$("#fV").focus(),60)}
 document.querySelectorAll("nav.bot button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 $("#month").onchange=e=>{cur=e.target.value;restArm=false;try{localStorage.setItem("fin_cur",cur)}catch(_){}render()};
@@ -654,7 +654,7 @@ function fillMonths(){
 }
 function render(){try{if(tab==="mes")renderMes();else if(tab==="resumo")renderResumo();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
 let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebuild();fillMonths();fillDescs();render()})}
-showTab(location.hash.slice(1)||"mes");
+showTab(/access_token|error=/.test(location.hash)?"mes":(location.hash.slice(1)||"mes"));
 
 const SB_URL="https://toekanwxeppwjhopqprz.supabase.co",SB_KEY="sb_publishable_o4RQ2Qh33As-FUT6n9p5Wg_DMEjdVzA";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
