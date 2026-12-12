@@ -19,8 +19,8 @@
    PICTURE: the blue hero card with the big number and the month bar.
    COLOUR and TYPE: soft grey canvas, white cards, ultramarine for action, green for money kept, rose for Clarice. Inter.
    LAYOUT: one phone column (max 560px), sticky top bar, bottom tab bar with a raised + button. */
-:root{color-scheme:light;--bg:#f4f5f7;--card:#ffffff;--cardbg:#ffffff;--field:#ffffff;--ink:#0d0f14;--mut:#727887;--line:#e6e8ee;--soft:#f0f1f5;--ring:#e8ebf1;--ui:#0d0f14;--ui2:#5b616e;--on-ui:#ffffff;--acc:#15803d;--ela:#db2777;--save:#15803d;--warn:#d97706;--bad:#dc2626;--rev:#fffbeb;--sh:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
-:root.dark{color-scheme:dark;--bg:#000000;--card:#0e0e11;--cardbg:linear-gradient(180deg,#101013,#09090b);--field:#0f0f12;--ink:#ffffff;--mut:#8e8e96;--line:color-mix(in srgb,var(--ink) 7.5%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,transparent);--ring:#1d1d23;--ui:#ececf1;--ui2:#9d9da8;--on-ui:#0a0a0f;--ela:#ff7aa8;--save:#4ade80;--warn:#f5a524;--bad:#ff5a4e;--rev:rgba(245,165,36,.07);--sh:inset 0 1px 0 color-mix(in srgb,var(--ink) 5%,transparent)}
+:root{color-scheme:light;--bg:#f4f5f7;--card:#ffffff;--cardbg:#ffffff;--field:#ffffff;--ink:#0d0f14;--mut:#727887;--line:#e6e8ee;--soft:#f0f1f5;--ring:#e8ebf1;--ui:#0d0f14;--ui2:#5b616e;--on-ui:#ffffff;--acc:#1b7f3b;--ela:#c2255c;--save:#1b7f3b;--warn:#e67700;--bad:#e03131;--rev:#fffbeb;--sh:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
+:root.dark{color-scheme:dark;--bg:#000000;--card:#0e0e11;--cardbg:linear-gradient(180deg,#101013,#09090b);--field:#0f0f12;--ink:#ffffff;--mut:#8e8e96;--line:color-mix(in srgb,var(--ink) 7.5%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,transparent);--ring:#1d1d23;--ui:#ececf1;--ui2:#9d9da8;--on-ui:#0a0a0f;--ela:#f06595;--save:#51cf66;--warn:#fcc419;--bad:#ff6b6b;--rev:rgba(245,165,36,.07);--sh:inset 0 1px 0 color-mix(in srgb,var(--ink) 5%,transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -170,7 +170,7 @@ details.box .in{padding:0 16px 16px}
 .rcenter b{display:block;font-size:clamp(30px,9vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
 .rcenter i{font-style:normal;font-size:12.5px;color:var(--mut)}
 .rstatus{display:flex;justify-content:center;margin-top:8px}
-.rstatus span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:7px 14px;border-radius:20px;background:color-mix(in srgb,var(--sc) 13%,var(--card));color:var(--sc)}
+.rstatus span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:7px 14px;border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--sc) 18%,var(--card)),color-mix(in srgb,var(--sc) 7%,var(--card)));color:var(--sc);border:1px solid color-mix(in srgb,var(--sc) 22%,transparent)}
 .rstatus span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sc)}
 .pots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .pot{background:var(--cardbg);border:1px solid var(--line);box-shadow:var(--sh);border-radius:18px;padding:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
@@ -188,15 +188,15 @@ details.box .in{padding:0 16px 16px}
 .week{padding:14px 14px 10px}
 .wbars{display:flex;align-items:flex-end;gap:8px;height:96px;position:relative}
 .wbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.wbars i{width:100%;max-width:28px;border-radius:8px;background:var(--save);transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;min-height:3px}
-.wbars i.o{background:var(--bad)}.wbars i.z{background:var(--soft)}
+.wbars i{width:100%;max-width:28px;border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--save) 70%,#fff),var(--save));transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;min-height:3px}
+.wbars i.o{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 70%,#fff),var(--bad))}.wbars i.z{background:var(--soft)}
 @keyframes grow{from{transform:scaleY(0)}}
 .wbars .lim{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);opacity:.45}
 .wdays{display:flex;gap:8px;margin-top:6px}.wdays span{flex:1;text-align:center;font-size:11.5px;color:var(--mut);font-weight:600}.wdays span.t{color:var(--ink);font-weight:800}
 .wleg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:8px;gap:8px}
 .bub{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;margin:0 -2px}
 .bb{flex:0 0 94px;background:var(--cardbg);border:1px solid var(--line);box-shadow:var(--sh);border-radius:18px;padding:12px 6px;text-align:center;font:inherit;color:var(--ink);cursor:pointer}
-.bb svg{width:56px;height:56px;display:block;margin:0 auto 6px}
+.bb svg{width:56px;height:56px;display:block;margin:0 auto 6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.08))}
 .bb b{display:block;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bb span{font-size:11.5px;color:var(--mut)}
 .lnk{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;padding:0}
 .menu{background:var(--cardbg);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -231,7 +231,7 @@ details.box .in{padding:0 16px 16px}
 <path d="M150 22V278M22 150H278" style="stroke:var(--ring)" stroke-width="1"/>
 <g class="sweep"><path d="M150 150 L150 22 A128 128 0 0 1 260 86 Z" fill="url(#swg)"/><path d="M150 150 L150 22" style="stroke:var(--sc)" stroke-width="2" opacity=".7"/></g>
 <circle cx="150" cy="150" r="133" fill="none" style="stroke:var(--ring)" stroke-width="10"/>
-<circle id="rArc" cx="150" cy="150" r="133" fill="none" style="stroke:var(--sc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 150 150)"/>
+<circle id="rArc" cx="150" cy="150" r="133" fill="none" style="stroke:var(--sc);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--sc) 45%,transparent))" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 999" transform="rotate(-90 150 150)"/>
 <circle id="rDot" class="blip" cx="150" cy="150" r="7" style="fill:var(--sc)"/></svg>
 <div class="rcenter"><div><small id="rTop">pode gastar hoje</small><b class="num" id="rToday">—</b><i id="rSub"></i></div></div></div>
 <div class="rstatus"><span id="rStatus">—</span></div>
@@ -540,9 +540,9 @@ nav.bot .add{color:var(--ink)}
 <script>
 {
 const CATS=["Alimentação","Bebidas","Saídas e lazer","Transporte","Casa e contas","Compras","Saúde e cuidados","Outros"];
-const CCOL={"Alimentação":"#f97316","Bebidas":"#eab308","Saídas e lazer":"#8b5cf6","Transporte":"#3b82f6","Casa e contas":"#14b8a6","Compras":"#ec4899","Saúde e cuidados":"#22c55e","Outros":"#94a3b8"};
+const CCOL={"Alimentação":"#e8590c","Bebidas":"#d99a0b","Saídas e lazer":"#6741d9","Transporte":"#1971c2","Casa e contas":"#0c8599","Compras":"#c2255c","Saúde e cuidados":"#2f9e44","Outros":"#748093"};
 const POT={"Alimentação":"need","Transporte":"need","Casa e contas":"need","Saúde e cuidados":"need","Outros":"need","Bebidas":"want","Saídas e lazer":"want","Compras":"want"};
-const POTS={need:{n:"Necessidades",ic:"🧺",c:"#3b82f6"},want:{n:"Desejos",ic:"🎉",c:"#8b5cf6"},save:{n:"Guardar",ic:"🎯",c:"#15803d"}};
+const POTS={need:{n:"Necessidades",ic:"🧺",c:"#1971c2"},want:{n:"Desejos",ic:"🎉",c:"#6741d9"},save:{n:"Guardar",ic:"🎯",c:"#1b7f3b"}};
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const RX_BEB=/bebida|cerveja|chopp|\bbar\b|adega|drink|whisk|vodka|vinho|ze delivery|tabacaria|conveniencia/;
 const RX_STREAM=/netflix|hbo|spotify|disney|prime video|youtube|globoplay|crunchy|deezer|max\b|paramount|apple/;
@@ -710,7 +710,7 @@ function renderGastos(){
   $("#budget").innerHTML=(W>1?'<p class="mut" style="font-size:12px;margin:0 0 4px">Este mês junta '+W+' faturas: valores por mês (÷'+W+').</p>':'')+(arr.map(x=>{const mx=Math.max(x.v,x.l,1),over=x.l&&x.v>x.l;
     if(x.fixed)return '<div class="c" data-cat="__fixos"><div class="row"><span class="cic" style="background:color-mix(in srgb,var(--ink) 8%,transparent)">📌</span><b class="grow">Contas fixas<small class="mut" style="display:block;font-weight:500;font-size:12px">todo mês, fora do cartão</small></b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div><div class="its"></div></div>';
     return '<div class="c'+(over?' over':'')+(openCat===x.k?' open':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 22%,var(--card))">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
-    '<div class="bar"><i style="width:'+(x.v/mx*100)+'%;background:'+(over?'var(--bad)':col(x.k))+'"></i>'+(x.l?'<u style="left:calc('+(x.l/mx*100)+'% - 1px)"></u>':'')+'</div>'+
+    '<div class="bar"><i style="width:'+(x.v/mx*100)+'%;background:linear-gradient(90deg,'+(over?'var(--bad)':col(x.k))+',color-mix(in srgb,'+(over?'var(--bad)':col(x.k))+' 60%,#fff))"></i>'+(x.l?'<u style="left:calc('+(x.l/mx*100)+'% - 1px)"></u>':'')+'</div>'+
     '<button class="lim" data-lim>'+(x.l?(over?"passou "+fmt(x.v-x.l)+" · ":"resta "+fmt(x.l-x.v)+" · ")+"limite "+fmt(x.l)+(limits[x.k]>0?"":" (sugerido)"):"definir limite")+'</button><div class="its"></div></div>'}).join("")||'<p class="empty">Sem gastos neste mês.</p>');
   if(openCat){const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r){r.classList.add("open");fillCat(r,openCat)}}
   // lista
@@ -1129,7 +1129,7 @@ function renderHome(A,ds){
   $("#rStatus").textContent={ok:"No alvo · guardando "+split().save+"%",warn:potSp.want>potB.want?"Atenção · desejos passaram de "+split().want+"%":"Atenção · "+Math.round(used*100)+"% do mês usado",bad:"Fora do alvo · passou "+fmt0(-A.left)}[k];
   // potes
   const potTile=(p,b,sub,ratio)=>{const P=POTS[p],bc=p==="save"?(ratio>=1?P.c:"var(--warn)"):ratio>=1?"var(--bad)":ratio>=.85?"var(--warn)":P.c;
-    return '<button class="pot" data-goto="'+(p==="save"?"metas":"gastos")+'"><div class="ph"><span class="ic" style="background:color-mix(in srgb,'+P.c+' 15%,var(--card))">'+P.ic+'</span><span class="pc" style="background:color-mix(in srgb,'+P.c+' 14%,var(--card));color:'+P.c+'">'+split()[p]+'%</span></div><b class="num">'+b+'</b><small>'+sub+'</small><div class="pb"><i style="width:'+Math.min(100,Math.max(2,ratio*100))+'%;background:'+bc+'"></i></div><small style="margin-top:6px">'+P.n+'</small></button>'};
+    return '<button class="pot" data-goto="'+(p==="save"?"metas":"gastos")+'"><div class="ph"><span class="ic" style="background:color-mix(in srgb,'+P.c+' 15%,var(--card))">'+P.ic+'</span><span class="pc" style="background:color-mix(in srgb,'+P.c+' 14%,var(--card));color:'+P.c+'">'+split()[p]+'%</span></div><b class="num">'+b+'</b><small>'+sub+'</small><div class="pb"><i style="width:'+Math.min(100,Math.max(2,ratio*100))+'%;background:linear-gradient(90deg,'+bc+',color-mix(in srgb,'+bc+' 60%,#fff))"></i></div><small style="margin-top:6px">'+P.n+'</small></button>'};
   const nL=potB.need-potSp.need,wL=potB.want-potSp.want;
   $("#pots").innerHTML=potTile("need",fmt0(Math.max(0,nL)),nL>=0?"restam de "+fmt0(potB.need):"passou "+fmt0(-nL),potB.need?potSp.need/potB.need:0)+
     potTile("want",fmt0(Math.max(0,wL)),wL>=0?"restam de "+fmt0(potB.want):"passou "+fmt0(-wL),potB.want?potSp.want/potB.want:0)+
@@ -1143,7 +1143,7 @@ function renderHome(A,ds){
   for(const x of hot.slice(0,2)){const lim=limitOf(x.c,S)*W;L.push([cico(x.c),CCOL[x.c],x.c+" em "+Math.round(x.r*100)+"% do limite",x.r<1?"Restam "+fmt0(lim-catSp[x.c]):"Passou "+fmt0(catSp[x.c]-lim),"Ver","cat:"+x.c])}
   if(isNow&&credit()){const due=cardDue(),nd=new Date(new Date().getFullYear(),new Date().getMonth()+1,due),days=Math.ceil((nd-new Date())/864e5);if(days<=6)L.push(["💳","#3b82f6","Fatura vence dia "+due,"em "+days+" dia(s)","Ver","gastos"])}
   if(!L.length)L.push(["✅","#16a34a","Tudo certo por hoje","Continue lançando seus gastos","",""]);
-  $("#todo").innerHTML=L.slice(0,3).map(x=>'<button class="td" data-todo="'+esc(x[5])+'"><span class="ic" style="background:color-mix(in srgb,'+x[1]+' 15%,var(--card))">'+x[0]+'</span><span class="t"><b>'+esc(x[2])+'</b><small>'+esc(x[3])+'</small></span>'+(x[4]?'<span class="go">'+esc(x[4])+'</span>':'')+'</button>').join("");
+  $("#todo").innerHTML=L.slice(0,3).map(x=>'<button class="td" data-todo="'+esc(x[5])+'"><span class="ic" style="background:linear-gradient(145deg,color-mix(in srgb,'+x[1]+' 22%,var(--card)),color-mix(in srgb,'+x[1]+' 8%,var(--card)))">'+x[0]+'</span><span class="t"><b>'+esc(x[2])+'</b><small>'+esc(x[3])+'</small></span>'+(x[4]?'<span class="go">'+esc(x[4])+'</span>':'')+'</button>').join("");
   // semana
   const end=isNow?new Date():new Date(+ym.slice(0,4),+ym.slice(5,7),0),days=[];for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);days.push(d)}
   const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
