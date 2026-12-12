@@ -9,12 +9,12 @@
  "lang": "pt-BR",
  "icons": [
   {
-   "src": "alvo4-192.png",
+   "src": "alvo5-192.png",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "alvo4-512.png",
+   "src": "alvo5-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any maskable"
