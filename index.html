@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Finances">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" sizes="180x180" href="alvo-180.png">
-<link rel="icon" href="alvo-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="alvo2-180.png">
+<link rel="icon" href="alvo2-192.png">
 <title>Finances</title>
 <meta name="description" content="Controle financeiro pessoal: quanto pode gastar no mês, entradas e saídas, gastos por categoria, lançamento rápido, caixinhas de metas e simulador de compra.">
 <style>
@@ -19,7 +19,7 @@
    PICTURE: the blue hero card with the big number and the month bar.
    COLOUR and TYPE: soft grey canvas, white cards, ultramarine for action, green for money kept, rose for Clarice. Inter.
    LAYOUT: one phone column (max 560px), sticky top bar, bottom tab bar with a raised + button. */
-:root{color-scheme:light;--bg:#f4f5f7;--card:#ffffff;--cardbg:#ffffff;--field:#ffffff;--ink:#0d0f14;--mut:#727887;--line:#e6e8ee;--soft:#f0f1f5;--ring:#e8ebf1;--ui:#0d0f14;--ui2:#5b616e;--on-ui:#ffffff;--acc:#16a34a;--ela:#db2777;--save:#16a34a;--warn:#d97706;--bad:#dc2626;--rev:#fffbeb;--sh:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
+:root{color-scheme:light;--bg:#f4f5f7;--card:#ffffff;--cardbg:#ffffff;--field:#ffffff;--ink:#0d0f14;--mut:#727887;--line:#e6e8ee;--soft:#f0f1f5;--ring:#e8ebf1;--ui:#0d0f14;--ui2:#5b616e;--on-ui:#ffffff;--acc:#15803d;--ela:#db2777;--save:#15803d;--warn:#d97706;--bad:#dc2626;--rev:#fffbeb;--sh:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
 :root.dark{color-scheme:dark;--bg:#000000;--card:#0e0e11;--cardbg:linear-gradient(180deg,#101013,#09090b);--field:#0f0f12;--ink:#ffffff;--mut:#8e8e96;--line:color-mix(in srgb,var(--ink) 7.5%,transparent);--soft:color-mix(in srgb,var(--ink) 6%,transparent);--ring:#1d1d23;--ui:#ececf1;--ui2:#9d9da8;--on-ui:#0a0a0f;--ela:#ff7aa8;--save:#4ade80;--warn:#f5a524;--bad:#ff5a4e;--rev:rgba(245,165,36,.07);--sh:inset 0 1px 0 color-mix(in srgb,var(--ink) 5%,transparent)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -111,7 +111,7 @@ details.box .in{padding:0 16px 16px}
 #ptr.go svg{animation:spin .8s linear infinite}
 </style>
 <header class="top"><div class="wrap">
-  <div style="display:flex;align-items:center;gap:10px;min-width:0"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" style="width:30px;height:30px;flex:none"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lgo)"/><circle cx="31" cy="35" r="19" fill="none" stroke="#fff" stroke-width="5"/><circle cx="31" cy="35" r="9.5" fill="none" stroke="#fff" stroke-width="5"/><circle cx="31" cy="35" r="3.5" fill="#fff"/><path d="M32 34 L50 16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M44 13 L53 11 L51 20 Z" fill="#fff"/></svg><h1 id="ttl">Início</h1></div>
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true" style="width:30px;height:30px;flex:none"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8f4e"/><stop offset="1" stop-color="#0f5a2c"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lgo)"/><circle cx="30" cy="34" r="21" fill="#fff"/><circle cx="30" cy="34" r="17.5" fill="#d62828"/><circle cx="30" cy="34" r="13.5" fill="#fff"/><circle cx="30" cy="34" r="9.5" fill="#d62828"/><circle cx="30" cy="34" r="5.5" fill="#fff"/><circle cx="30" cy="34" r="2.6" fill="#d62828"/><path d="M31 33 L49 15" stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 13 L51 7.5 L52 12 L56.5 13 L51 18.5 Z" fill="#f4c430" stroke="#2b2b2b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="31" cy="33" r="1.6" fill="#2b2b2b"/></svg><h1 id="ttl">Início</h1></div>
   <div style="display:flex;align-items:center;gap:8px"><button id="themeBtn" class="eye" type="button" aria-label="Trocar tema claro ou escuro" style="font-size:16px">🌙</button><button id="eye" class="eye" type="button" aria-label="Esconder valores" aria-pressed="false"></button><label class="mpick" id="msel"><select id="month" aria-label="Mês"></select></label></div>
 </div></header>
 <main class="wrap">
@@ -523,7 +523,7 @@ nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(i
 nav.bot .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav.bot button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);-webkit-user-select:none;user-select:none}
 nav.bot button[aria-current=page]{color:var(--ink)}
-nav.bot .add span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin-top:-26px;color:#fff;background:linear-gradient(145deg,#22c55e,#15803d);box-shadow:0 10px 24px -6px rgba(22,163,74,.55)}
+nav.bot .add span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin-top:-26px;color:#fff;background:linear-gradient(145deg,#2f8f4e,#0f5a2c);box-shadow:0 10px 24px -6px rgba(15,90,44,.55)}
 nav.bot .add{color:var(--ink)}
 </style>
 <nav class="bot" aria-label="Seções"><div class="in">
@@ -542,7 +542,7 @@ nav.bot .add{color:var(--ink)}
 const CATS=["Alimentação","Bebidas","Saídas e lazer","Transporte","Casa e contas","Compras","Saúde e cuidados","Outros"];
 const CCOL={"Alimentação":"#f97316","Bebidas":"#eab308","Saídas e lazer":"#8b5cf6","Transporte":"#3b82f6","Casa e contas":"#14b8a6","Compras":"#ec4899","Saúde e cuidados":"#22c55e","Outros":"#94a3b8"};
 const POT={"Alimentação":"need","Transporte":"need","Casa e contas":"need","Saúde e cuidados":"need","Outros":"need","Bebidas":"want","Saídas e lazer":"want","Compras":"want"};
-const POTS={need:{n:"Necessidades",ic:"🧺",c:"#3b82f6"},want:{n:"Desejos",ic:"🎉",c:"#8b5cf6"},save:{n:"Guardar",ic:"🎯",c:"#16a34a"}};
+const POTS={need:{n:"Necessidades",ic:"🧺",c:"#3b82f6"},want:{n:"Desejos",ic:"🎉",c:"#8b5cf6"},save:{n:"Guardar",ic:"🎯",c:"#15803d"}};
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const RX_BEB=/bebida|cerveja|chopp|\bbar\b|adega|drink|whisk|vodka|vinho|ze delivery|tabacaria|conveniencia/;
 const RX_STREAM=/netflix|hbo|spotify|disney|prime video|youtube|globoplay|crunchy|deezer|max\b|paramount|apple/;
