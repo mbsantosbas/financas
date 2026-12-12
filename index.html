@@ -963,7 +963,7 @@ async function doSync(){if(syncing)return;syncing=true;$("#ptr").classList.add("
 })();
 
 // ---------- dia a dia, ciclo do salário, histórico ----------
-const DCATS=()=>(cfg.dailyCats&&cfg.dailyCats.length)?cfg.dailyCats:["Alimentação","iFood"];
+const DCATS=()=>{const l=(cfg.dailyCats&&cfg.dailyCats.length)?cfg.dailyCats:["Alimentação"];return[...new Set(l.map(c=>normCat(c,"")))]};
 function dailySug(){const S=stats();const l=DCATS().reduce((t,c)=>t+(limitOf(c,S)||0),0);return Math.max(5,Math.round(l/30))}
 function dailyState(){const ym=today().slice(0,7);if(!months[ym])return null;const D=+cfg.daily||dailySug();const t=today();
   const st=(cfg.dailyStart&&cfg.dailyStart>ym+"-01")?cfg.dailyStart:ym+"-01";if(st>t)return null;
