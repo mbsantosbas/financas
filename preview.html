@@ -15,7 +15,7 @@
    LAYOUT: uma coluna de celular; moeda e número no centro, anéis logo abaixo, barra de abas de vidro. */
 :root{--bg:#0a0a0f;--bg2:#12121a;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--ink:#f4f1ea;--mut:#9a98a6;--gold:#e6e6ea;--gold2:#8d8d96;--save:#4ade80;--warn:#f5a524;--bad:#ff5a4e;--ui:#8b9cff}
 *{box-sizing:border-box;margin:0;min-width:0}
-html,body{background:var(--bg);color:var(--ink)}
+html{background:var(--bg)}body{background:transparent;color:var(--ink)}
 body{font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:calc(env(safe-area-inset-top) + 10px) 0 calc(100px + env(safe-area-inset-bottom));overflow-x:hidden;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;background:radial-gradient(60% 50% at 50% 30%,rgba(255,255,255,.07),transparent 70%);pointer-events:none;transition:background .6s}
 body.warn::before{background:radial-gradient(60% 50% at 50% 30%,rgba(245,165,36,.16),transparent 70%)}
@@ -71,10 +71,27 @@ nav button{font:inherit;background:none;border:0;color:var(--mut);min-height:60p
 nav button.on{color:var(--gold)}
 nav .plus span{color:#0a0a0f !important;width:56px;height:56px;border-radius:50%;margin-top:-28px;display:grid;place-items:center;color:#241a05;background:radial-gradient(circle at 35% 30%,#ffffff,#c9c9d0 45%,#5d5d66);box-shadow:0 10px 24px -6px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.35)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:20}
+
+/* vidro líquido */
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.orbs .o1{width:320px;height:320px;left:-80px;top:40px;background:#8a8a99}
+.orbs .o2{width:260px;height:260px;right:-90px;top:260px;background:var(--moodc,#5b5b6b);animation-duration:22s;transition:background .8s}
+.orbs .o3{width:300px;height:300px;left:10%;bottom:-120px;background:#3b3b48;animation-duration:26s}
+.orbs .o4{width:180px;height:180px;left:40%;top:120px;background:var(--moodc,#6f6f80);opacity:.35;animation-duration:15s;transition:background .8s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.15)}100%{transform:translate(-30px,40px) scale(.95)}}
+.glass,.pill,.ib,.rings,.act,.list,.demo button,.mood{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 55%,rgba(255,255,255,.07))!important;backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.08),inset 1px 0 0 rgba(255,255,255,.12),0 10px 30px -10px rgba(0,0,0,.55)}
+.rings::before,.act::before,.list::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 60% at 15% 0%,rgba(255,255,255,.16),transparent 55%);pointer-events:none}
+.demo{border-color:rgba(255,255,255,.18)!important}
+nav{background:linear-gradient(180deg,rgba(40,40,52,.62),rgba(14,14,20,.78))!important;backdrop-filter:blur(30px) saturate(1.9)!important;-webkit-backdrop-filter:blur(30px) saturate(1.9)!important;border-top:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+nav .plus span{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.14))!important;backdrop-filter:blur(16px) saturate(2);-webkit-backdrop-filter:blur(16px) saturate(2);border:1px solid rgba(255,255,255,.5);color:#fff!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.7),inset 0 -6px 12px rgba(0,0,0,.25),0 12px 28px -8px rgba(0,0,0,.7)!important}
+.cat{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05))!important;border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.act .ic{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05))!important;border:1px solid rgba(255,255,255,.18)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="orbs" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i></div>
 <canvas id="fx"></canvas>
 <div class="wrap">
   <div class="top">
@@ -91,8 +108,8 @@ nav .plus span{color:#0a0a0f !important;width:56px;height:56px;border-radius:50%
         <filter id="stone" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
         <clipPath id="shClip"><path d="M115 14 L206 42 C206 120 186 186 115 236 C44 186 24 120 24 42 Z"/></clipPath>
       </defs>
-      <path d="M115 6 L214 36 C214 124 192 194 115 246 C38 194 16 124 16 36 Z" fill="url(#shOut)" fill-opacity=".38" stroke="url(#shEdge)" stroke-width="2.2" stroke-opacity=".9"/>
-      <path d="M115 14 L206 42 C206 120 186 186 115 236 C44 186 24 120 24 42 Z" fill="url(#shIn)" fill-opacity=".35"/>
+      <path d="M115 6 L214 36 C214 124 192 194 115 246 C38 194 16 124 16 36 Z" fill="url(#shOut)" fill-opacity=".22" stroke="url(#shEdge)" stroke-width="2.2" stroke-opacity=".9"/>
+      <path d="M115 14 L206 42 C206 120 186 186 115 236 C44 186 24 120 24 42 Z" fill="url(#shIn)" fill-opacity=".2"/>
       <path d="M115 14 L206 42 C206 70 200 92 190 110 C150 70 80 60 24 70 L24 42 Z" fill="#fff" fill-opacity=".06"/>
       <path d="M115 14 L206 42 C206 120 186 186 115 236 C44 186 24 120 24 42 Z" fill="#fff" filter="url(#stone)"/>
       <g clip-path="url(#shClip)" opacity=".9">
@@ -117,21 +134,21 @@ nav .plus span{color:#0a0a0f !important;width:56px;height:56px;border-radius:50%
         <clipPath id="cc"><circle cx="100" cy="100" r="96"/></clipPath>
         <path id="runepath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/>
       </defs>
-      <circle cx="100" cy="100" r="97" fill="url(#rim)" fill-opacity=".72"/>
+      <circle cx="100" cy="100" r="97" fill="url(#rim)" fill-opacity=".38"/>
       <circle cx="100" cy="100" r="97" fill="none" stroke="#000" stroke-width="2" opacity=".6"/>
-      <circle cx="100" cy="100" r="86" fill="#050507" fill-opacity=".55"/>
-      <circle cx="100" cy="100" r="84" fill="url(#face)" fill-opacity=".6"/>
+      <circle cx="100" cy="100" r="86" fill="#050507" fill-opacity=".3"/>
+      <circle cx="100" cy="100" r="84" fill="url(#face)" fill-opacity=".32"/>
       <path d="M30 78 A72 72 0 0 1 150 38 A90 90 0 0 0 30 78Z" fill="#fff" fill-opacity=".12"/>
-      <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1"/>
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><circle cx="100" cy="100" r="85" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>
       <text font-size="11" letter-spacing="5.4" fill="#8a8a99" opacity=".55" font-family="serif"><textPath href="#runepath">ᚠᛟᚱᛏᚢᚾᚨ · ᛊᛖᚱᚢᚨᚱᛖ · ᚷᚢᚨᚱᛞᚨ · ᛟᚢᚱᛟ · ᚠᛟᚱᛏᚢᚾᚨ · ᛊᛖᚱᚢᚨᚱᛖ ·</textPath></text>
       <circle cx="100" cy="100" r="68" fill="none" stroke="#3a3a46" stroke-width="1.5" opacity=".7"/>
       <g transform="translate(100 104) scale(1.32) translate(-100 -100)"><g id="sword" style="transition:transform .6s cubic-bezier(.2,1.4,.3,1);transform-origin:100px 60px">
-        <path d="M95.5 50 L97.5 16 L100 6 L102.5 16 L104.5 50 Z" fill="url(#metal)" stroke="#000" stroke-width="1.2"/>
+        <path d="M95.5 50 L97.5 16 L100 6 L102.5 16 L104.5 50 Z" fill="url(#metal)" fill-opacity=".7" stroke="#fff" stroke-opacity=".5" stroke-width=".9"/>
         <path d="M100 9 L100 48" stroke="#d4d4dc" stroke-opacity=".55" stroke-width="1"/>
-        <path d="M89 50 L111 50 L106 58 L94 58 Z" fill="url(#metal)" stroke="#000" stroke-width="1.2"/>
+        <path d="M89 50 L111 50 L106 58 L94 58 Z" fill="url(#metal)" fill-opacity=".7" stroke="#fff" stroke-opacity=".45" stroke-width=".9"/>
       </g>
       <g id="helm">
-        <path d="M100 52 C88 64 70 74 67 100 L67 128 C67 141 77 151 91 156 L100 160 L109 156 C123 151 133 141 133 128 L133 100 C130 74 112 64 100 52 Z" fill="url(#metal)" stroke="#000" stroke-width="2.2"/>
+        <path d="M100 52 C88 64 70 74 67 100 L67 128 C67 141 77 151 91 156 L100 160 L109 156 C123 151 133 141 133 128 L133 100 C130 74 112 64 100 52 Z" fill="url(#metal)" fill-opacity=".62" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>
         <path d="M100 56 C110 66 122 74 126 92" fill="none" stroke="#c9c9d3" stroke-width="2" stroke-linecap="round" opacity=".55"/>
         <path d="M74 92 C76 80 84 72 92 66" fill="none" stroke="#000" stroke-width="1.4" opacity=".6"/>
         <path d="M100 56 L100 96" stroke="#0b0b0f" stroke-width="3"/>
@@ -148,6 +165,7 @@ nav .plus span{color:#0a0a0f !important;width:56px;height:56px;border-radius:50%
       <path id="crack" d="M58 64 L78 82 L72 96 L92 112 L84 130 L104 150" fill="none" stroke="#ff5a4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
       <circle cx="100" cy="100" r="97" fill="#fff" filter="url(#grain)"/>
       <g stroke="#cfcfd8" stroke-opacity=".35" stroke-width=".8" fill="none" stroke-linecap="round"><path d="M44 70 l12 -6"/><path d="M150 140 l10 4 m-6 -8 l-4 12"/><path d="M128 44 l-6 10"/><path d="M60 150 l14 2"/></g>
+      <path d="M22 96 A78 78 0 0 1 96 22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/><path d="M178 104 A78 78 0 0 1 104 178" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/>
       <g clip-path="url(#cc)"><rect id="sweep" x="-120" y="-20" width="70" height="240" fill="url(#shine)" transform="rotate(20 100 100)"/></g>
     </svg>
     <div class="shadow"></div>
@@ -220,7 +238,7 @@ const M={
  bad:{amt:-312.40,sub:"Passou do que dava para guardar 30%",mood:"💥 A moeda rachou: estourou o mês",eye:"#ff5a4e",r:[1,0,.4],l1:"108%",col:"var(--bad)",bg:"rgba(255,90,78,.14)"},
  win:{amt:1964.10,sub:"Mês fechado: guardou 31% do salário",mood:"🏆 Vitória! Meta de 30% batida",eye:"#b8ffcf",r:[.7,1,1],l1:"70%",col:"var(--save)",bg:"rgba(74,222,128,.14)"}
 };
-function setMood(k){const m=M[k];document.body.className=k==="ok"?"":k;
+function setMood(k){const m=M[k];document.documentElement.style.setProperty("--moodc",{ok:"#6f6f80",warn:"#b36b10",bad:"#b3271f",win:"#1f8f50"}[k]);document.body.className=k==="ok"?"":k;
   document.documentElement.style.setProperty("--eye",m.eye);$("#coin").style.setProperty("--eye",m.eye);
   countTo(m.amt);$("#amt").parentElement.style.color=m.amt<0?"var(--bad)":"";$("#sub").textContent=m.sub;
   const md=$("#mood");md.textContent=m.mood;md.style.color=m.col;md.style.background=m.bg;$("#l1").textContent=m.l1;
