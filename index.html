@@ -64,8 +64,9 @@ details .in{padding:0 16px 12px}
 <style>#login{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px}#login .box{width:100%;max-width:380px;display:grid;gap:12px}#login h1{font-size:34px}#login p{margin:0}</style>
 <form class="box" id="fLogin" autocomplete="on">
   <h1>Finanças</h1><p class="mut">Entre com o seu e-mail e senha.</p>
-  <input id="lEmail" type="email" autocomplete="username" placeholder="E-mail" required aria-label="E-mail">
-  <input id="lPass" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" required minlength="6" aria-label="Senha">
+  <input id="lEmail" name="email" type="email" autocomplete="username" placeholder="E-mail" required aria-label="E-mail">
+  <input id="lPass" name="password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 6 caracteres)" required minlength="6" aria-label="Senha">
+  <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="lKeep" checked style="width:22px;height:22px;min-height:0"> Manter conectado neste aparelho</label>
   <button class="btn" type="submit" style="min-height:52px">Entrar</button>
   <button class="btn2" type="button" id="lSign">Primeira vez? Criar minha conta</button>
   <p class="mut" id="lMsg" role="status" style="font-size:14px"></p>
@@ -657,7 +658,9 @@ let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebu
 showTab(/access_token|error=/.test(location.hash)?"mes":(location.hash.slice(1)||"mes"));
 
 const SB_URL="https://toekanwxeppwjhopqprz.supabase.co",SB_KEY="sb_publishable_o4RQ2Qh33As-FUT6n9p5Wg_DMEjdVzA";
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+let KEEP=true;try{KEEP=localStorage.getItem("fin_keep")!=="0"}catch(_){}
+const store=(()=>{try{return KEEP?window.localStorage:window.sessionStorage}catch(_){return undefined}})();
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:store,storageKey:"fin-auth"}});
 function makeDb(household){
   const cache=new Map(),subs=new Set();let ready=false;
   const coll=p=>p.split("/").slice(0,-1).join("/");
@@ -683,9 +686,12 @@ async function boot(){
   const{data:{session}}=await sb.auth.getSession();
   if(!session){$("#login").style.display="";return null}
   const{data:m,error}=await sb.from("members").select("household").maybeSingle();
-  if(error||!m){$("#login").style.display="";$("#lMsg").textContent="Este e-mail ainda não está liberado no app. Fale com o Claude para liberar.";await sb.auth.signOut();return null}
+  if(error){$("#login").style.display="none";status("Não consegui falar com o servidor agora ("+error.message+"). Feche e abra de novo.",true);return null}
+  if(!m){$("#login").style.display="";$("#lMsg").textContent="Este e-mail ainda não está liberado no app. Fale com o Claude para liberar.";return null}
   $("#login").style.display="none";const D=makeDb(m.household);D.load().catch(e=>status("Erro ao carregar: "+(e.message||e),true));return D.db;
 }
+try{$("#lKeep").checked=KEEP}catch(_){}
+$("#lKeep").addEventListener("change",e=>{try{localStorage.setItem("fin_keep",e.target.checked?"1":"0")}catch(_){}if(e.target.checked!==KEEP)location.reload()});
 $("#fLogin").addEventListener("submit",async ev=>{ev.preventDefault();$("#lMsg").textContent="Entrando…";
   const{error}=await sb.auth.signInWithPassword({email:$("#lEmail").value.trim(),password:$("#lPass").value});
   if(error){$("#lMsg").textContent=/confirm/i.test(error.message)?"Confirme o e-mail primeiro: abra o link que o Supabase mandou para você e volte aqui.":"Não deu: "+error.message;return}location.reload()});
