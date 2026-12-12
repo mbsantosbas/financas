@@ -83,10 +83,12 @@ details.box .in{padding:0 16px 16px}
 .top h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
 .mpick{position:relative}.mpick select{min-height:36px;padding:6px 32px 6px 12px;border-radius:20px;font-size:14px;font-weight:600;border:0;background-color:var(--card);box-shadow:var(--sh);width:auto;max-width:200px}
 #status{font-size:13px;margin:0 2px 8px}
+.eye{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink);flex:none;padding:0}
+.eye[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <header class="top"><div class="wrap">
   <h1 id="ttl">Início</h1>
-  <label class="mpick" id="msel"><select id="month" aria-label="Mês"></select></label>
+  <div style="display:flex;align-items:center;gap:8px"><button id="eye" class="eye" type="button" aria-label="Esconder valores" aria-pressed="false"></button><label class="mpick" id="msel"><select id="month" aria-label="Mês"></select></label></div>
 </div></header>
 <main class="wrap">
 <p id="status" class="mut" role="status"></p>
@@ -362,8 +364,12 @@ const SPL=[["M","Eu","Só meu"],["E","/","Meio a meio com a Clarice"],["SE","C",
 const MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=v=>(Math.round((+v||0)*100)/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
-const fmt0=v=>(Math.round(+v||0)).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+let HIDE=false;try{HIDE=localStorage.getItem("fin_hide")==="1"}catch(_){}
+const MASK="R$ •••••";
+const fmtR=v=>(Math.round((+v||0)*100)/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmt0R=v=>(Math.round(+v||0)).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const fmt=v=>HIDE?MASK:fmtR(v);
+const fmt0=v=>HIDE?MASK:fmt0R(v);
 const pct=v=>(Math.round(v*1000)/10).toLocaleString("pt-BR")+"%";
 const dm=d=>{const p=String(d||"").split("-");return(p[2]||"")+"/"+(p[1]||"")};
 const r2=v=>Math.round(v*100)/100;
@@ -565,13 +571,13 @@ $("#claim").addEventListener("input",e=>{const v=num(e.target.value)||0;const ym
   clearTimeout(claimT);claimT=setTimeout(()=>{if(db)queue("marks/"+ym,()=>upsert("marks/"+ym,{claim:v}))},800)});
 function summary(){
   const M=months[cur],{C,cl,st}=claraDeve(cur),L=C.lists,lines=[];
-  const ln=(it,f)=>"• "+dm(it.d)+" "+it.desc+(it.p?" ("+it.p+")":"")+": "+fmt(it.v)+" → "+fmt(it.v*f);
+  const ln=(it,f)=>"• "+dm(it.d)+" "+it.desc+(it.p?" ("+it.p+")":"")+": "+fmtR(it.v)+" → "+fmtR(it.v*f);
   lines.push("*Acerto "+M.label+" · Clarice*","");
   if(L.E.length){lines.push("Meio a meio (sua metade):");L.E.forEach(i=>lines.push(ln(i,1/2)));lines.push("")}
   if(L.SE.length){lines.push("Só seus:");L.SE.forEach(i=>lines.push(ln(i,1)));lines.push("")}
-  lines.push("*Total da sua parte: "+fmt(C.ela)+"*");if(st)lines.push("Já acertado: "+fmt(st));
+  lines.push("*Total da sua parte: "+fmtR(C.ela)+"*");if(st)lines.push("Já acertado: "+fmtR(st));
   const pend=r2(C.ela-st),sal=r2(pend-cl);
-  lines.push("Você calculou que eu te devo: "+fmt(cl),"*"+(sal>0?"Saldo: você me paga "+fmt(sal):sal<0?"Saldo: eu te pago "+fmt(-sal):"Saldo: estamos quites")+"*");
+  lines.push("Você calculou que eu te devo: "+fmtR(cl),"*"+(sal>0?"Saldo: você me paga "+fmtR(sal):sal<0?"Saldo: eu te pago "+fmtR(-sal):"Saldo: estamos quites")+"*");
   return lines.join("\n");
 }
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{if(!months[cur])return;const t=summary(),ta=$("#copytext");ta.value=t;
@@ -709,6 +715,13 @@ function sim(){
   $("#simOut").innerHTML=h;
 }
 
+
+// ---------- olhinho ----------
+const EYE_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function paintEye(){const b=$("#eye");b.innerHTML=HIDE?EYE_OFF:EYE_ON;b.setAttribute("aria-pressed",HIDE);b.setAttribute("aria-label",HIDE?"Mostrar valores":"Esconder valores")}
+$("#eye").onclick=()=>{HIDE=!HIDE;try{localStorage.setItem("fin_hide",HIDE?"1":"0")}catch(_){}paintEye();render();const im=$("#impact");if(im)im.style.display="none";if(navigator.vibrate)navigator.vibrate(10)};
+paintEye();
 // ---------- navegação ----------
 const TABS=["inicio","gastos","lancar","metas","simular"],TT={inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",simular:"Simular"};
 function showTab(t){if(t==="mes")t="gastos";if(!TABS.includes(t))t="inicio";tab=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
@@ -722,7 +735,7 @@ $("#month").onchange=e=>{cur=e.target.value;restArm=false;openRow=null;render()}
 function fillMonths(){
   const keys=Object.keys(months).sort().reverse();const sel=$("#month");
   if(!cur||!months[cur])cur=months[today().slice(0,7)]?today().slice(0,7):keys[0]||null;
-  sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+" "+k.slice(0,4)+(credit()?" → paga em "+payMonth(k).slice(0,3):""))+'</option>').join("")||'<option>—</option>';
+  sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+"/"+k.slice(2,4)+(credit()?" → paga "+payMonth(k).slice(0,3):""))+'</option>').join("")||'<option>—</option>';
 }
 function render(){try{if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
 let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebuild();fpCache=null;fillMonths();fillDescs();render()})}
