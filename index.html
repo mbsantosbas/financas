@@ -74,6 +74,7 @@ details.box .in{padding:0 16px 16px}
   <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="lKeep" checked style="width:22px;height:22px;min-height:0;appearance:auto;-webkit-appearance:checkbox"> Manter conectado neste aparelho</label>
   <button class="btn" type="submit">Entrar</button>
   <button class="btn2" type="button" id="lSign">Primeira vez? Criar minha conta</button>
+  <button class="btn2" type="button" id="lOff" style="display:none">Sem internet? Abrir com os dados salvos</button>
   <p class="mut" id="lMsg" role="status" style="font-size:14px"></p>
 </form></div>
 
@@ -92,6 +93,7 @@ details.box .in{padding:0 16px 16px}
 </div></header>
 <main class="wrap">
 <p id="status" class="mut" role="status"></p>
+<p id="netpill" role="status" style="display:none;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,var(--card));font-size:13.5px;font-weight:600"></p>
 
 <!-- ============ INÍCIO ============ -->
 <section class="tab on" id="t-inicio">
@@ -746,40 +748,69 @@ showTab(/access_token|error=/.test(location.hash)?"inicio":(location.hash.slice(
 const SB_URL="https://toekanwxeppwjhopqprz.supabase.co",SB_KEY="sb_publishable_o4RQ2Qh33As-FUT6n9p5Wg_DMEjdVzA";
 let KEEP=true;try{KEEP=localStorage.getItem("fin_keep")!=="0"}catch(_){}
 const store=(()=>{try{return KEEP?window.localStorage:window.sessionStorage}catch(_){return undefined}})();
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:store,storageKey:"fin-auth"}});
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:store,storageKey:"fin-auth"}}):null;
+// ---------- offline: cópia local dos dados + fila de envio ----------
+const LS_DATA="fin-data",LS_OUT="fin-outbox",LS_HH="fin-hh";
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}}
+let NET={online:true,pending:0,at:0};
+function netStatus(){const s=$("#netpill");if(!s)return;const hh=new Date(NET.at||Date.now());const t=String(hh.getHours()).padStart(2,"0")+":"+String(hh.getMinutes()).padStart(2,"0");
+  if(NET.online&&!NET.pending){s.style.display="none";return}
+  s.style.display="";s.textContent=NET.online?("⏳ Enviando "+NET.pending+" alteração(ões)…"):("📴 Sem internet"+(NET.pending?" · "+NET.pending+" lançamento(s) guardado(s) no celular, envio quando voltar":" · dados de "+(NET.at?t:"antes")))}
 function makeDb(household){
-  const cache=new Map(),subs=new Set();let ready=false;
+  const cache=new Map(),subs=new Set();let ready=false;let outbox=lsGet(LS_OUT,[]).filter(o=>o.hh===household);
   const coll=p=>p.split("/").slice(0,-1).join("/"),clone=o=>JSON.parse(JSON.stringify(o));
-  const notify=()=>{for(const f of [...subs])try{f()}catch(e){console.error(e)}};
+  let saveT=null;const saveCache=()=>{clearTimeout(saveT);saveT=setTimeout(()=>lsSet(LS_DATA,{hh:household,at:NET.at||Date.now(),docs:Object.fromEntries(cache)}),400)};
+  const notify=()=>{saveCache();for(const f of [...subs])try{f()}catch(e){console.error(e)}};
   const merge=(a,b)=>{for(const k in b){const v=b[k];if(v&&typeof v==="object"&&!Array.isArray(v)&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],v);else a[k]=v}return a};
   const snapDoc=p=>({id:p.split("/").pop(),exists:cache.has(p),data:()=>cache.has(p)?clone(cache.get(p)):undefined,metadata:{fromCache:!ready,hasPendingWrites:false}});
   const snapCol=c=>{const docs=[...cache.keys()].filter(p=>coll(p)===c).sort().map(snapDoc);return{docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:!ready}}};
-  async function load(){const{data,error}=await sb.from("docs").select("path,data");if(error)throw error;cache.clear();for(const r of data)cache.set(r.path,r.data);ready=true;notify()}
-  async function put(p,d){cache.set(p,d);notify();const{error}=await sb.from("docs").upsert({household,path:p,data:d});if(error)throw{code:"unavailable",message:error.message}}
+  const persistOut=()=>{const all=lsGet(LS_OUT,[]).filter(o=>o.hh!==household);lsSet(LS_OUT,all.concat(outbox));NET.pending=outbox.length;netStatus()};
+  const applyOut=()=>{for(const o of outbox){if(o.op==="put")cache.set(o.path,o.data);else cache.delete(o.path)}};
+  function fromLocal(){const c=lsGet(LS_DATA,null);if(!c||c.hh!==household)return 0;cache.clear();for(const p in c.docs)cache.set(p,c.docs[p]);applyOut();NET.at=c.at;ready=true;NET.pending=outbox.length;notify();netStatus();return c.at||1}
+  let flushing=null;
+  function flush(){if(flushing)return flushing;if(!sb||!outbox.length)return Promise.resolve();
+    flushing=(async()=>{while(outbox.length){const o=outbox[0];
+      const r=o.op==="put"?await sb.from("docs").upsert({household,path:o.path,data:o.data}):await sb.from("docs").delete().eq("household",household).eq("path",o.path);
+      if(r.error)throw r.error;outbox.shift();persistOut()}})().finally(()=>{flushing=null});return flushing}
+  async function load(){if(!sb)throw new Error("offline");await flush();
+    const{data,error}=await sb.from("docs").select("path,data");if(error)throw error;
+    cache.clear();for(const r of data)cache.set(r.path,r.data);applyOut();ready=true;NET.online=true;NET.at=Date.now();notify();netStatus()}
+  const offline=()=>{NET.online=false;netStatus()};
+  function enqueue(op,p,d){outbox=outbox.filter(o=>o.path!==p);outbox.push({hh:household,op,path:p,data:d,t:Date.now()});persistOut();
+    flush().then(()=>{NET.online=true;netStatus()}).catch(offline)}
+  async function put(p,d){cache.set(p,d);notify();enqueue("put",p,d)}
   const ref=p=>({id:p.split("/").pop(),path:p,get:async()=>snapDoc(p),set:d=>put(p,clone(d)),
     update:async d=>{if(!cache.has(p))throw{code:"invalid_argument"};return put(p,merge(clone(cache.get(p)),clone(d)))},
-    delete:async()=>{cache.delete(p);notify();const{error}=await sb.from("docs").delete().eq("household",household).eq("path",p);if(error)throw{code:"unavailable",message:error.message}},
+    delete:async()=>{cache.delete(p);notify();enqueue("delete",p)},
     onSnapshot:n=>{const f=()=>n(snapDoc(p));subs.add(f);if(ready)f();return()=>subs.delete(f)}});
   const newId=()=>(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()).replace(/-/g,"").slice(0,20);
   const db={doc:ref,collection:c=>({path:c,doc:id=>ref(c+"/"+(id||newId())),onSnapshot:n=>{const f=()=>n(snapCol(c));subs.add(f);if(ready)f();return()=>subs.delete(f)}})};
-  sb.channel("docs-"+household).on("postgres_changes",{event:"*",schema:"public",table:"docs"},pl=>{
-    if(pl.eventType==="DELETE"){if(pl.old&&pl.old.path)cache.delete(pl.old.path)}else if(pl.new&&pl.new.path)cache.set(pl.new.path,pl.new.data);notify()}).subscribe();
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load().catch(()=>{})});
-  return{db,load};
+  if(sb){try{sb.channel("docs-"+household).on("postgres_changes",{event:"*",schema:"public",table:"docs"},pl=>{
+    if(outbox.length)return;if(pl.eventType==="DELETE"){if(pl.old&&pl.old.path)cache.delete(pl.old.path)}else if(pl.new&&pl.new.path)cache.set(pl.new.path,pl.new.data);notify()}).subscribe()}catch(_){}}
+  const retry=()=>load().catch(offline);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")retry()});
+  window.addEventListener("online",retry);window.addEventListener("offline",offline);
+  setInterval(()=>{if(outbox.length||!NET.online)retry()},30000);
+  return{db,load,fromLocal,retry,offline,pending:()=>outbox.length};
 }
+let DB=null;
+function openOffline(){const hh=lsGet(LS_HH,null);if(!hh)return null;const D=makeDb(hh);if(!D.fromLocal())return null;D.offline();$("#login").style.display="none";DB=D;return D}
 async function boot(){
-  const{data:{session}}=await sb.auth.getSession();
-  if(!session){$("#login").style.display="";return null}
-  const{data:m,error}=await sb.from("members").select("household").maybeSingle();
-  if(error){status("Não consegui falar com o servidor agora ("+error.message+"). Feche e abra de novo.",true);return null}
+  if(!sb){const D=openOffline();if(D)return D.db;status("Sem internet e este aparelho ainda não tem dados salvos. Abra uma vez com internet.",true);return null}
+  let session=null;try{({data:{session}}=await sb.auth.getSession())}catch(_){}
+  if(!session){if(!navigator.onLine){const D=openOffline();if(D)return D.db}
+    $("#login").style.display="";if(lsGet(LS_HH,null)&&lsGet(LS_DATA,null))$("#lOff").style.display="";return null}
+  let m=null,error=null;try{({data:m,error}=await sb.from("members").select("household").maybeSingle())}catch(e){error=e}
+  if(error){const D=openOffline();if(D)return D.db;status("Não consegui falar com o servidor agora. Feche e abra de novo.",true);return null}
   if(!m){$("#login").style.display="";$("#lMsg").textContent="Este e-mail ainda não está liberado no app. Fale com o Claude para liberar.";return null}
-  $("#login").style.display="none";const D=makeDb(m.household);D.load().catch(e=>status("Erro ao carregar: "+(e.message||e),true));return D.db;
+  lsSet(LS_HH,m.household);$("#login").style.display="none";const D=makeDb(m.household);DB=D;D.fromLocal();D.load().catch(D.offline);return D.db;
 }
 try{$("#lKeep").checked=KEEP}catch(_){}
 $("#lKeep").addEventListener("change",e=>{try{localStorage.setItem("fin_keep",e.target.checked?"1":"0")}catch(_){}});
 $("#fLogin").addEventListener("submit",async ev=>{ev.preventDefault();$("#lMsg").textContent="Entrando…";
   const keep=$("#lKeep").checked;if(keep!==KEEP){try{localStorage.setItem("fin_keep",keep?"1":"0")}catch(_){}}
-  const{error}=await sb.auth.signInWithPassword({email:$("#lEmail").value.trim(),password:$("#lPass").value});
+  if(!sb){$("#lMsg").textContent="Sem internet agora.";return}const{error}=await sb.auth.signInWithPassword({email:$("#lEmail").value.trim(),password:$("#lPass").value});
   if(error){$("#lMsg").textContent=/confirm/i.test(error.message)?"Confirme o e-mail primeiro: abra o link que o Supabase mandou e volte aqui.":"Não deu: "+error.message;return}location.reload()});
 $("#lSign").onclick=async()=>{const email=$("#lEmail").value.trim(),pw=$("#lPass").value;if(!email||pw.length<6){$("#lMsg").textContent="Preencha e-mail e uma senha de 6+ caracteres.";return}
   $("#lMsg").textContent="Criando…";const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -797,14 +828,14 @@ $("#scGen").onclick=async()=>{const b=$("#scGen");b.disabled=true;b.textContent=
     $("#scKeyV").value=token;$("#scKey").style.display="";b.textContent="Gerar outra chave";}
   catch(e){toast("Não consegui gerar a chave ("+(e.message||e)+")");b.textContent="Gerar minha chave"}b.disabled=false};
 $("#scCopy").onclick=async()=>{const i=$("#scKeyV");try{await navigator.clipboard.writeText(i.value);toast("Chave copiada ✓")}catch(_){i.select();toast("Selecione e copie")}};
-$("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("#logout").onclick=async()=>{if(DB&&DB.pending()){toast("Ainda há lançamentos esperando internet. Conecte e espere enviar antes de sair.");return}try{[LS_DATA,LS_OUT,LS_HH].forEach(k=>localStorage.removeItem(k))}catch(_){}if(sb)await sb.auth.signOut();location.reload()};
+$("#lOff").onclick=()=>{const D=openOffline();if(D){location.hash="lancar";start(D.db)}};
 
-(async()=>{
-  const t=setTimeout(()=>status("Os dados ainda não chegaram. Verifique a conexão; o app continua tentando.",true),10000);
-  db=await boot();if(!db){clearTimeout(t);return}
-  const err=e=>{clearTimeout(t);status("Erro ao ler os dados ("+(e&&(e.message||e.code))+").",true)};
+let T0=null;
+function start(d){db=d;clearTimeout(T0);
+  const err=e=>{status("Erro ao ler os dados ("+(e&&(e.message||e.code))+").",true)};
   const list=s=>s.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));
-  db.collection("months").onSnapshot(s=>{rawM={};s.docs.forEach(d=>{if(d.exists)rawM[d.id]=d.data()});if(!s.metadata.fromCache){clearTimeout(t);status("")}refresh()},err);
+  db.collection("months").onSnapshot(s=>{rawM={};s.docs.forEach(d=>{if(d.exists)rawM[d.id]=d.data()});if(!s.metadata.fromCache)status("");refresh()},err);
   db.collection("marks").onSnapshot(s=>{const nm={};s.docs.forEach(d=>{const x=d.data()||{};nm[d.id]={items:{...(x.items||{})},claim:x.claim||0,settled:x.settled}});rawK=nm;refresh()},err);
   db.doc("rules/fixed").onSnapshot(s=>{const k=(s.exists&&s.data().keys)||{};rules={};for(const x in k)if(k[x])rules[x]=k[x];refresh()},err);
   db.collection("entries").onSnapshot(s=>{entries=list(s);refresh()},err);
@@ -813,7 +844,12 @@ $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
   db.collection("goals").onSnapshot(s=>{goals=list(s);refresh()},err);
   db.doc("budget/main").onSnapshot(s=>{limits={...((s.exists&&s.data().limits)||{})};refresh()},err);
   db.doc("settings/main").onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};refresh()},err);
+}
+(async()=>{
+  T0=setTimeout(()=>status("Os dados ainda não chegaram. Verifique a conexão; o app continua tentando.",true),10000);
+  const d=await boot();if(!d){clearTimeout(T0);return}start(d);
 })();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
