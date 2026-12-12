@@ -407,7 +407,7 @@ function rebuild(){
     ms[t].accounts.push(...(d.accounts||[]).map(mv));ms[t].extra.push(...(d.extra||[]).map(mv));if(ms[t].virtual&&(d.accounts||[]).length)ms[t].virtual=false;
     const src=(rawK[ym]||{}).items||{},tg=mk[t]=mk[t]||{items:{},claim:0},pre={};for(const k in src)pre[p+k]=src[k];
     tg.items={...pre,...tg.items}}
-  for(const ym in ms){const its=entries.filter(e=>e.ym===ym).sort((a,b)=>a.d<b.d?-1:1).map(e=>({id:"e_"+e.id,eid:e.id,d:e.d,desc:e.desc,raw:e.method||"",v:e.v,cat:e.cat,key:e.key,s0:e.s,method:e.method,match:e.match}));
+  for(const ym in ms){const its=entries.filter(e=>e.ym===ym).sort((a,b)=>a.d<b.d?-1:1).map(e=>({id:"e_"+e.id,eid:e.id,d:e.d,desc:e.desc,raw:e.method||"",v:e.v,cat:e.cat,key:e.key,s0:e.s,method:e.method,match:e.match,p:e.p}));
     if(its.length)ms[ym].extra.push({id:"app",name:"Lançados no app",short:"App",manual:true,app:true,items:its,outside:[]})}
   months=ms;marks=mk;
 }
