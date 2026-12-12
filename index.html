@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Finances">
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="elmo-180.png">
 <link rel="icon" href="elmo-192.png">
@@ -19,7 +19,7 @@
    PICTURE: the blue hero card with the big number and the month bar.
    COLOUR and TYPE: soft grey canvas, white cards, ultramarine for action, green for money kept, rose for Clarice. Inter.
    LAYOUT: one phone column (max 560px), sticky top bar, bottom tab bar with a raised + button. */
-:root{color-scheme:dark;--bg:#0a0a0f;--card:#15151c;--ink:#f2f1ee;--mut:#9a98a6;--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.065);--ui:#ececf1;--ui2:#9d9da8;--on-ui:#0a0a0f;--ela:#ff7aa8;--save:#4ade80;--warn:#f5a524;--bad:#ff5a4e;--rev:rgba(245,165,36,.07);--sh:inset 0 1px 0 rgba(255,255,255,.04)}
+:root{color-scheme:dark;--bg:#000000;--card:#0b0b0d;--ink:#ffffff;--mut:#8e8e96;--line:rgba(255,255,255,.075);--soft:rgba(255,255,255,.06);--ui:#ececf1;--ui2:#9d9da8;--on-ui:#0a0a0f;--ela:#ff7aa8;--save:#4ade80;--warn:#f5a524;--bad:#ff5a4e;--rev:rgba(245,165,36,.07);--sh:inset 0 1px 0 rgba(255,255,255,.04)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -29,12 +29,12 @@ h2{font-size:19px;font-weight:700;margin:26px 2px 10px;letter-spacing:-.01em}
 .mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ui);outline-offset:2px}
-input,select{font-size:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#1b1b23;min-height:48px;width:100%;appearance:none;-webkit-appearance:none}
+input,select{font-size:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#0f0f12;min-height:48px;width:100%;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 .btn{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:var(--ui);color:var(--on-ui);font-weight:700;font-size:16px}
 .btn:active{transform:scale(.98)}
 .btn2{min-height:42px;padding:0 14px;border:0;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}
-.card{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line)}
+.card{background:linear-gradient(180deg,#101013,#09090b);border-radius:20px;padding:16px;border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .card+.card{margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--soft);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
@@ -97,7 +97,7 @@ details.box .in{padding:0 16px 16px}
   <div class="nav"><button class="btn2" id="obBack" type="button" style="min-height:52px">Voltar</button><button class="btn" id="obNext" type="button">Continuar</button></div>
 </div></div>
 <style>
-.top{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.82);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);padding-top:env(safe-area-inset-top)}
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.86);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);padding-top:env(safe-area-inset-top)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
 .top h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mpick{position:relative}.mpick select{min-height:36px;padding:6px 32px 6px 12px;border-radius:20px;font-size:14px;font-weight:600;border:0;background-color:var(--card);box-shadow:var(--sh);width:auto;max-width:200px}
@@ -120,7 +120,7 @@ details.box .in{padding:0 16px 16px}
 <!-- ============ INÍCIO ============ -->
 <section class="tab on" id="t-inicio">
 <style>
-body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;background:radial-gradient(60% 50% at 50% 30%,rgba(255,255,255,.06),transparent 70%);pointer-events:none;z-index:-1}
+body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;background:radial-gradient(55% 45% at 50% 28%,rgba(255,255,255,.035),transparent 70%);pointer-events:none;z-index:-1}
 .coinbox{display:grid;place-items:center;margin:4px 0 6px;perspective:700px;height:220px;position:relative}
 .coinbox>*{grid-area:1/1}
 #coin{width:196px;height:196px;transform-style:preserve-3d;animation:float 5s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 22px 26px rgba(0,0,0,.6))}
@@ -160,7 +160,7 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 .hbars .tl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.35;pointer-events:none}
 .hlab{display:flex;gap:8px}.hlab span{flex:1;text-align:center;font-size:11.5px;color:var(--mut);font-weight:600}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:45}
-.menu{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.menu{background:linear-gradient(180deg,#101013,#09090b);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .menu details.box{margin:0;border:0;border-radius:0;background:transparent;border-top:1px solid var(--line)}
 .menu details.box:first-child{border-top:0}
 .menu details.box>summary{padding:12px 14px;font-size:15.5px;font-weight:600;gap:12px;justify-content:flex-start;min-height:56px}
@@ -181,7 +181,7 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 .dnd{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px;min-height:20px}
 .dnd small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .dnd .btn2{margin-top:10px;min-height:36px}
-.salc{padding:16px 16px 12px;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.06),transparent 60%),var(--card)}
+.salc{padding:16px 16px 12px;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.045),transparent 60%),linear-gradient(180deg,#101013,#09090b)}
 .dn svg{filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
 </style>
 <div class="coinbox" id="hero"><svg id="coin" viewBox="0 0 200 200" role="img" aria-label="Moeda guardiã">
@@ -460,7 +460,7 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 </main>
 
 <style>
-nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,14,20,.78);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(0,0,0,.86);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.bot .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav.bot button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);-webkit-user-select:none;user-select:none}
 nav.bot button[aria-current=page]{color:#fff}
@@ -572,7 +572,7 @@ const lastV=s=>{const h=s.hist||[];return h.length?h[h.length-1].v:0};
 const delArm={};
 function armDel(btn,key,fn){if(delArm[key]){delete delArm[key];fn();return}delArm[key]=1;const t=btn.innerHTML;btn.textContent="Apagar?";btn.classList.add("arm");setTimeout(()=>{delete delArm[key];if(btn.isConnected){btn.innerHTML=t;btn.classList.remove("arm")}},4000)}
 const trash='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-function entryRow(e){return '<div class="lrow"><div class="ic" style="background:color-mix(in srgb,'+col(e.cat)+' 28%,#1b1b23)">'+cico(e.cat)+'</div><div class="t"><b>'+esc(e.desc)+'</b><small>'+esc(dm(e.d))+' · '+esc(e.cat)+' · '+(e.s==="E"?"meio a meio":e.s==="SE"?"da Clarice":"só meu")+(e.match?" · ✓":"")+'</small></div><span class="v num">'+fmt(e.v)+'</span><button class="x xg" data-rdel="'+esc(e.id)+'" aria-label="Apagar">'+trash+'</button></div>'}
+function entryRow(e){return '<div class="lrow"><div class="ic" style="background:color-mix(in srgb,'+col(e.cat)+' 30%,#0d0d10)">'+cico(e.cat)+'</div><div class="t"><b>'+esc(e.desc)+'</b><small>'+esc(dm(e.d))+' · '+esc(e.cat)+' · '+(e.s==="E"?"meio a meio":e.s==="SE"?"da Clarice":"só meu")+(e.match?" · ✓":"")+'</small></div><span class="v num">'+fmt(e.v)+'</span><button class="x xg" data-rdel="'+esc(e.id)+'" aria-label="Apagar">'+trash+'</button></div>'}
 function recentList(n){const l=[...entries].sort((a,b)=>(b.at||b.d)>(a.at||a.d)?1:-1).slice(0,n);return l.length?l.map(entryRow).join(""):'<p class="empty" style="padding:14px">Nada lançado ainda. Toque no + para começar.</p>'}
 
 // ---------- INÍCIO ----------
@@ -637,7 +637,7 @@ function renderGastos(){
   const fxT=fixedTot();if(fxT>0)arr.unshift({k:"__fixos",v:fxT,fixed:true});
   $("#budget").innerHTML=(W>1?'<p class="mut" style="font-size:12px;margin:0 0 4px">Este mês junta '+W+' faturas: valores por mês (÷'+W+').</p>':'')+(arr.map(x=>{const mx=Math.max(x.v,x.l,1),over=x.l&&x.v>x.l;
     if(x.fixed)return '<div class="c" data-cat="__fixos"><div class="row"><span class="cic" style="background:rgba(255,255,255,.08)">📌</span><b class="grow">Contas fixas<small class="mut" style="display:block;font-weight:500;font-size:12px">todo mês, fora do cartão</small></b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div><div class="its"></div></div>';
-    return '<div class="c'+(over?' over':'')+(openCat===x.k?' open':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 28%,#1b1b23)">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
+    return '<div class="c'+(over?' over':'')+(openCat===x.k?' open':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 30%,#0d0d10)">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
     '<div class="bar"><i style="width:'+(x.v/mx*100)+'%;background:'+(over?'var(--bad)':col(x.k))+'"></i>'+(x.l?'<u style="left:calc('+(x.l/mx*100)+'% - 1px)"></u>':'')+'</div>'+
     '<button class="lim" data-lim>'+(x.l?(over?"passou "+fmt(x.v-x.l)+" · ":"resta "+fmt(x.l-x.v)+" · ")+"limite "+fmt(x.l)+(limits[x.k]>0?"":" (sugerido)"):"definir limite")+'</button><div class="its"></div></div>'}).join("")||'<p class="empty">Sem gastos neste mês.</p>');
   if(openCat){const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r){r.classList.add("open");fillCat(r,openCat)}}
