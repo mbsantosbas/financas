@@ -296,7 +296,14 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 <!-- ============ GASTOS ============ -->
 <section class="tab" id="t-gastos">
 <style>
-.cats .c{padding:12px 0;border-top:1px solid var(--line)}.cats .c:first-child{border-top:0}
+.cats .c{padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.cats .cic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.cats .chev{color:var(--mut);font-size:20px;transition:transform .2s;margin-left:2px}
+.cats .c.open .chev{transform:rotate(90deg)}
+.cats .its{display:none;margin-top:8px;background:rgba(255,255,255,.04);border-radius:12px;padding:2px 12px}
+.cats .c.open .its{display:block}
+.cats .ci{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.cats .ci:first-child{border-top:0}
+.cats .ci small{display:block;color:var(--mut);font-size:12px}.cats .c:first-child{border-top:0}
 .cats .c .row{gap:10px}.cats .c b{font-weight:600;font-size:15px}
 .cats .bar{margin-top:8px;position:relative;overflow:visible}.cats .bar>i{position:relative}
 .cats .bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:2px}
@@ -334,7 +341,7 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 .cl .big2{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--ela)}
 #copytext{width:100%;min-height:180px;font:13px/1.45 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;margin-top:8px}
 </style>
-<div class="card"><div class="row"><div class="grow"><span class="mut" style="font-size:13px;font-weight:600">Minha parte no mês</span><div class="num" style="font-size:28px;font-weight:800;letter-spacing:-.02em" id="gMe">—</div></div><div style="text-align:right"><span class="mut" style="font-size:12px">revisados</span><div class="num" style="font-weight:700" id="gRev">—</div></div></div>
+<div class="card"><div class="row"><div class="grow"><span class="mut" style="font-size:13px;font-weight:600">Total do mês (sua parte)</span><div class="num" style="font-size:28px;font-weight:800;letter-spacing:-.02em" id="gMe">—</div><small class="mut" id="gMeSub" style="font-size:12px"></small></div><div style="text-align:right"><span class="mut" style="font-size:12px">revisados</span><div class="num" style="font-weight:700" id="gRev">—</div></div></div>
 <div class="bar" style="margin-top:10px"><i id="gBar" style="width:0"></i></div><p class="mut" id="gRevTxt" style="font-size:12.5px;margin:6px 0 0"></p></div>
 <h2>Por categoria</h2>
 <div class="card cats" id="budget"></div>
@@ -553,6 +560,7 @@ function stats(){
   return{n:w,avgMe,avgCat,avgPar:par/n,spend,left}
 }
 let fpCache=null;
+function committedItems(ym){const M=months[ym];if(!M||!M.virtual)return[];const k=ymIdx(ym)-ymIdx(today().slice(0,7));if(k<0)return[];if(!fpCache)fpCache=futureParcels();return(fpCache.items||[])[k]||[]}
 function committedFor(ym){const M=months[ym];if(!M||!M.virtual)return 0;const k=ymIdx(ym)-ymIdx(today().slice(0,7));if(k<0)return 0;if(!fpCache)fpCache=futureParcels();return fpCache.byM[k]||0}
 function monthView(ym){const M=months[ym],W=weight(M),C=compute(ym),extra=income.filter(i=>i.ym===ym).reduce((s,i)=>s+i.v,0),com=committedFor(ym);
   const inc=(+cfg.income||0)*W+extra,out=C.me+fixedTot()*W+com;return{W,C,extra,inc,out,com,left:inc-out,partial:!!M.virtual}}
@@ -620,15 +628,19 @@ function claraDeve(ym){const C=compute(ym),st=marks[ym]?.settled;return{C,cl:Num
 function renderGastos(){
   const M=months[cur];if(!M){$("#list").innerHTML='<p class="empty">Carregando…</p>';return}
   const S=stats(),V=monthView(cur),{C,cl,st,stAt}=claraDeve(cur),n=C.its.length,done=n-C.rev;
-  $("#gMe").textContent=fmt(C.me);$("#gRev").textContent=done+"/"+n;$("#gBar").style.width=(n?done/n*100:0)+"%";
+  {const com=committedFor(cur),fxx=fixedTot()*V.W;$("#gMe").textContent=fmt(C.me+com+fxx);$("#gMeSub").textContent="gastos "+fmt0(C.me)+(com?" · parcelas já compradas "+fmt0(com):"")+" · fixos "+fmt0(fxx)}$("#gRev").textContent=done+"/"+n;$("#gBar").style.width=(n?done/n*100:0)+"%";
   $("#gRevTxt").textContent=n?(C.rev?C.rev+" para revisar (contam como seus até marcar)":"Tudo revisado ✓"):"Nenhum gasto neste mês ainda.";
   // categorias
-  const W=V.W,cats=new Set([...Object.keys(C.byCat).filter(k=>Math.abs(C.byCat[k])>=0.5),...Object.keys(limits).filter(k=>limits[k]>0)]);
-  const arr=[...cats].map(k=>({k,v:(C.byCat[k]||0)/W,l:limitOf(k,S)})).sort((a,b)=>b.v-a.v);
+  const W=V.W,CI=committedItems(cur),comCat={};for(const x of CI)comCat[x.cat]=(comCat[x.cat]||0)+x.v;
+  const cats=new Set([...Object.keys(C.byCat).filter(k=>Math.abs(C.byCat[k])>=0.5),...Object.keys(comCat),...Object.keys(limits).filter(k=>limits[k]>0)]);
+  const arr=[...cats].map(k=>({k,v:((C.byCat[k]||0)+(comCat[k]||0))/W,com:(comCat[k]||0)/W,l:limitOf(k,S)})).sort((a,b)=>b.v-a.v);
+  const fxT=fixedTot();if(fxT>0)arr.unshift({k:"__fixos",v:fxT,fixed:true});
   $("#budget").innerHTML=(W>1?'<p class="mut" style="font-size:12px;margin:0 0 4px">Este mês junta '+W+' faturas: valores por mês (÷'+W+').</p>':'')+(arr.map(x=>{const mx=Math.max(x.v,x.l,1),over=x.l&&x.v>x.l;
-    return '<div class="c'+(over?' over':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><i class="dot" style="background:'+col(x.k)+'"></i><b class="grow">'+esc(x.k)+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span></div>'+
+    if(x.fixed)return '<div class="c" data-cat="__fixos"><div class="row"><span class="cic" style="background:rgba(255,255,255,.08)">📌</span><b class="grow">Contas fixas<small class="mut" style="display:block;font-weight:500;font-size:12px">todo mês, fora do cartão</small></b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div><div class="its"></div></div>';
+    return '<div class="c'+(over?' over':'')+(openCat===x.k?' open':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 28%,#1b1b23)">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
     '<div class="bar"><i style="width:'+(x.v/mx*100)+'%;background:'+(over?'var(--bad)':col(x.k))+'"></i>'+(x.l?'<u style="left:calc('+(x.l/mx*100)+'% - 1px)"></u>':'')+'</div>'+
-    '<button class="lim" data-lim>'+(x.l?(over?"passou "+fmt(x.v-x.l)+" · ":"resta "+fmt(x.l-x.v)+" · ")+"limite "+fmt(x.l)+(limits[x.k]>0?"":" (sugerido)"):"definir limite")+'</button></div>'}).join("")||'<p class="empty">Sem gastos neste mês.</p>');
+    '<button class="lim" data-lim>'+(x.l?(over?"passou "+fmt(x.v-x.l)+" · ":"resta "+fmt(x.l-x.v)+" · ")+"limite "+fmt(x.l)+(limits[x.k]>0?"":" (sugerido)"):"definir limite")+'</button><div class="its"></div></div>'}).join("")||'<p class="empty">Sem gastos neste mês.</p>');
+  if(openCat){const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r){r.classList.add("open");fillCat(r,openCat)}}
   // lista
   const qq=q.trim().toLowerCase();
   const html=accs(M).map(a=>{
@@ -687,6 +699,15 @@ $("#rest").onclick=()=>{
   for(const k in patch)marks[ym].items={...marks[ym].items,[k]:{...(marks[ym].items[k]||{}),s:"M"}};render();
   if(db)queue("marks/"+ym,()=>upsert("marks/"+ym,{items:patch}));toast(pend.length+" itens marcados como só seus");
 };
+let openCat=null;
+function fillCat(r,k){const box=r.querySelector(".its");let L=[];
+  if(k==="__fixos")L=(cfg.fixed||[]).map(f=>({desc:f.n,v:+f.v,tag:"fixo"+(f.dia?" · dia "+f.dia:"")}));
+  else{for(const it of allItems(cur))if(catOf(it)===k){const s=shares(it.v,eff(it).s)[0];if(s>0.004)L.push({desc:it.desc,v:s,d:it.d,tag:(it.eid?"lançado":"fatura")+(it.p?" · "+it.p:"")+(eff(it).s==="E"?" · meio a meio":"")})}
+    for(const x of committedItems(cur))if(x.cat===k)L.push({desc:x.desc,v:x.v,tag:"parcela "+x.p+" · já comprada"})}
+  L.sort((a,b)=>b.v-a.v);
+  box.innerHTML=L.length?L.map(x=>'<div class="ci"><span class="grow">'+esc(x.desc)+'<small>'+(x.d?esc(dm(x.d))+' · ':'')+esc(x.tag)+'</small></span><b class="num">'+fmt(x.v)+'</b></div>').join(""):'<p class="mut" style="font-size:13px;margin:8px 0 0">Nada lançado nesta categoria ainda.</p>'}
+$("#budget").addEventListener("click",ev=>{if(ev.target.closest("[data-lim],.limf"))return;const r=ev.target.closest(".c[data-cat]");if(!r)return;const k=r.dataset.cat;
+  const was=r.classList.contains("open");document.querySelectorAll("#budget .c.open").forEach(x=>x.classList.remove("open"));openCat=was?null:k;if(!was){r.classList.add("open");fillCat(r,k)}if(navigator.vibrate)navigator.vibrate(6)});
 $("#budget").addEventListener("click",ev=>{const b=ev.target.closest("[data-lim]");if(!b)return;const r=b.closest("[data-cat]"),k=r.dataset.cat;if(r.querySelector(".limf"))return;
   const f=document.createElement("form");f.className="limf";f.innerHTML='<input inputmode="decimal" placeholder="Limite por mês (0 = sugestão)" aria-label="Limite"><button class="btn" type="submit" style="min-height:40px">Salvar</button>';r.appendChild(f);const i=f.querySelector("input");i.value=limits[k]?String(limits[k]).replace(".",","):"";i.focus();
   f.onsubmit=e=>{e.preventDefault();const v=num(i.value);const val=v>0?r2(v):0;limits={...limits,[k]:val};render();if(db)queue("budget/main",()=>upsert("budget/main",{limits:{[k]:val}}));toast(val?"Limite de "+k+": "+fmt(val):"Voltou para o limite sugerido")}});
@@ -820,8 +841,8 @@ $("#fSv").addEventListener("submit",async ev=>{ev.preventDefault();const n=$("#s
 // ---------- SIMULAR ----------
 function futureParcels(){
   const keys=Object.keys(months).filter(k=>!months[k].virtual&&(months[k].accounts||[]).length).sort();const last=keys[keys.length-1];if(!last)return{byM:[]};
-  const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);const share=shares(it.v,eff(it,last).s)[0];const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share}}
-  const byM=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++)byM[i-1]=(byM[i-1]||0)+b.share;return{byM}
+  const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);const share=shares(it.v,eff(it,last).s)[0];const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share,desc:it.desc,cat:catOf(it,last),d:it.d}}
+  const byM=[],items=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++){byM[i-1]=(byM[i-1]||0)+b.share;if(b.share>0.004)(items[i-1]=items[i-1]||[]).push({desc:b.desc,cat:b.cat,v:b.share,p:(b.k+i)+"/"+b.n,d:b.d,tag:"parcela"})}return{byM,items}
 }
 $("#fSim").addEventListener("submit",ev=>{ev.preventDefault();document.activeElement.blur();sim()});
 function sim(){
