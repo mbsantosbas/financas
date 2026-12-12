@@ -1,8 +1,8 @@
 // Finanças — service worker: deixa o app abrir sem internet.
 // Páginas: rede primeiro (para pegar atualizações), cache se estiver offline.
 // Biblioteca do Supabase, fontes e ícones: cache primeiro.
-const CACHE = "fin-v2";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png",
+const CACHE = "fin-v3";
+const SHELL = ["./", "./index.html", "./manifest.json", "./elmo-180.png", "./elmo-192.png", "./elmo-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
 self.addEventListener("install", e => {
