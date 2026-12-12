@@ -1139,9 +1139,13 @@ function renderHome(A,ds){
   const L=[],t=today();
   if(isNow&&!allItems(ym).some(i=>i.d===t)&&new Date().getHours()>=11)L.push(["🧾","#f59e0b","Lance o que gastou hoje","Nada lançado ainda hoje","Lançar","lancar"]);
   const pend=allItems(ym).filter(i=>!eff(i,ym).s).length;if(pend)L.push(["🔍","#3b82f6",pend+(pend>1?" gastos para revisar":" gasto para revisar"),"Marque de quem é cada um","Revisar","gastos"]);
-  if(potSp.want>potB.want*.85)L.push([POTS.want.ic,POTS.want.c,"Desejos em "+Math.round(potSp.want/Math.max(1,potB.want)*100)+"% do pote",wL>=0?"Restam "+fmt0(wL)+" para bebidas, saídas e compras":"Passou "+fmt0(-wL)+": segure saídas e compras","Ver","gastos"]);
-  const hot=CATS.map(c=>({c,r:catSp[c]/Math.max(1,limitOf(c,S)*W)})).filter(x=>x.r>=.85&&catSp[x.c]>10).sort((a,b)=>b.r-a.r);
-  for(const x of hot.slice(0,2)){const lim=limitOf(x.c,S)*W;L.push([cico(x.c),CCOL[x.c],x.c+" em "+Math.round(x.r*100)+"% do limite",x.r<1?"Restam "+fmt0(lim-catSp[x.c]):"Passou "+fmt0(catSp[x.c]-lim),"Ver","cat:"+x.c])}
+  const wantHot=potSp.want>potB.want*.85,needHot=potSp.need>potB.need*.85;
+  const parcW=CI.filter(x=>POT[x.cat]==="want").reduce((a,x)=>a+x.v,0);
+  if(wantHot)L.push([POTS.want.ic,POTS.want.c,wL>=0?"Desejos: restam só "+fmt0(wL)+" no mês":"Desejos: passou "+fmt0(-wL),
+    (parcW>potB.want*.3?"Parcelas já compradas ocupam "+Math.round(parcW/Math.max(1,potB.want)*100)+"% do pote. ":"")+"Segure bebidas, saídas e compras.","Ver","gastos"]);
+  if(needHot)L.push([POTS.need.ic,POTS.need.c,nL>=0?"Necessidades: restam só "+fmt0(nL):"Necessidades: passou "+fmt0(-nL),"Mercado, iFood e contas estão perto do limite.","Ver","gastos"]);
+  const hot=CATS.filter(c=>!(POT[c]==="want"&&wantHot)&&!(POT[c]==="need"&&needHot)).map(c=>({c,lim:limitOf(c,S)*W,v:catSp[c]})).filter(x=>x.lim&&x.v>x.lim&&x.v>10).sort((a,b)=>(b.v-b.lim)-(a.v-a.lim));
+  for(const x of hot.slice(0,1))L.push([cico(x.c),CCOL[x.c],x.c+" acima do planejado",fmt0(x.v)+" no mês · o planejado era "+fmt0(x.lim),"Ver","cat:"+x.c]);
   if(isNow&&credit()){const due=cardDue(),nd=new Date(new Date().getFullYear(),new Date().getMonth()+1,due),days=Math.ceil((nd-new Date())/864e5);if(days<=6)L.push(["💳","#3b82f6","Fatura vence dia "+due,"em "+days+" dia(s)","Ver","gastos"])}
   if(!L.length)L.push(["✅","#16a34a","Tudo certo por hoje","Continue lançando seus gastos","",""]);
   $("#todo").innerHTML=L.slice(0,3).map(x=>'<button class="td" data-todo="'+esc(x[5])+'"><span class="ic" style="background:linear-gradient(145deg,color-mix(in srgb,'+x[1]+' 22%,var(--card)),color-mix(in srgb,'+x[1]+' 8%,var(--card)))">'+x[0]+'</span><span class="t"><b>'+esc(x[2])+'</b><small>'+esc(x[3])+'</small></span>'+(x[4]?'<span class="go">'+esc(x[4])+'</span>':'')+'</button>').join("");
