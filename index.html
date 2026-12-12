@@ -5,39 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Finanças">
-<meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0a0a0f">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Finanças</title>
 <meta name="description" content="Controle financeiro pessoal: quanto pode gastar no mês, entradas e saídas, gastos por categoria, lançamento rápido, caixinhas de metas e simulador de compra.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, confident personal-finance app — clear numbers, friendly words.
    IDEA: a pocket wallet: the hero card says what you can still spend; everything else supports it.
    PICTURE: the blue hero card with the big number and the month bar.
    COLOUR and TYPE: soft grey canvas, white cards, ultramarine for action, green for money kept, rose for Clarice. Inter.
    LAYOUT: one phone column (max 560px), sticky top bar, bottom tab bar with a raised + button. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f8,#0b0c14);--card:light-dark(#ffffff,#161826);--ink:light-dark(#11131a,#eceef6);--mut:light-dark(#6b6f7d,#9a9eb0);--line:light-dark(#e6e8ef,#252838);--soft:light-dark(#f3f4f8,#1d2030);--ui:light-dark(#2b3ae0,#8f9bff);--ui2:light-dark(#1b27b8,#6c79ff);--ela:light-dark(#d0306c,#ff7aa8);--save:light-dark(#14915a,#5fd69b);--warn:light-dark(#c27400,#ffc15e);--bad:light-dark(#d33b2c,#ff8a80);--rev:light-dark(#fff7dc,#2b2613);--sh:light-dark(0 1px 2px rgba(17,19,26,.05),0 1px 2px rgba(0,0,0,.4))}
+:root{color-scheme:dark;--bg:#0a0a0f;--card:#15151c;--ink:#f2f1ee;--mut:#9a98a6;--line:rgba(255,255,255,.08);--soft:rgba(255,255,255,.065);--ui:#ececf1;--ui2:#9d9da8;--on-ui:#0a0a0f;--ela:#ff7aa8;--save:#4ade80;--warn:#f5a524;--bad:#ff5a4e;--rev:rgba(245,165,36,.07);--sh:inset 0 1px 0 rgba(255,255,255,.04)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 h2{font-size:19px;font-weight:700;margin:26px 2px 10px;letter-spacing:-.01em}
 .mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ui);outline-offset:2px}
-input,select{font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:48px;width:100%;appearance:none;-webkit-appearance:none}
+input,select{font-size:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#1b1b23;min-height:48px;width:100%;appearance:none;-webkit-appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
-.btn{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:var(--ui);color:#fff;font-weight:700;font-size:16px}
+.btn{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:var(--ui);color:var(--on-ui);font-weight:700;font-size:16px}
 .btn:active{transform:scale(.98)}
 .btn2{min-height:42px;padding:0 14px;border:0;border-radius:12px;background:var(--soft);font-size:14px;font-weight:600}
-.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.card{background:var(--card);border-radius:20px;padding:16px;border:1px solid var(--line)}
 .card+.card{margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--soft);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
@@ -51,7 +48,7 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),li
 .inrow{display:flex;flex-wrap:wrap;gap:8px}.inrow>*{flex:1 1 140px}.inrow>.x,.inrow>.btn,.inrow>.btn2{flex:none}
 .note{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--c,var(--ui)) 10%,var(--card));font-size:15px;margin-top:10px}
 .note b{color:var(--c,inherit)}
-details.box{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-top:10px}
+details.box{background:var(--card);border-radius:20px;border:1px solid var(--line);margin-top:10px}
 details.box>summary{padding:16px;cursor:pointer;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none}
 details.box>summary::-webkit-details-marker{display:none}
 details.box>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin-right:4px;transition:transform .2s}
@@ -99,15 +96,15 @@ details.box .in{padding:0 16px 16px}
   <div class="nav"><button class="btn2" id="obBack" type="button" style="min-height:52px">Voltar</button><button class="btn" id="obNext" type="button">Continuar</button></div>
 </div></div>
 <style>
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);padding-top:env(safe-area-inset-top)}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,10,15,.82);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);padding-top:env(safe-area-inset-top)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
-.top h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0}
+.top h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mpick{position:relative}.mpick select{min-height:36px;padding:6px 32px 6px 12px;border-radius:20px;font-size:14px;font-weight:600;border:0;background-color:var(--card);box-shadow:var(--sh);width:auto;max-width:200px}
 #status{font-size:13px;margin:0 2px 8px}
 .eye{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink);flex:none;padding:0}
 .eye[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 #sync.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.mpick select{max-width:190px}
+.mpick select{max-width:136px}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:50;transform:translate(-50%,-60px);width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center;color:var(--ui);transition:transform .15s;pointer-events:none}
 #ptr.go svg{animation:spin .8s linear infinite}
 </style>
@@ -122,81 +119,117 @@ details.box .in{padding:0 16px 16px}
 <!-- ============ INÍCIO ============ -->
 <section class="tab on" id="t-inicio">
 <style>
-.hero{background:linear-gradient(150deg,var(--ui) 0%,var(--ui2) 100%);color:#fff;border-radius:22px;padding:20px;position:relative;overflow:hidden;box-shadow:0 10px 30px -12px color-mix(in srgb,var(--ui) 70%,transparent)}
-.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
-.hero small{opacity:.85;font-size:14px;font-weight:500}
-.hero .big{font-size:clamp(36px,11vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 2px}
-.hero .bar{background:rgba(255,255,255,.22);height:10px;margin:14px 0 8px}.hero .bar>i{background:#fff}
-.hero .meta{display:flex;justify-content:space-between;font-size:13px;opacity:.9;gap:8px;flex-wrap:wrap}
-.hero .go{margin-top:14px;display:flex;gap:8px}
-.hero .go button{flex:1;min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.kpi{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh)}
-.kpi span{display:block;font-size:12px;color:var(--mut);font-weight:600}
-.kpi b{display:block;font-size:16px;font-weight:800;margin-top:2px;letter-spacing:-.01em}
-.kpi i{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:2px}
-.stack{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--soft);margin:10px 0 6px}.stack i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut)}
-.legend span{display:flex;align-items:center;gap:6px}
-.jars{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin:0 -2px}
-.jar{flex:0 0 72%;max-width:260px;scroll-snap-align:start}
-.jar h3{margin:0;font-size:15px}
-.ring{width:54px;height:54px;flex:none}
-.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.lrow:first-child{border-top:0}
-.lrow .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;flex:none}
+body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;background:radial-gradient(60% 50% at 50% 30%,rgba(255,255,255,.06),transparent 70%);pointer-events:none;z-index:-1}
+.coinbox{display:grid;place-items:center;margin:4px 0 6px;perspective:700px;height:220px;position:relative}
+.coinbox>*{grid-area:1/1}
+#coin{width:196px;height:196px;transform-style:preserve-3d;animation:float 5s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 22px 26px rgba(0,0,0,.6))}
+@keyframes float{0%,100%{transform:translateY(0) rotateY(-10deg) rotateX(4deg)}50%{transform:translateY(-8px) rotateY(10deg) rotateX(-3deg)}}
+#coin.spin{animation:spin 1.1s cubic-bezier(.2,.8,.2,1)}@keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
+.cshadow{align-self:end;width:110px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);animation:sh 5s ease-in-out infinite}@keyframes sh{50%{transform:scale(.85);opacity:.7}}
+.lbl{text-align:center;color:var(--mut);font-size:14px;margin:0}
+.bigv{text-align:center;font-size:clamp(40px,12.5vw,52px);font-weight:700;letter-spacing:-.035em;margin:2px 0 2px;line-height:1.1}
+.subv{text-align:center;font-size:13.5px;color:var(--mut);margin:0}
+.mood{display:inline-flex;gap:6px;align-items:center;margin:12px auto 0;font-size:13px;font-weight:600;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.08);color:var(--ink);transition:all .4s}
+.centerx{text-align:center}
+.minibar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:14px 0 6px}.minibar>i{display:block;height:100%;border-radius:4px;background:#ececf1;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.minimeta{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);gap:8px}
+.rings{display:flex;align-items:center;gap:18px;margin:18px 0 0;padding:16px 18px}
+.rings svg{flex:none}.rings circle{transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.leg{display:grid;gap:10px;flex:1}.leg div{display:flex;align-items:center;gap:10px;font-size:14px}.leg i{width:10px;height:10px;border-radius:50%;flex:none}.leg span{flex:1;color:var(--mut)}.leg b{font-weight:600}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.act{display:flex;align-items:center;gap:10px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--ink);min-height:62px}
+.act .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,.08)}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.lrow:first-child{border-top:0}
+.lrow .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
 .lrow .t{flex:1}.lrow .t b{display:block;font-weight:600;font-size:15px;line-height:1.25}.lrow .t small{color:var(--mut);font-size:12.5px}
-.lrow .v{font-weight:700}
-</style>
-<div class="hero" id="hero">
-  <small id="hLabel">Pode gastar ainda este mês</small>
-  <div class="big num" id="hLeft">—</div>
-  <small id="hDay"></small>
-  <div class="bar"><i id="hBar" style="width:0"></i></div>
-  <div class="meta"><span id="hSpent"></span><span id="hAllow"></span></div>
-  <div class="go"><button data-goto="lancar">+ Lançar gasto</button><button data-goto="gastos">Ver gastos</button></div>
-</div>
-<style>
-.hero.warn{background:linear-gradient(150deg,#c27400,#9a5a00);box-shadow:0 10px 30px -12px rgba(194,116,0,.6)}
-.hero.bad{background:linear-gradient(150deg,#d33b2c,#9e2318);box-shadow:0 10px 30px -12px rgba(211,59,44,.6)}
-.day{display:flex;align-items:center;gap:14px}
-.day .big3{font-size:26px;font-weight:800;letter-spacing:-.02em}
-.day .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none;background:color-mix(in srgb,var(--save) 14%,var(--card))}
-.cyc{display:grid;gap:0}
-.cyc .l{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
-.cyc .l:first-child{border-top:0}
-.cyc .l .d{width:54px;flex:none;font-size:12px;color:var(--mut);font-weight:600}
-.cyc .l .v{font-weight:700}
-.cyc .tot{font-size:17px;font-weight:800}
+.lrow .v{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:rgba(255,255,255,.04);border-radius:14px;padding:10px}
+.kpi span{display:block;font-size:12px;color:var(--mut);font-weight:600}.kpi b{display:block;font-size:15px;font-weight:700;margin-top:2px}.kpi i{display:block;font-style:normal;font-size:11px;color:var(--mut);margin-top:2px}
+.stack{display:flex;height:10px;border-radius:8px;overflow:hidden;background:var(--soft);margin:10px 0 6px}.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut)}.legend span{display:flex;align-items:center;gap:6px}
+.jars{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin:0 -2px}
+.jar{flex:0 0 72%;max-width:260px;scroll-snap-align:start;background:rgba(255,255,255,.04)!important}.jar h3{margin:0;font-size:15px}.ring{width:54px;height:54px;flex:none}
+.cyc .l{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}.cyc .l:first-child{border-top:0}
+.cyc .l .d{width:54px;flex:none;font-size:12px;color:var(--mut);font-weight:600}.cyc .l .v{font-weight:700}.cyc .tot{font-size:17px;font-weight:800}
 .hbars{display:flex;align-items:flex-end;gap:8px;height:140px;position:relative;margin:12px 0 4px;padding-top:22px}
 .hbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
-.hbars .b{width:100%;max-width:38px;border-radius:8px 8px 4px 4px;background:var(--save)}
-.hbars .b.neg{background:var(--bad)}.hbars .b.part{background:repeating-linear-gradient(45deg,var(--save),var(--save) 5px,color-mix(in srgb,var(--save) 55%,var(--card)) 5px,color-mix(in srgb,var(--save) 55%,var(--card)) 10px)}
+.hbars .b{width:100%;max-width:38px;border-radius:8px 8px 4px 4px;background:var(--save)}.hbars .b.neg{background:var(--bad)}
 .hbars .p{font-size:11.5px;font-weight:700;margin-bottom:3px}
-.hbars .tl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.45;pointer-events:none}
+.hbars .tl{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.35;pointer-events:none}
 .hlab{display:flex;gap:8px}.hlab span{flex:1;text-align:center;font-size:11.5px;color:var(--mut);font-weight:600}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
 </style>
-<div class="card day" id="dayCard" style="margin-top:12px;display:none"><div class="ico">☕</div><div class="grow"><span class="mut" style="font-size:13px;font-weight:600">Dia a dia · hoje você tem</span><div class="big3 num" id="dLeft">—</div><small class="mut" id="dSub" style="font-size:12.5px"></small></div></div>
-<div class="kpis">
-  <div class="kpi"><span>Entrou</span><b class="num" id="kIn">—</b><i id="kInS"></i></div>
-  <div class="kpi"><span>Saiu</span><b class="num" id="kOut">—</b><i id="kOutS"></i></div>
-  <div class="kpi"><span>Sobrou</span><b class="num" id="kLeft">—</b><i id="kLeftS"></i></div>
-</div>
-<div class="card" style="margin-top:10px">
-  <div class="row"><b class="grow">Meta: guardar <span id="pctTxt">40%</span> da renda</b><span class="chip" id="goalChip"></span></div>
-  <div class="stack" id="stack"></div>
-  <div class="legend" id="legend"></div>
-</div>
-<h2 id="cycT">Próximo salário</h2>
-<div class="card cyc" id="cycle"></div>
-<h2>Quanto guardei por mês</h2>
-<div class="card" id="hist"></div>
-<h2>Atenção</h2>
-<div id="alerts"></div>
-<h2 style="display:flex;justify-content:space-between;align-items:baseline">Caixinhas <button class="btn2" data-goto="metas" style="min-height:32px;font-size:13px">ver todas</button></h2>
-<div class="jars" id="jars"></div>
-<h2>Últimos lançamentos</h2>
+<div class="coinbox" id="hero"><svg id="coin" viewBox="0 0 200 200" role="img" aria-label="Moeda guardiã">
+      <defs>
+        <radialGradient id="rim" cx="36%" cy="28%" r="85%"><stop offset="0" stop-color="#6b6b78"/><stop offset=".3" stop-color="#2c2c35"/><stop offset=".75" stop-color="#121217"/><stop offset="1" stop-color="#030304"/></radialGradient>
+        <radialGradient id="face" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#3a3a45"/><stop offset=".55" stop-color="#17171d"/><stop offset="1" stop-color="#060608"/></radialGradient>
+        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7a88"/><stop offset=".45" stop-color="#2e2e38"/><stop offset="1" stop-color="#0b0b0f"/></linearGradient>
+        <linearGradient id="glassH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".34"/><stop offset=".45" stop-color="#b9b9c8" stop-opacity=".12"/><stop offset="1" stop-color="#ffffff" stop-opacity=".22"/></linearGradient>
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--eye,#ffe9a8)"/><stop offset="1" style="stop-color:var(--eye,#ffe9a8);stop-opacity:0"/></radialGradient>
+        <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .12 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+        <clipPath id="cc"><circle cx="100" cy="100" r="96"/></clipPath>
+        <path id="runepath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/>
+      </defs>
+      <circle cx="100" cy="100" r="97" fill="url(#rim)"/>
+      <circle cx="100" cy="100" r="97" fill="none" stroke="#000" stroke-width="2" opacity=".6"/>
+      <circle cx="100" cy="100" r="86" fill="#050507"/>
+      <circle cx="100" cy="100" r="84" fill="url(#face)"/>
+      <path d="M30 78 A72 72 0 0 1 150 38 A90 90 0 0 0 30 78Z" fill="#fff" fill-opacity=".12"/>
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1"/>
+      <text font-size="11" letter-spacing="5.4" fill="#8a8a99" opacity=".55" font-family="serif"><textPath href="#runepath">ᚠᛟᚱᛏᚢᚾᚨ · ᛊᛖᚱᚢᚨᚱᛖ · ᚷᚢᚨᚱᛞᚨ · ᛟᚢᚱᛟ · ᚠᛟᚱᛏᚢᚾᚨ · ᛊᛖᚱᚢᚨᚱᛖ ·</textPath></text>
+      <circle cx="100" cy="100" r="68" fill="none" stroke="#3a3a46" stroke-width="1.5" opacity=".7"/>
+      <circle cx="100" cy="104" r="52" style="fill:var(--moodc,#7d7d8c)" opacity=".4" filter="url(#soft)"/>
+      <g transform="translate(100 106) scale(1.05) translate(-100 -100)"><g id="sword" style="transition:transform .6s cubic-bezier(.2,1.4,.3,1);transform-origin:100px 60px">
+        <path d="M95.5 50 L97.5 30 L100 22 L102.5 30 L104.5 50 Z" fill="url(#glassH)" stroke="#fff" stroke-opacity=".75" stroke-width=".9"/>
+        <path d="M100 25 L100 48" stroke="#d4d4dc" stroke-opacity=".55" stroke-width="1"/>
+        <path d="M89 50 L111 50 L106 58 L94 58 Z" fill="url(#glassH)" stroke="#fff" stroke-opacity=".7" stroke-width=".9"/>
+      </g>
+      <g id="helm">
+        <path d="M100 52 C88 64 70 74 67 100 L67 128 C67 141 77 151 91 156 L100 160 L109 156 C123 151 133 141 133 128 L133 100 C130 74 112 64 100 52 Z" fill="url(#glassH)" stroke="#fff" stroke-opacity=".7" stroke-width="1.3"/>
+        <path d="M100 56 C90 66 76 76 73 98 L73 112 C80 96 90 80 100 72 Z" fill="#fff" fill-opacity=".16"/>
+        <path d="M100 56 C110 66 122 74 126 92" fill="none" stroke="#c9c9d3" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+        <path d="M74 92 C76 80 84 72 92 66" fill="none" stroke="#000" stroke-width="1.4" opacity=".6"/>
+        <path d="M100 56 L100 96" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/>
+        <path d="M98.6 58 L98.6 95" stroke="#b9b9c8" stroke-width=".9" opacity=".6"/>
+        <path d="M72 98 Q100 110 128 98 L128 104 Q100 117 72 104 Z" fill="#000" fill-opacity=".55"/>
+        <ellipse id="eyeglow" cx="100" cy="104" rx="40" ry="14" fill="url(#glow)" opacity=".95"><animate attributeName="opacity" values=".95;.5;.95" dur="2.6s" repeatCount="indefinite"/></ellipse>
+        <path id="eyes" d="M76 101 Q100 112 124 101" fill="none" stroke-width="3.2" stroke-linecap="round" style="stroke:var(--eye,#f4f4ff)"/>
+        <g fill="#000" fill-opacity=".5">
+          <rect x="88" y="119" width="2.6" height="16" rx="1.3"/><rect x="93.5" y="120" width="2.6" height="17" rx="1.3"/><rect x="98.7" y="120.5" width="2.6" height="18" rx="1.3"/><rect x="103.9" y="120" width="2.6" height="17" rx="1.3"/><rect x="109.4" y="119" width="2.6" height="16" rx="1.3"/>
+        </g>
+        <path d="M67 128 C72 136 80 140 88 141" fill="none" stroke="#000" stroke-width="1.4" opacity=".7"/><path d="M133 128 C128 136 120 140 112 141" fill="none" stroke="#000" stroke-width="1.4" opacity=".7"/>
+        <g fill="#5a5a66" stroke="#000" stroke-width=".8"><circle cx="72" cy="114" r="2.2"/><circle cx="128" cy="114" r="2.2"/><circle cx="100" cy="150" r="2.2"/></g>
+      </g></g>
+      <path id="crack" d="M58 64 L78 82 L72 96 L92 112 L84 130 L104 150" fill="none" stroke="#ff5a4e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+      <circle cx="100" cy="100" r="97" fill="#fff" filter="url(#grain)"/>
+      <g stroke="#cfcfd8" stroke-opacity=".35" stroke-width=".8" fill="none" stroke-linecap="round"><path d="M44 70 l12 -6"/><path d="M150 140 l10 4 m-6 -8 l-4 12"/><path d="M128 44 l-6 10"/><path d="M60 150 l14 2"/></g>
+            <g clip-path="url(#cc)"><rect id="sweep" x="-120" y="-20" width="70" height="240" fill="url(#shine)" transform="rotate(20 100 100)"/></g>
+    </svg><div class="cshadow"></div></div>
+<p class="lbl" id="hLabel">Pode gastar ainda este mês</p>
+<div class="bigv num" id="hLeft">—</div>
+<p class="subv" id="hDay"></p>
+<div class="centerx"><span class="mood" id="mood">⚔ A guardiã está tranquila</span></div>
+<div class="minibar"><i id="hBar" style="width:0"></i></div>
+<div class="minimeta"><span id="hSpent"></span><span id="hAllow"></span></div>
+<div class="card rings"><svg width="112" height="112" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)" fill="none" stroke-linecap="round">
+<circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.1)" stroke-width="11"/><circle id="r1" cx="60" cy="60" r="52" stroke="#ececf1" stroke-width="11" stroke-dasharray="0 999"/>
+<circle cx="60" cy="60" r="38" stroke="rgba(74,222,128,.14)" stroke-width="11"/><circle id="r2" cx="60" cy="60" r="38" stroke="#4ade80" stroke-width="11" stroke-dasharray="0 999"/>
+<circle cx="60" cy="60" r="24" stroke="rgba(255,255,255,.07)" stroke-width="11"/><circle id="r3" cx="60" cy="60" r="24" stroke="#8d8d96" stroke-width="11" stroke-dasharray="0 999"/></g></svg>
+<div class="leg"><div><i style="background:#ececf1"></i><span>Mês usado</span><b class="num" id="l1">—</b></div><div><i style="background:#4ade80"></i><span>Dia a dia hoje</span><b class="num" id="l2">—</b></div><div><i style="background:#8d8d96"></i><span id="l3t">Rumo aos 30%</span><b class="num" id="l3">—</b></div></div></div>
+<div class="acts"><button class="act" data-goto="gastos"><span class="ic">💳</span>Gastos</button><button class="act" data-goto="metas" id="actGoal"><span class="ic">🎯</span><span id="actGoalT">Metas</span></button></div>
+<div id="alerts" style="margin-top:6px"></div>
+<h2>Últimos</h2>
 <div class="card" id="recentHome" style="padding:4px 16px"></div>
+<div style="display:none" id="dayCard"><span id="dLeft"></span><span id="dSub"></span></div>
+<details class="box"><summary><span id="cycT">Próximo salário</span></summary><div class="in"><div class="cyc" id="cycle"></div></div></details>
+<details class="box"><summary><span>Resumo do mês e meta de <span id="pctTxt">30%</span></span><span class="chip" id="goalChip"></span></summary><div class="in">
+<div class="kpis"><div class="kpi"><span>Entrou</span><b class="num" id="kIn">—</b><i id="kInS"></i></div><div class="kpi"><span>Saiu</span><b class="num" id="kOut">—</b><i id="kOutS"></i></div><div class="kpi"><span>Sobrou</span><b class="num" id="kLeft">—</b><i id="kLeftS"></i></div></div>
+<div class="stack" id="stack"></div><div class="legend" id="legend"></div></div></details>
+<details class="box"><summary><span>Quanto guardei por mês</span></summary><div class="in" id="hist"></div></details>
+<details class="box"><summary><span>Caixinhas</span></summary><div class="in"><div class="jars" id="jars"></div></div></details>
 <details class="box" id="scBox"><summary><span>📲 Atalho de dois toques (iPhone)</span></summary><div class="in">
   <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
   <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
@@ -263,7 +296,7 @@ details.box .in{padding:0 16px 16px}
 .sp{display:flex;gap:6px;margin-left:auto}
 .sp button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:15px}
 .sp button[aria-pressed=true]{color:#fff;border-color:transparent}
-.sp .bM[aria-pressed=true]{background:var(--ui)}.sp .bE[aria-pressed=true],.sp .bSE[aria-pressed=true]{background:var(--ela)}
+.sp .bM[aria-pressed=true]{background:var(--ui);color:var(--on-ui)}.sp .bE[aria-pressed=true],.sp .bSE[aria-pressed=true]{background:var(--ela)}
 .sp .sug{border:2px dashed var(--ela)}.sp .bM.sug{border-color:var(--ui)}
 .sp .bX[aria-pressed=true]{background:var(--mut);color:#fff}
 .sp .pin[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -307,7 +340,7 @@ details.box .in{padding:0 16px 16px}
 .cchips button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;min-height:40px}
 .cchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .who button[aria-pressed=true][data-w=E],.who button[aria-pressed=true][data-w=SE]{background:var(--ela);color:#fff}
-.who button[aria-pressed=true][data-w=M]{background:var(--ui);color:#fff}
+.who button[aria-pressed=true][data-w=M]{background:var(--ui);color:var(--on-ui)}
 #impact{display:none;margin:0 0 12px}
 .leftmini{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin-bottom:12px}
 </style>
@@ -392,11 +425,11 @@ details.box .in{padding:0 16px 16px}
 </main>
 
 <style>
-nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,14,20,.78);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.bot .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav.bot button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);-webkit-user-select:none;user-select:none}
-nav.bot button[aria-current=page]{color:var(--ui)}
-nav.bot .add span{width:54px;height:54px;border-radius:18px;background:var(--ui);color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px -6px color-mix(in srgb,var(--ui) 80%,transparent)}
+nav.bot button[aria-current=page]{color:#fff}
+nav.bot .add span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin-top:-28px;color:#0a0a0f;background:radial-gradient(circle at 35% 30%,#ffffff,#c9c9d0 45%,#5d5d66);box-shadow:0 10px 24px -6px rgba(255,255,255,.3),inset 0 -3px 6px rgba(0,0,0,.35)}
 nav.bot .add{color:var(--ink)}
 </style>
 <nav class="bot" aria-label="Seções"><div class="in">
@@ -506,16 +539,16 @@ function recentList(n){const l=[...entries].sort((a,b)=>(b.at||b.d)>(a.at||a.d)?
 
 // ---------- INÍCIO ----------
 function renderInicio(){
-  const M=months[cur];if(!M)return;const S=stats(),V=monthView(cur),A=allowance(cur);
+  $("#ttl").textContent=greet();const M=months[cur];if(!M)return;const S=stats(),V=monthView(cur),A=allowance(cur);
   const isNow=cur===today().slice(0,7);
   const mn=MES[+cur.slice(5,7)-1].toLowerCase();
-  $("#hLabel").textContent=(isNow?"Pode gastar ainda em "+mn:"Sobrou para gastar em "+mn)+(credit()?" · paga com o salário de "+payMonth(cur):"");
-  $("#hLeft").textContent=fmt(A.left);
+  $("#hLabel").textContent=isNow?"Pode gastar ainda em "+mn:"Sobrou para gastar em "+mn;
+  countBig(A.left);
   const dl=isNow?new Date(+cur.slice(0,4),+cur.slice(5,7),0).getDate()-new Date().getDate()+1:0;
   const partNote=V.partial&&isNow?(credit()?" · a fatura de "+payMonth(cur)+" ainda não fechou":" · extrato ainda não chegou"):"";
-  $("#hDay").textContent=A.left>0&&isNow?"≈ "+fmt(A.left/Math.max(1,dl))+" por dia nos próximos "+dl+" dias":(A.left<0?"Passou do que dava para gastar mantendo a meta de "+(+cfg.savePct)+"%":"");if(partNote)$("#hDay").textContent+=partNote;
+  $("#hDay").textContent=(A.left>0&&isNow?"≈ "+fmt0(A.left/Math.max(1,dl))+"/dia por "+dl+" dias":(A.left<0?"Passou da meta de "+(+cfg.savePct)+"%":""))+(credit()?" · paga com o salário de "+payMonth(cur):"");
   const used=A.allow>0?Math.min(1,Math.max(0,A.used/A.allow)):1;$("#hBar").style.width=(used*100)+"%";
-  $("#hSpent").textContent=V.com?"Parcelas já compradas "+fmt0(V.com)+" + gastos "+fmt0(V.C.me):"Gastou "+fmt(V.C.me);$("#hAllow").textContent="de "+fmt(A.allow);
+  $("#hSpent").textContent=V.com?"Parcelas "+fmt0(V.com)+" + gastos "+fmt0(V.C.me):"Gastou "+fmt0(V.C.me);$("#hAllow").textContent="de "+fmt0(A.allow);
   $("#kIn").textContent=fmt0(V.inc);$("#kInS").textContent=V.W>1?V.W+" salários":(credit()?"salário de "+payMonth(cur):"salário")+(V.extra?" + extras":"");
   $("#kOut").textContent=fmt0(V.out);$("#kOutS").textContent=V.com?"com fixos e parcelas":"com fixos";
   $("#kLeft").textContent=fmt0(V.left);$("#kLeft").style.color=V.left<0?"var(--bad)":"var(--save)";$("#kLeftS").textContent=V.partial?"mês em andamento":(V.inc?pct(V.left/V.inc)+" da renda":"");
@@ -669,7 +702,7 @@ $("#fAdd").addEventListener("submit",async ev=>{ev.preventDefault();
   const data={ym:d.slice(0,7),d,desc,v:r2(v),cat:fCat,key:k?k.key:slug(desc),method:fMethod,s:fWho,at:new Date().toISOString()};
   try{const ref=db.collection("entries").doc();await ref.set(data);entries=[...entries.filter(x=>x.id!==ref.id),{...data,id:ref.id}];rebuild();
     const I=impactMsg(data),im=$("#impact");im.innerHTML=I.html;im.style.display="block";im.style.setProperty("--c",I.hi?"var(--warn)":"var(--save)");
-    $("#fV").value="";$("#fD").value="";$("#fSum").textContent="";setWho("M");render();window.scrollTo({top:0,behavior:"smooth"});if(navigator.vibrate)navigator.vibrate(15)}
+    $("#fV").value="";$("#fD").value="";$("#fSum").textContent="";try{sessionStorage.setItem("fin_spin","1")}catch(_){}setWho("M");render();window.scrollTo({top:0,behavior:"smooth"});if(navigator.vibrate)navigator.vibrate(15)}
   catch(e){toast("Não consegui salvar ("+(e&&(e.message||e.code)||"erro")+")")}
 });
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-rdel]");if(b)armDel(b,"r"+b.dataset.rdel,()=>delEntry(b.dataset.rdel))});
@@ -838,7 +871,7 @@ function renderExtra(){
     '<div class="hlab">'+rows.map(r=>'<span>'+MES[+r.k.slice(5,7)-1].slice(0,3)+(r.V.W>1?"*":"")+'</span>').join("")+'</div>'+
     '<p class="mut" style="font-size:12.5px;margin:10px 0 0">Tracejado: meta de '+(+cfg.savePct)+'%. O mês atual entra quando a fatura dele fechar.'+(rows.some(r=>r.V.W>1)?" * mês com 2 faturas juntas.":"")+'<br>'+(done.length?'Nos meses fechados: guardou <b style="color:var(--ink)">'+fmt(sLeft)+'</b> de '+fmt(sIn)+' ('+pct(sIn?sLeft/sIn:0)+').':'')+'</p>';
   // semáforo do cartão azul
-  const hero=$("#hero");hero.classList.remove("warn","bad");if(A.left<0)hero.classList.add("bad");else if(A.allow>0&&A.left/A.allow<0.15)hero.classList.add("warn");
+  guardian(A,ds);
 }
 
 // ---------- perfil de primeiro acesso ----------
@@ -906,11 +939,47 @@ $("#obOpen").onclick=obOpen;
 $("#fPlus").onclick=()=>{const i=$("#fV");if(i.value&&!/[+]\s*$/.test(i.value))i.value+="+";i.focus();i.setSelectionRange(i.value.length,i.value.length);fSum()};
 function fSum(){const s=$("#fV").value;$("#fSum").textContent=/\d\s*[+]/.test(s)?"= "+fmtR(num(s)||0):""}
 $("#fV").addEventListener("input",fSum);
+
+// ---------- moeda-guardiã ----------
+let bigCur=null,bigAnim=null;
+function countBig(v){const el=$("#hLeft");el.style.color=v<0?"var(--bad)":"";if(HIDE||bigCur===null||matchMedia("(prefers-reduced-motion: reduce)").matches){bigCur=v;el.textContent=fmt(v);return}
+  cancelAnimationFrame(bigAnim);const a=bigCur,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/850),e=1-Math.pow(1-k,3);bigCur=a+(v-a)*e;el.textContent=fmtR(bigCur);if(k<1)bigAnim=requestAnimationFrame(st);else bigCur=v};bigAnim=requestAnimationFrame(st)}
+function ringSet(id,p,r){const C=2*Math.PI*r;$(id).setAttribute("stroke-dasharray",(C*Math.max(0,Math.min(1,p)))+" "+C)}
+let lastMood=null;
+function guardian(A,ds){
+  const V=A.V,goal=saveGoal()*V.W,used=A.allow>0?A.used/A.allow:1,closed=!V.partial;
+  let k="ok";if(A.left<0)k="bad";else if(closed&&V.left>=goal)k="win";else if(used>=0.85)k="warn";
+  const C={ok:["#f4f4ff","#7d7d8c","⚔ A guardiã está tranquila","rgba(255,255,255,.08)","var(--ink)"],
+    warn:["#f5a524","#c27a14","🛡 Em guarda: "+Math.round(used*100)+"% do mês usado","rgba(245,165,36,.14)","var(--warn)"],
+    bad:["#ff5a4e","#c0342a","💥 A moeda rachou: passou "+fmt(-A.left),"rgba(255,90,78,.14)","var(--bad)"],
+    win:["#b8ffcf","#2a9d5c","🏆 Meta batida: guardou "+pct(V.inc?V.left/V.inc:0),"rgba(74,222,128,.14)","var(--save)"]}[k];
+  const coin=$("#coin");coin.style.setProperty("--eye",C[0]);coin.style.setProperty("--moodc",C[1]);
+  const md=$("#mood");md.textContent=C[2];md.style.background=C[3];md.style.color=C[4];
+  $("#crack").setAttribute("opacity",k==="bad"?".9":"0");
+  $("#sword").style.transform=k==="win"?"translateY(-8px) scaleY(1.12)":k==="warn"?"rotate(-6deg)":k==="bad"?"rotate(10deg) translateX(4px)":"none";
+  ringSet("#r1",used,52);$("#l1").textContent=Math.round(used*100)+"%";
+  if(ds){ringSet("#r2",ds.avail/ds.D,38);$("#l2").textContent=fmt(ds.avail);$("#l2").style.color=ds.avail<0?"var(--bad)":""}else{ringSet("#r2",0,38);$("#l2").textContent="—"}
+  const prog=goal>0?Math.max(0,V.left)/goal:0;ringSet("#r3",prog,24);$("#l3t").textContent="Rumo aos "+(+cfg.savePct||0)+"%";$("#l3").textContent=V.left>=goal?"✓":Math.round(prog*100)+"%";
+  const P=plan(0).out.find(o=>!o.pause);$("#actGoalT").textContent=P?P.g.name+" · "+(HIDE?"•••":fmt0(P.c).replace("R$ ","").replace("R$ ","")):"Metas";
+  if(lastMood!==k){if(k==="bad"&&lastMood){coin.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:380})}
+    if(k==="win"){const key="fin_win_"+cur;try{if(!localStorage.getItem(key)){localStorage.setItem(key,"1");setTimeout(()=>embers(90,["#ffffff","#d8d8de","#4ade80","#9a9aa4"]),400)}}catch(_){}}lastMood=k}
+}
+function coinSpin(){const c=$("#coin");c.classList.remove("spin");void c.offsetWidth;c.classList.add("spin");setTimeout(()=>c.classList.remove("spin"),1150);embers(26,["#ffffff","#c9c9d0","#7d7d86"])}
+setInterval(()=>{if(tab==="inicio"&&document.visibilityState==="visible")$("#sweep")?.animate([{transform:"rotate(20deg) translateX(0)"},{transform:"rotate(20deg) translateX(340px)"}],{duration:1300,easing:"ease-in-out"})},4200);
+const FX=document.createElement("canvas");FX.id="fx";document.body.appendChild(FX);const fxc=FX.getContext("2d");let PS=[],fxr=null;
+function fxSize(){FX.width=innerWidth*devicePixelRatio;FX.height=innerHeight*devicePixelRatio}fxSize();addEventListener("resize",fxSize);
+function embers(n,cols){const r=$("#coin").getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio,x0=(r.left+r.width/2)*d,y0=(r.top+r.height/2)*d;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(2+Math.random()*5)*d;PS.push({x:x0,y:y0,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3*d,l:1,c:cols[i%cols.length],r:(1.5+Math.random()*3)*d})}if(!fxr)fxLoop()}
+function fxLoop(){fxc.clearRect(0,0,FX.width,FX.height);PS=PS.filter(p=>p.l>0);for(const p of PS){p.x+=p.vx;p.y+=p.vy;p.vy+=.12*devicePixelRatio;p.vx*=.985;p.l-=.012;fxc.globalAlpha=Math.max(0,p.l);fxc.fillStyle=p.c;fxc.beginPath();fxc.arc(p.x,p.y,p.r,0,7);fxc.fill()}
+  fxr=PS.length?requestAnimationFrame(fxLoop):(fxc.clearRect(0,0,FX.width,FX.height),null)}
+addEventListener("deviceorientation",e=>{if(e.gamma==null||tab!=="inicio")return;const c=$("#coin");if(c.classList.contains("spin"))return;c.style.animation="none";c.style.transform="rotateY("+Math.max(-25,Math.min(25,e.gamma))+"deg) rotateX("+(-Math.max(-20,Math.min(20,(e.beta||0)-45)))+"deg)"},{passive:true});
+function greet(){const hr=new Date().getHours();return(hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite")+(cfg.name?", "+cfg.name:"")}
 // ---------- navegação ----------
 const TABS=["inicio","gastos","lancar","metas","simular"],TT={inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",simular:"Simular"};
 function showTab(t){if(t==="mes")t="gastos";if(!TABS.includes(t))t="inicio";tab=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
   document.querySelectorAll("nav.bot button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  $("#msel").style.visibility=(t==="inicio"||t==="gastos")?"visible":"hidden";$("#ttl").textContent=TT[t];
+  $("#msel").style.visibility=(t==="inicio"||t==="gastos")?"visible":"hidden";$("#ttl").textContent=t==="inicio"?greet():TT[t];$("#ttl").style.fontSize=t==="inicio"?"18px":"";
+  if(t==="inicio"){try{if(sessionStorage.getItem("fin_spin")){sessionStorage.removeItem("fin_spin");setTimeout(coinSpin,350)}}catch(_){}}
   if(location.hash!=="#"+t&&!/access_token|error=|type=/.test(location.hash))history.replaceState(null,"","#"+t);render();window.scrollTo(0,0);if(t==="lancar")setTimeout(()=>$("#fV").focus(),80)}
 document.querySelectorAll("nav.bot button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-goto]");if(g)showTab(g.dataset.goto)});
@@ -919,7 +988,7 @@ $("#month").onchange=e=>{cur=e.target.value;restArm=false;openRow=null;render()}
 function fillMonths(){
   const keys=Object.keys(months).sort().reverse();const sel=$("#month");
   if(!cur||!months[cur])cur=months[today().slice(0,7)]?today().slice(0,7):keys[0]||null;
-  sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+"/"+k.slice(2,4)+(credit()?" → paga "+payMonth(k).slice(0,3):""))+'</option>').join("")||'<option>—</option>';
+  sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+" "+k.slice(0,4))+'</option>').join("")||'<option>—</option>';
 }
 function render(){try{if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
 let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebuild();fpCache=null;fillMonths();fillDescs();render()})}
