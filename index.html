@@ -669,7 +669,7 @@ $("#fSv").addEventListener("submit",async ev=>{ev.preventDefault();const n=$("#s
 // ---------- SIMULAR ----------
 function futureParcels(){
   const keys=Object.keys(months).filter(k=>!months[k].virtual&&(months[k].accounts||[]).length).sort();const last=keys[keys.length-1];if(!last)return{byM:[]};
-  const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);if(!(n>k))continue;const share=shares(it.v,eff(it,last).s)[0];const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share}}
+  const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);const share=shares(it.v,eff(it,last).s)[0];const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share}}
   const byM=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++)byM[i-1]=(byM[i-1]||0)+b.share;return{byM}
 }
 $("#fSim").addEventListener("submit",ev=>{ev.preventDefault();document.activeElement.blur();sim()});
