@@ -144,6 +144,17 @@ details.box .in{padding:0 16px 16px}
 <div class="jars" id="jars"></div>
 <h2>Últimos lançamentos</h2>
 <div class="card" id="recentHome" style="padding:4px 16px"></div>
+<details class="box" id="scBox"><summary><span>📲 Atalho de dois toques (iPhone)</span></summary><div class="in">
+  <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
+  <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
+    <li><b>Instale o atalho</b><br><span id="scInst"></span></li>
+    <li><b>Gere a sua chave</b> e cole no atalho no lugar de <code>COLE_SUA_CHAVE</code>.<br>
+      <button class="btn2" id="scGen" type="button" style="margin-top:8px">Gerar minha chave</button>
+      <div id="scKey" style="display:none;margin-top:8px"><input id="scKeyV" readonly aria-label="Sua chave" style="font:14px ui-monospace,monospace"><button class="btn" id="scCopy" type="button" style="width:100%;margin-top:8px">Copiar chave</button><p class="mut" style="font-size:12.5px;margin:6px 0 0">Ela aparece só agora. Gerar de novo cancela a anterior (use se perder o celular).</p></div></li>
+    <li><b>Ligue nos dois toques</b>: Ajustes → Acessibilidade → Toque → Tocar Atrás → Toque Duplo → escolha <b>Lançar gasto</b>.</li>
+  </ol>
+  <details style="margin-top:14px"><summary class="mut" style="font-size:13px;cursor:pointer">Exemplos do que escrever</summary><p class="mut" style="font-size:13.5px;margin:6px 0 0">ifood 105 meio a meio · uber 23,50 pix · mercado 230 dividido débito · presente 80 clarice · farmácia 45<br>Sem dizer de quem é: vale a regra 📌 do lugar, senão só seu. Sem forma de pagamento: crédito.</p></details>
+</div></details>
 <details class="box" id="cfgBox"><summary><span>Renda, entradas extras e ajustes</span></summary><div class="in">
   <p class="mut" style="font-size:13px;margin:0 0 8px">Entradas extras do mês (13º, bônus, freela, reembolso). O salário entra sozinho todo mês.</p>
   <form class="inrow" id="fIn" autocomplete="off">
@@ -465,7 +476,7 @@ function renderInicio(){
   const P=plan(0);
   $("#jars").innerHTML=P.out.filter(o=>!o.pause).map(o=>{const p=o.T?Math.min(1,o.c/o.T):0,C=2*Math.PI*22;
     return '<div class="card jar"><div class="row"><svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--save)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*p)+' '+C+'" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">'+Math.round(p*100)+'%</text></svg><div class="grow"><h3>'+esc(o.g.name)+'</h3><span class="num" style="font-weight:700">'+fmt0(o.c)+'</span> <span class="mut num" style="font-size:12px">'+(o.T?'de '+fmt0(o.T):'guardado')+'</span></div></div></div>'}).join("")+'<div class="card jar" style="display:grid;place-items:center;flex-basis:40%"><button class="btn2" data-goto="metas">+ nova</button></div>';
-  $("#recentHome").innerHTML=recentList(5);
+  $("#recentHome").innerHTML=recentList(5);renderSc();
   // ajustes
   const inc2=income.filter(i=>i.ym===cur);
   $("#inList").innerHTML=inc2.map(i=>'<div class="lrow"><div class="ic" style="background:var(--save)">+</div><div class="t"><b>'+esc(i.desc)+'</b><small>'+esc(dm(i.d))+'</small></div><span class="v num" style="color:var(--save)">'+fmt(i.v)+'</span><button class="x" data-idel="'+esc(i.id)+'" aria-label="Apagar">'+trash+'</button></div>').join("");
@@ -760,6 +771,16 @@ $("#lSign").onclick=async()=>{const email=$("#lEmail").value.trim(),pw=$("#lPass
   $("#lMsg").textContent="Criando…";const{data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){$("#lMsg").textContent="Não deu: "+error.message;return}
   if(data.session)location.reload();else $("#lMsg").textContent="Conta criada. Abra o e-mail de confirmação do Supabase, toque no link e depois entre aqui."};
+
+// ---------- atalho iPhone ----------
+const LANCAR_URL=SB_URL+"/functions/v1/lancar";
+function renderSc(){const u=cfg.shortcutUrl;$("#scInst").innerHTML=u?'<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(u)+'">Adicionar atalho ao iPhone</a>':
+  '<span class="mut" style="font-size:13.5px">No app Atalhos, crie um com 3 ações: <b>Pedir Entrada</b> (texto) → <b>Obter Conteúdo do URL</b> (POST, JSON com <code>token</code> = sua chave e <code>texto</code> = Entrada Fornecida) no endereço <code style="word-break:break-all">'+esc(LANCAR_URL)+'</code> → <b>Mostrar Notificação</b> (Conteúdo do URL).</span>'}
+$("#scGen").onclick=async()=>{const b=$("#scGen");b.disabled=true;b.textContent="Gerando…";
+  try{const{data,error}=await sb.functions.invoke("chave",{body:{}});if(error||!data||!data.token)throw error||new Error(data&&data.error||"erro");
+    $("#scKeyV").value=data.token;$("#scKey").style.display="";b.textContent="Gerar outra chave";}
+  catch(e){toast("Não consegui gerar a chave ("+(e.message||e)+")");b.textContent="Gerar minha chave"}b.disabled=false};
+$("#scCopy").onclick=async()=>{const i=$("#scKeyV");try{await navigator.clipboard.writeText(i.value);toast("Chave copiada ✓")}catch(_){i.select();toast("Selecione e copie")}};
 $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
 
 (async()=>{
