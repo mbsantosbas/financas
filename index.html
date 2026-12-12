@@ -209,10 +209,11 @@ details.box .in{padding:0 16px 16px}
 .it.open .ctl,.it.rv .ctl{display:flex}
 .it .ctl select{min-height:40px;padding:8px 30px 8px 10px;font-size:14px;width:auto;max-width:180px;flex:1 1 140px}
 .sp{display:flex;gap:6px;margin-left:auto}
-.sp button{min-width:50px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:15px}
+.sp button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:15px}
 .sp button[aria-pressed=true]{color:#fff;border-color:transparent}
 .sp .bM[aria-pressed=true]{background:var(--ui)}.sp .bE[aria-pressed=true],.sp .bSE[aria-pressed=true]{background:var(--ela)}
 .sp .sug{border:2px dashed var(--ela)}.sp .bM.sug{border-color:var(--ui)}
+.sp .bX[aria-pressed=true]{background:var(--mut);color:#fff}
 .sp .pin[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .part{font-size:12.5px;color:var(--mut);width:100%}
 .empty{padding:22px;text-align:center;color:var(--mut)}
@@ -360,7 +361,7 @@ nav.bot .add{color:var(--ink)}
 {
 const CATS=["Alimentação","iFood","Mercado","Casa","Transporte","Saúde","Cuidados pessoais","Educação","Trabalho","Lazer","Compras","Vestuário","Assinaturas","Impostos e taxas","Presentes","A classificar"];
 const CCOL={"Alimentação":"#f08c2e","iFood":"#e5374b","Mercado":"#2fa65a","Casa":"#8b5a3c","Transporte":"#3a7bd5","Saúde":"#16a3a3","Cuidados pessoais":"#c25ab8","Educação":"#5b5fd6","Trabalho":"#4b5563","Lazer":"#e0a100","Compras":"#d6457a","Vestuário":"#9a6fe0","Assinaturas":"#0e8fd6","Impostos e taxas":"#7a7f8c","Presentes":"#e8606a","A classificar":"#a0a4b0"};
-const SPL=[["M","Eu","Só meu"],["E","/","Meio a meio com a Clarice"],["SE","C","Inteiro da Clarice"]];
+const SPL=[["M","Eu","Só meu"],["E","/","Meio a meio com a Clarice"],["SE","C","Inteiro da Clarice"],["X","—","Não conta: de outra pessoa (ex.: cunhado)"]];
 const MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -417,7 +418,7 @@ function mk(ym){return(marks[ym||cur]?.items)||{}}
 function eff(it,ym){const m=mk(ym)[it.id];if(m&&m.s)return{s:m.s,src:"m"};if(it.s0)return{s:it.s0,src:"m"};const r=rules[it.key];if(r)return{s:r,src:"r"};return{s:null,src:null}}
 function catOf(it,ym){const m=mk(ym)[it.id];return(m&&m.c)||it.cat}
 function sugOf(it){return it.sug||(it.cat==="iFood"&&it.v<55?"M":null)}
-function shares(v,s){switch(s){case"E":return[v/2,v/2];case"SE":return[0,v];default:return[v,0]}}
+function shares(v,s){switch(s){case"E":return[v/2,v/2];case"SE":return[0,v];case"X":return[0,0];default:return[v,0]}}
 function compute(ym){
   ym=ym||cur;const its=allItems(ym);let me=0,ela=0,rev=0,par=0;const byCat={},lists={E:[],SE:[]};
   for(const it of its){const e=eff(it,ym);const[a,b]=shares(it.v,e.s);me+=a;ela+=b;if(!e.s)rev++;if(it.p)par+=a;
@@ -507,7 +508,7 @@ function renderGastos(){
   // lista
   const qq=q.trim().toLowerCase();
   const html=accs(M).map(a=>{
-    const rows=a.items.filter(it=>{const e=eff(it);if(filter==="rev"&&e.s)return false;if(filter==="div"&&(!e.s||e.s==="M"))return false;
+    const rows=a.items.filter(it=>{const e=eff(it);if(filter==="rev"&&e.s)return false;if(filter==="div"&&e.s!=="E"&&e.s!=="SE")return false;
       if(qq&&!(it.desc+" "+(it.raw||"")+" "+catOf(it)).toLowerCase().includes(qq))return false;return true});
     if(!rows.length&&(filter!=="all"||qq))return"";
     const ok=Math.abs((a.read||0)-(a.purchasesStatement??a.read??0))<0.01;
@@ -530,13 +531,13 @@ function row(it){
   const e=eff(it),cat=catOf(it),pinned=rules[it.key];const[me,ela]=shares(it.v,e.s);
   const tags=[];tags.push('<span class="chip"><i class="dot" style="background:'+col(cat)+'"></i>'+esc(cat)+'</span>');
   if(it.p)tags.push('<span class="chip">'+esc(it.p)+'</span>');if(it.method)tags.push('<span class="chip">'+esc(it.method)+'</span>');
-  if(e.s==="E")tags.push('<span class="chip" style="color:var(--ela)">meio a meio</span>');if(e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">da Clarice</span>');
+  if(e.s==="E")tags.push('<span class="chip" style="color:var(--ela)">meio a meio</span>');if(e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">da Clarice</span>');if(e.s==="X")tags.push('<span class="chip">não conta · de outra pessoa</span>');
   if(e.src==="r")tags.push('<span class="chip">📌</span>');if(it.match)tags.push('<span class="chip" style="color:var(--save)">✓ extrato</span>');if(!e.s)tags.push('<span class="chip" style="color:var(--warn)">revisar</span>');
   return '<div class="it'+(e.s?"":" rv")+(openRow===it.id?" open":"")+'" data-id="'+esc(it.id)+'"><div class="hd"><span class="dt num">'+esc(dm(it.d))+'</span><span class="ds">'+esc(it.desc)+'<small>'+tags.join("")+'</small></span><span class="val num">'+fmt(it.v)+'</span></div>'+
   '<div class="ctl"><select data-cat aria-label="Categoria">'+CATS.map(c=>'<option'+(c===cat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select>'+
   '<span class="sp">'+SPL.map(([k,l,t])=>'<button class="b'+k+(!e.s&&sugOf(it)===k?" sug":"")+'" data-s="'+k+'" title="'+t+'" aria-pressed="'+(e.s===k)+'">'+l+'</button>').join("")+
   (it.eid?'<button class="x" data-del title="Apagar lançamento" aria-label="Apagar">'+trash+'</button>':'<button class="pin" data-pin title="Repetir sempre neste estabelecimento" aria-pressed="'+(!!pinned)+'">📌</button>')+'</span>'+
-  (e.s&&e.s!=="M"?'<span class="part">minha parte '+fmt(me)+' · Clarice '+fmt(ela)+'</span>':'')+'</div></div>';
+  (e.s==="E"||e.s==="SE"?'<span class="part">minha parte '+fmt(me)+' · Clarice '+fmt(ela)+'</span>':'')+'</div></div>';
 }
 function setMark(id,patch){const ym=cur;marks[ym]=marks[ym]||{items:{},claim:0};marks[ym].items={...marks[ym].items,[id]:{...(marks[ym].items[id]||{}),...patch}};render();if(db)queue("marks/"+ym,()=>upsert("marks/"+ym,{items:{[id]:patch}}))}
 function updEntry(eid,patch){const e=entries.find(x=>x.id===eid);if(e)Object.assign(e,patch);rebuild();render();if(db)queue("entries/"+eid,()=>db.doc("entries/"+eid).update(patch))}
