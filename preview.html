@@ -27,12 +27,16 @@ body.win::before{background:radial-gradient(60% 50% at 50% 30%,rgba(74,222,128,.
 .hi{font-size:15px;color:var(--mut)}.hi b{color:var(--ink);font-weight:600}
 .pill{font-size:13px;font-weight:600;padding:7px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
 .ib{width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
-.coinbox{display:grid;place-items:center;margin:14px 0 6px;perspective:700px;height:190px;position:relative}
-#coin{width:170px;height:170px;transform-style:preserve-3d;animation:float 5s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55))}
+.coinbox{display:grid;place-items:center;margin:6px 0 6px;perspective:700px;height:250px;position:relative}
+.coinbox>*{grid-area:1/1}
+#shield{width:230px;height:250px;transform-style:preserve-3d;transition:transform .2s ease-out;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6));animation:float2 5s ease-in-out infinite}
+@keyframes float2{0%,100%{transform:translateY(0) rotateY(5deg)}50%{transform:translateY(-3px) rotateY(-5deg)}}
+#coin{margin-top:-6px;position:relative;z-index:2}
+#coin{width:150px;height:150px;transform-style:preserve-3d;animation:float 5s ease-in-out infinite;will-change:transform;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55))}
 @keyframes float{0%,100%{transform:translateY(0) rotateY(-10deg) rotateX(4deg)}50%{transform:translateY(-8px) rotateY(10deg) rotateX(-3deg)}}
 #coin.spin{animation:spin 1.1s cubic-bezier(.2,.8,.2,1)}
 @keyframes spin{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
-.shadow{position:absolute;bottom:2px;width:110px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);animation:sh 5s ease-in-out infinite}
+.shadow{position:absolute;bottom:-4px;align-self:end;justify-self:center;width:110px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);animation:sh 5s ease-in-out infinite}
 @keyframes sh{50%{transform:scale(.85);opacity:.7}}
 .lbl{text-align:center;color:var(--mut);font-size:14px}
 .big{text-align:center;font-size:clamp(42px,13vw,54px);font-weight:700;letter-spacing:-.035em;margin:2px 0 4px;font-family:-apple-system,"SF Pro Display",system-ui,sans-serif}
@@ -79,6 +83,26 @@ nav .plus span{width:56px;height:56px;border-radius:50%;margin-top:-28px;display
   </div>
 
   <div class="coinbox">
+    <svg id="shield" viewBox="0 0 230 250" aria-hidden="true">
+      <defs>
+        <linearGradient id="shOut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e5420"/><stop offset=".5" stop-color="#3a2c10"/><stop offset="1" stop-color="#1e160a"/></linearGradient>
+        <linearGradient id="shIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23232e"/><stop offset="1" stop-color="#121219"/></linearGradient>
+        <linearGradient id="shEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d78a"/><stop offset=".5" stop-color="#9c7326"/><stop offset="1" stop-color="#e8c46a"/></linearGradient>
+        <clipPath id="shClip"><path d="M115 14 L206 42 C206 120 186 186 115 236 C44 186 24 120 24 42 Z"/></clipPath>
+      </defs>
+      <path d="M115 6 L214 36 C214 124 192 194 115 246 C38 194 16 124 16 36 Z" fill="url(#shOut)" stroke="url(#shEdge)" stroke-width="3"/>
+      <path d="M115 14 L206 42 C206 120 186 186 115 236 C44 186 24 120 24 42 Z" fill="url(#shIn)"/>
+      <g clip-path="url(#shClip)" opacity=".9">
+        <path d="M115 14 L115 236" stroke="#e8c46a" stroke-opacity=".22" stroke-width="2"/>
+        <path d="M24 108 L206 108" stroke="#e8c46a" stroke-opacity=".14" stroke-width="2"/>
+        <path d="M24 42 L115 14 L206 42 L206 60 L115 32 L24 60Z" fill="#e8c46a" fill-opacity=".10"/>
+        <g fill="none" stroke="#e8c46a" stroke-opacity=".28" stroke-width="1.5">
+          <path d="M60 190 C70 170 74 150 70 126 M70 150 c-10-6-14-14-12-22 M72 170 c-10-4-16-10-16-18 M170 190 C160 170 156 150 160 126 M160 150 c10-6 14-14 12-22 M158 170 c10-4 16-10 16-18"/>
+        </g>
+        <rect x="-60" y="0" width="60" height="260" fill="#fff" opacity=".06" transform="skewX(-20)"><animate attributeName="x" values="-80;300;300" keyTimes="0;.35;1" dur="6s" repeatCount="indefinite"/></rect>
+      </g>
+      <g fill="url(#shEdge)" stroke="#3a2c10" stroke-width="1"><circle cx="38" cy="48" r="4.5"/><circle cx="192" cy="48" r="4.5"/><circle cx="58" cy="176" r="4"/><circle cx="172" cy="176" r="4"/><circle cx="115" cy="226" r="4"/></g>
+    </svg>
     <svg id="coin" viewBox="0 0 200 200" role="img" aria-label="Moeda guardiã">
       <defs>
         <radialGradient id="rim" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff1b8"/><stop offset=".35" stop-color="#e8c46a"/><stop offset=".75" stop-color="#a8761f"/><stop offset="1" stop-color="#5a3c0c"/></radialGradient>
@@ -190,7 +214,7 @@ function setMood(k){const m=M[k];document.body.className=k==="ok"?"":k;
   countTo(m.amt);$("#amt").parentElement.style.color=m.amt<0?"var(--bad)":"";$("#sub").textContent=m.sub;
   const md=$("#mood");md.textContent=m.mood;md.style.color=m.col;md.style.background=m.bg;$("#l1").textContent=m.l1;
   ring("#r1",m.r[0],52);ring("#r2",m.r[1],38);ring("#r3",m.r[2],24);
-  $("#crack").style.transition="opacity .3s";$("#crack").setAttribute("opacity",k==="bad"?".9":"0");
+  $("#shield").style.filter="drop-shadow(0 18px 30px rgba(0,0,0,.6)) drop-shadow(0 0 18px "+({ok:"rgba(232,196,106,.18)",warn:"rgba(245,165,36,.3)",bad:"rgba(255,90,78,.35)",win:"rgba(74,222,128,.35)"}[k])+")";$("#crack").style.transition="opacity .3s";$("#crack").setAttribute("opacity",k==="bad"?".9":"0");
   $("#sword").style.transform=k==="win"?"translateY(-14px)":k==="warn"?"rotate(-8deg)":"none";
   if(k==="win")embers(90,["#ffd36b","#ff9a3d","#fff1b8","#4ade80"]);
   if(k==="bad"){$("#coin").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(-3px)"},{transform:"translateX(0)"}],{duration:380});navigator.vibrate&&navigator.vibrate([40,40,60])}
@@ -213,7 +237,7 @@ $("#demo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   document.querySelectorAll("#demo button").forEach(x=>x.setAttribute("aria-pressed",x===b));setMood(b.dataset.m)});
 document.querySelector("nav .plus").onclick=addFx;
 // inclinar com o celular
-addEventListener("deviceorientation",e=>{if(e.gamma==null)return;$("#coin").style.animation="none";$("#coin").style.transform="rotateY("+Math.max(-25,Math.min(25,e.gamma))+"deg) rotateX("+Math.max(-20,Math.min(20,(e.beta||0)-45))*-1+"deg)"},{passive:true});
+addEventListener("deviceorientation",e=>{if(e.gamma==null)return;$("#coin").style.animation="none";$("#shield").style.animation="none";$("#shield").style.transform="rotateY("+Math.max(-12,Math.min(12,e.gamma*.4))+"deg) translateX("+(Math.max(-25,Math.min(25,e.gamma))*-.3)+"px)";$("#coin").style.transform="rotateY("+Math.max(-25,Math.min(25,e.gamma))+"deg) rotateX("+Math.max(-20,Math.min(20,(e.beta||0)-45))*-1+"deg)"},{passive:true});
 setMood("ok");
 </script>
 </body>
