@@ -86,6 +86,10 @@ details.box .in{padding:0 16px 16px}
 #status{font-size:13px;margin:0 2px 8px}
 .eye{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;color:var(--ink);flex:none;padding:0}
 .eye[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#sync.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.mpick select{max-width:190px}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:50;transform:translate(-50%,-60px);width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center;color:var(--ui);transition:transform .15s;pointer-events:none}
+#ptr.go svg{animation:spin .8s linear infinite}
 </style>
 <header class="top"><div class="wrap">
   <h1 id="ttl">Início</h1>
@@ -357,6 +361,7 @@ nav.bot .add{color:var(--ink)}
   <button data-tab="simular"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Simular</button>
 </div></nav>
 <div id="toast" role="status"></div>
+<div id="ptr" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3.9L4 9M4 4v5h5M4 13a8 8 0 0 0 14.9 3.9L20 15M20 20v-5h-5"/></svg></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -725,6 +730,26 @@ const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 function paintEye(){const b=$("#eye");b.innerHTML=HIDE?EYE_OFF:EYE_ON;b.setAttribute("aria-pressed",HIDE);b.setAttribute("aria-label",HIDE?"Mostrar valores":"Esconder valores")}
 $("#eye").onclick=()=>{HIDE=!HIDE;try{localStorage.setItem("fin_hide",HIDE?"1":"0")}catch(_){}paintEye();render();const im=$("#impact");if(im)im.style.display="none";if(navigator.vibrate)navigator.vibrate(10)};
 paintEye();
+
+// ---------- atualizar (botão + puxar para baixo) ----------
+const APP_VER="202612121548";
+let syncing=false;
+async function doSync(){if(syncing)return;syncing=true;$("#ptr").classList.add("go");
+  try{
+    if(!navigator.onLine){toast("Sem internet: mostrando os dados salvos no celular");return}
+    // versão nova do app?
+    try{const r=await fetch("index.html?v="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/APP_VER="(\d+)"/);
+      if(m&&m[1]!==APP_VER){if(DB&&DB.pending()){try{await DB.retry()}catch(_){}}toast("Instalando a versão nova…");
+        try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(_){}setTimeout(()=>location.reload(),600);return}}catch(_){}
+    if(DB){await DB.load();const n=DB.pending();toast(n?"Atualizado · "+n+" lançamento(s) ainda esperando envio":"Atualizado ✓")}
+    else location.reload();
+  }catch(e){if(DB)DB.offline();toast("Não consegui atualizar agora. Os dados salvos continuam aqui.")}
+  finally{syncing=false;setTimeout(()=>{$("#ptr").classList.remove("go");$("#ptr").style.transform=""},300)}}
+(()=>{let y0=null,dy=0;const P=$("#ptr");
+  addEventListener("touchstart",e=>{y0=(scrollY<=0&&!e.target.closest("input,select,textarea,.jars,.scroll"))?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0&&scrollY<=0){const d=Math.min(dy*0.5,90);P.style.transform="translate(-50%,"+(d-50)+"px) rotate("+(d*4)+"deg)"}},{passive:true});
+  addEventListener("touchend",()=>{if(y0===null)return;if(dy>130){P.style.transform="translate(-50%,30px)";doSync()}else P.style.transform="";y0=null;dy=0},{passive:true});
+})();
 // ---------- navegação ----------
 const TABS=["inicio","gastos","lancar","metas","simular"],TT={inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",simular:"Simular"};
 function showTab(t){if(t==="mes")t="gastos";if(!TABS.includes(t))t="inicio";tab=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
