@@ -1,11 +1,11 @@
 {
- "name": "Finanças",
- "short_name": "Finanças",
+ "name": "Finances",
+ "short_name": "Finances",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#1d2bd8",
+ "background_color": "#0a0a0f",
+ "theme_color": "#0a0a0f",
  "lang": "pt-BR",
  "icons": [
   {
