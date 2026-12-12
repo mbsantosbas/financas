@@ -777,8 +777,10 @@ const LANCAR_URL=SB_URL+"/functions/v1/lancar";
 function renderSc(){const u=cfg.shortcutUrl;$("#scInst").innerHTML=u?'<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(u)+'">Adicionar atalho ao iPhone</a>':
   '<span class="mut" style="font-size:13.5px">No app Atalhos, crie um com 3 ações: <b>Pedir Entrada</b> (texto) → <b>Obter Conteúdo do URL</b> (POST, JSON com <code>token</code> = sua chave e <code>texto</code> = Entrada Fornecida) no endereço <code style="word-break:break-all">'+esc(LANCAR_URL)+'</code> → <b>Mostrar Notificação</b> (Conteúdo do URL).</span>'}
 $("#scGen").onclick=async()=>{const b=$("#scGen");b.disabled=true;b.textContent="Gerando…";
-  try{const{data,error}=await sb.functions.invoke("chave",{body:{}});if(error||!data||!data.token)throw error||new Error(data&&data.error||"erro");
-    $("#scKeyV").value=data.token;$("#scKey").style.display="";b.textContent="Gerar outra chave";}
+  try{const by=crypto.getRandomValues(new Uint8Array(24));const token="fin_"+btoa(String.fromCharCode(...by)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    const hb=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));const hash=[...new Uint8Array(hb)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const{error}=await sb.rpc("set_quick_token",{p_hash:hash});if(error)throw error;
+    $("#scKeyV").value=token;$("#scKey").style.display="";b.textContent="Gerar outra chave";}
   catch(e){toast("Não consegui gerar a chave ("+(e.message||e)+")");b.textContent="Gerar minha chave"}b.disabled=false};
 $("#scCopy").onclick=async()=>{const i=$("#scKeyV");try{await navigator.clipboard.writeText(i.value);toast("Chave copiada ✓")}catch(_){i.select();toast("Selecione e copie")}};
 $("#logout").onclick=async()=>{await sb.auth.signOut();location.reload()};
