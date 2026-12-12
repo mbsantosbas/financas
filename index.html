@@ -170,6 +170,17 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 .menu .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu .chip{flex:none;font-size:11.5px}
 .menu details.box .in{padding:0 14px 16px}
+.dn{display:flex;align-items:center;gap:14px}
+.dn svg{flex:none;overflow:visible}
+.dn path{cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.dn path.dim{opacity:.28}
+.dnl{flex:1;display:grid;gap:4px}
+.dnl button{display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:6px 6px;border-radius:10px;font-size:13.5px;color:var(--ink);text-align:left;width:100%}
+.dnl button[aria-pressed=true]{background:rgba(255,255,255,.07)}
+.dnl i{width:9px;height:9px;border-radius:50%;flex:none}.dnl span{flex:1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dnl b{font-weight:600}
+.dnd{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px;min-height:20px}
+.dnd small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.dnd .btn2{margin-top:10px;min-height:36px}
 </style>
 <div class="coinbox" id="hero"><svg id="coin" viewBox="0 0 200 200" role="img" aria-label="Moeda guardiã">
       <defs>
@@ -237,10 +248,10 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 <div hidden id="dayCard"><span id="dLeft"></span><span id="dSub"></span></div>
 <h2>Mais</h2>
 <div class="menu">
-<details class="box"><summary><span class="mi" style="background:#2a9d5c">💸</span><span id="cycT" class="mt">Próximo salário</span></summary><div class="in"><div class="cyc" id="cycle"></div></div></details>
+<details class="box"><summary><span class="mi" style="background:#2a9d5c">💸</span><span id="cycT" class="mt">Próximo salário</span></summary><div class="in"><div id="donutCyc"></div><div class="cyc" id="cycle" style="margin-top:8px"></div></div></details>
 <details class="box"><summary><span class="mi" style="background:#3a7bd5">📊</span><span class="mt">Resumo do mês · meta <span id="pctTxt">30%</span></span><span class="chip" id="goalChip"></span></summary><div class="in">
 <div class="kpis"><div class="kpi"><span>Entrou</span><b class="num" id="kIn">—</b><i id="kInS"></i></div><div class="kpi"><span>Saiu</span><b class="num" id="kOut">—</b><i id="kOutS"></i></div><div class="kpi"><span>Sobrou</span><b class="num" id="kLeft">—</b><i id="kLeftS"></i></div></div>
-<div class="stack" id="stack"></div><div class="legend" id="legend"></div></div></details>
+<div id="donutRes" style="margin-top:12px"></div><div class="stack" id="stack" hidden></div><div class="legend" id="legend" hidden></div></div></details>
 <details class="box"><summary><span class="mi" style="background:#8b5cf6">📈</span><span class="mt">Quanto guardei por mês</span></summary><div class="in" id="hist"></div></details>
 <details class="box"><summary><span class="mi" style="background:#d97706">🎯</span><span class="mt">Caixinhas</span></summary><div class="in"><div class="jars" id="jars"></div></div></details>
 <details class="box" id="scBox"><summary><span class="mi" style="background:#0e8fd6">📲</span><span class="mt">Atalho de dois toques</span></summary><div class="in">
@@ -570,6 +581,13 @@ function renderInicio(){
   $("#kLeft").textContent=fmt0(V.left);$("#kLeft").style.color=V.left<0?"var(--bad)":"var(--save)";$("#kLeftS").textContent=V.partial?"mês em andamento":(V.inc?pct(V.left/V.inc)+" da renda":"");
   $("#pctTxt").textContent=(+cfg.savePct||0)+"%";
   const inc=V.inc||1,fx=fixedTot()*V.W,va=Math.max(0,V.C.me+V.com),lf=Math.max(0,V.left),tot=Math.max(inc,fx+va,1),goal=saveGoal()*V.W;
+  {const S2=stats(),cats=Object.entries(V.C.byCat).filter(([k,v])=>v>0.5).sort((a,b)=>b[1]-a[1]);const top=cats.slice(0,6),rest=cats.slice(6).reduce((t,[,v])=>t+v,0);
+   const segs=top.map(([k,v])=>{const l=limitOf(k,S2)*V.W;return{label:k,v,color:col(k),detail:l?(v>l?"Passou "+fmt(v-l)+" do limite de "+fmt(l):"Limite "+fmt(l)+" · resta "+fmt(l-v)):"Sem limite definido",go:k,goLabel:"Ver gastos de "+k}});
+   if(rest>0.5)segs.push({label:"Outras categorias",v:rest,color:"#5d5d66",go:"*"});
+   if(V.com)segs.push({label:"Parcelas já compradas",v:V.com,color:"#b9b9c8",detail:"Caem na próxima fatura, já estão comprometidas."});
+   segs.push({label:"Gastos fixos",v:fixedTot()*V.W,color:"#8d8d96"});
+   if(V.left>0)segs.push({label:"Sobra",v:V.left,color:"#4ade80",detail:"Meta de "+(+cfg.savePct)+"%: "+fmt(saveGoal()*V.W)+(V.left>=saveGoal()*V.W?" ✓":" · faltam "+fmt(saveGoal()*V.W-V.left))});
+   donut($("#donutRes"),segs,V.inc,"entrou",fmt0(V.inc));}
   $("#stack").innerHTML='<i style="width:'+(fx/tot*100)+'%;background:var(--mut)"></i><i style="width:'+(va/tot*100)+'%;background:var(--ui)"></i><i style="width:'+(lf/tot*100)+'%;background:var(--save)"></i>';
   $("#legend").innerHTML='<span><i class="dot" style="background:var(--mut)"></i>Fixos '+pct(fx/inc)+'</span><span><i class="dot" style="background:var(--ui)"></i>Gastos '+pct(va/inc)+'</span><span><i class="dot" style="background:var(--save)"></i>Sobra '+pct(lf/inc)+'</span>';
   const ok=V.left>=goal;$("#goalChip").textContent=V.partial?(ok?"até agora ✓":"já faltam "+fmt0(goal-V.left)):(ok?"✓ batendo a meta":"faltam "+fmt0(goal-V.left));$("#goalChip").style.cssText=ok?"background:color-mix(in srgb,var(--save) 15%,var(--card));color:var(--save)":"background:color-mix(in srgb,var(--bad) 12%,var(--card));color:var(--bad)";
@@ -877,7 +895,14 @@ function renderExtra(){
   const ok=left>=goal;
   x+='<div class="l" style="border-top:2px solid var(--line)"><span class="d"></span><span class="grow tot">'+(A.V.partial?"Sobra até agora":"Sobra para guardar")+'</span><span class="tot num" style="color:'+(left<0?"var(--bad)":"var(--save)")+'">'+fmt(left)+'</span></div>';
   x+='<p class="mut" style="font-size:12.5px;margin:4px 0 0">Meta de '+(+cfg.savePct)+'%: '+fmt(goal)+' · '+(A.V.partial?(A.left>=0?"para bater, gaste no máximo mais "+fmt(A.left)+" até o fim do mês":"já passou "+fmt(-A.left)+" do que dava"):(ok?"✓ bateu":"faltaram "+fmt(goal-left)))+'</p>';
-  cy.innerHTML=x;
+  cy.innerHTML=x.slice(x.indexOf('<div class="l" style="border-top:2px')).replace('border-top:2px solid var(--line)','border-top:0');
+  const fxl=(cfg.fixed||[]).map(f=>esc(f.n)+" "+fmt0(f.v)).join(" · ");
+  donut($("#donutCyc"),[
+    {label:isCredit?"Fatura do cartão":"Cartão",v:fat,color:"#ececf1",detail:(A.V.com?fmt(A.V.com)+" de parcelas já compradas + ":"")+fmt(fat-A.V.com)+" de gastos no cartão"+(A.V.partial?". Ainda vai crescer com os gastos do mês.":""),go:"*",goLabel:"Ver os gastos"},
+    {label:"Gastos fixos",v:fx,color:"#8d8d96",detail:fxl||"Cadastre em Ajustes"},
+    {label:"Pix, débito e dinheiro",v:oth,color:"#f5a524",go:"*",goLabel:"Ver os gastos"},
+    {label:left>=0?"Sobra para guardar":"Faltou",v:Math.abs(left),color:left>=0?"#4ade80":"#ff5a4e",detail:"Meta de "+(+cfg.savePct)+"%: "+fmt(goal)+(left>=goal?" · dá para guardar ✓":" · faltam "+fmt(goal-left))}
+  ],Math.max(sal,fat+fx+oth),"salário",fmt0(sal));
   // histórico
   const ks=Object.keys(months).sort().filter(k=>!months[k].virtual).slice(-8),rows=ks.map(k=>{const V=monthView(k);return{k,V,p:V.inc?V.left/V.inc:0}});
   const tgt=(+cfg.savePct||0)/100,mx=Math.max(tgt*1.4,...rows.map(r=>Math.abs(r.p)),0.1);
@@ -956,6 +981,26 @@ $("#fPlus").onclick=()=>{const i=$("#fV");if(i.value&&!/[+]\s*$/.test(i.value))i
 function fSum(){const s=$("#fV").value;$("#fSum").textContent=/\d\s*[+]/.test(s)?"= "+fmtR(num(s)||0):""}
 $("#fV").addEventListener("input",fSum);
 
+
+// ---------- gráficos de rosca tocáveis ----------
+function donut(el,segs,total,centerTop,centerBot){
+  segs=segs.filter(s=>s.v>0.004);const T=Math.max(total,segs.reduce((t,s)=>t+s.v,0),1);
+  const R=62,r=40,cx=72,cy=72;let a0=-Math.PI/2;
+  const arc=(a1,a2)=>{const g=0.012,b1=a1+g,b2=Math.max(b1+0.001,a2-g),L=b2-b1>Math.PI?1:0,p=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+    const[x1,y1]=p(R,b1),[x2,y2]=p(R,b2),[x3,y3]=p(r,b2),[x4,y4]=p(r,b1);return`M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z`};
+  const paths=segs.map((s,i)=>{const a1=a0,a2=a0+s.v/T*Math.PI*2;a0=a2;const mid=(a1+a2)/2;s._dx=Math.cos(mid)*6;s._dy=Math.sin(mid)*6;return`<path d="${arc(a1,a2)}" fill="${s.color}" data-i="${i}"/>`}).join("");
+  el.innerHTML='<div class="dn"><svg width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="Gráfico">'+paths+
+    '<text x="72" y="68" text-anchor="middle" font-size="11" fill="#9a98a6" class="ct">'+esc(centerTop)+'</text><text x="72" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#f2f1ee" class="cb">'+esc(centerBot)+'</text></svg>'+
+    '<div class="dnl">'+segs.map((s,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false"><i style="background:'+s.color+'"></i><span>'+esc(s.label)+'</span><b class="num">'+pct(s.v/T)+'</b></button>').join("")+'</div></div><div class="dnd" hidden></div>';
+  const svg=el.querySelector("svg"),det=el.querySelector(".dnd");let sel=-1;
+  const pick=i=>{sel=sel===i?-1:i;el.querySelectorAll("path").forEach(p=>{const k=+p.dataset.i;p.classList.toggle("dim",sel>=0&&k!==sel);p.style.transform=k===sel?`translate(${segs[k]._dx}px,${segs[k]._dy}px)`:""});
+    el.querySelectorAll(".dnl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===sel));
+    if(sel<0){svg.querySelector(".ct").textContent=centerTop;svg.querySelector(".cb").textContent=centerBot;det.hidden=true;return}
+    const s=segs[sel];svg.querySelector(".ct").textContent=s.label.length>16?s.label.slice(0,15)+"…":s.label;svg.querySelector(".cb").textContent=fmt0(s.v);
+    det.hidden=false;det.innerHTML='<b>'+esc(s.label)+': '+fmt(s.v)+'</b> <span class="mut">('+pct(s.v/T)+')</span>'+(s.detail?'<small>'+s.detail+'</small>':'')+(s.go?'<button class="btn2" type="button" data-go="'+esc(s.go)+'">'+esc(s.goLabel||"Ver gastos")+' ›</button>':'');
+    const g=det.querySelector("[data-go]");if(g)g.onclick=()=>{q=g.dataset.go==="*"?"":g.dataset.go;$("#q").value=q;showTab("gastos")};if(navigator.vibrate)navigator.vibrate(8)};
+  el.querySelectorAll("path,.dnl button").forEach(n=>n.addEventListener("click",()=>pick(+n.dataset.i)));
+}
 // ---------- moeda-guardiã ----------
 let bigCur=null,bigAnim=null;
 function countBig(v){const el=$("#hLeft");el.style.color=v<0?"var(--bad)":"";if(HIDE||bigCur===null||matchMedia("(prefers-reduced-motion: reduce)").matches){bigCur=v;el.textContent=fmt(v);return}
