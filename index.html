@@ -995,10 +995,10 @@ $("#obNext").onclick=()=>{
     cards:OB.cards.filter(c=>String(c.n).trim()).map(c=>({n:String(c.n).trim(),due:Math.min(31,Math.max(1,parseInt(c.due)||10))})),
     fixed:OB.fixed.filter(f=>String(f.n).trim()&&+f.v>0).map(f=>({n:String(f.n).trim(),v:r2(+f.v),...(parseInt(f.dia)?{dia:parseInt(f.dia)}:{})})),
     daily:r2(num(OB.daily)||dailySug()),dailyCats:OB.dailyCats.length?OB.dailyCats:["Alimentação","iFood"],dailyStart:cfg.dailyStart||today(),savePct:Math.max(0,Math.min(90,num(OB.savePct)||0)),profileDone:true});
-  obClose();showTab("inicio");toast("Perfil salvo ✓");};
+  try{localStorage.setItem("fin_pd","1")}catch(_){}obClose();showTab("inicio");toast("Perfil salvo ✓");};
 $("#obBack").onclick=()=>{if(obStep>0){obStep--;obRender()}};
 $("#obSkip").onclick=()=>{obClose();toast("Você pode montar o perfil depois em Início → Ajustes")};
-$("#obOpen").onclick=obOpen;
+$("#obOpen").onclick=()=>{obOpen();OB.manual=true};
 
 // ---------- somar valores no lançamento ----------
 $("#fPlus").onclick=()=>{const i=$("#fV");if(i.value&&!/[+]\s*$/.test(i.value))i.value+="+";i.focus();i.setSelectionRange(i.value.length,i.value.length);fSum()};
@@ -1121,7 +1121,7 @@ function makeDb(household){
       if(r.error)throw r.error;outbox.shift();persistOut()}})().finally(()=>{flushing=null});return flushing}
   async function load(){if(!sb)throw new Error("offline");await flush();
     const{data,error}=await sb.from("docs").select("path,data");if(error)throw error;
-    cache.clear();for(const r of data)cache.set(r.path,r.data);applyOut();ready=true;NET.online=true;NET.at=Date.now();notify();netStatus()}
+    cache.clear();for(const r of data)cache.set(r.path,r.data);applyOut();ready=true;NET.online=true;NET.at=Date.now();window.__srv=true;notify();netStatus()}
   const offline=()=>{NET.online=false;netStatus()};
   function enqueue(op,p,d){outbox=outbox.filter(o=>o.path!==p);outbox.push({hh:household,op,path:p,data:d,t:Date.now()});persistOut();
     flush().then(()=>{NET.online=true;netStatus()}).catch(offline)}
@@ -1189,7 +1189,9 @@ function start(d){db=d;clearTimeout(T0);
   db.collection("savings").onSnapshot(s=>{savings=list(s);refresh()},err);
   db.collection("goals").onSnapshot(s=>{goals=list(s);refresh()},err);
   db.doc("budget/main").onSnapshot(s=>{limits={...((s.exists&&s.data().limits)||{})};refresh()},err);
-  db.doc("settings/main").onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};refresh();if(!cfg.profileDone&&!obShown&&!s.metadata.fromCache)setTimeout(()=>{if(!obShown&&!cfg.profileDone)obOpen()},300)},err);
+  db.doc("settings/main").onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};refresh();let pd=false;try{pd=localStorage.getItem("fin_pd")==="1"}catch(_){}
+    if(cfg.profileDone){try{localStorage.setItem("fin_pd","1")}catch(_){}if($("#ob").style.display!=="none"&&OB&&!OB.manual)obClose()}
+    else if(!pd&&!obShown&&window.__srv)setTimeout(()=>{if(!obShown&&!cfg.profileDone&&window.__srv)obOpen()},300)},err);
 }
 (async()=>{
   T0=setTimeout(()=>status("Os dados ainda não chegaram. Verifique a conexão; o app continua tentando.",true),10000);
