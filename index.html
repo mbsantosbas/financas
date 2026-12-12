@@ -181,6 +181,8 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 .dnd{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);font-size:14px;min-height:20px}
 .dnd small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .dnd .btn2{margin-top:10px;min-height:36px}
+.salc{padding:16px 16px 12px;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.06),transparent 60%),var(--card)}
+.dn svg{filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
 </style>
 <div class="coinbox" id="hero"><svg id="coin" viewBox="0 0 200 200" role="img" aria-label="Moeda guardiã">
       <defs>
@@ -242,13 +244,14 @@ body::before{content:"";position:fixed;inset:-20% -10% auto;height:70vh;backgrou
 <circle cx="60" cy="60" r="24" stroke="rgba(255,255,255,.07)" stroke-width="11"/><circle id="r3" cx="60" cy="60" r="24" stroke="#8d8d96" stroke-width="11" stroke-dasharray="0 999"/></g></svg>
 <div class="leg"><div><i style="background:#ececf1"></i><span>Mês usado</span><b class="num" id="l1">—</b></div><div><i style="background:#4ade80"></i><span>Dia a dia hoje</span><b class="num" id="l2">—</b></div><div><i style="background:#8d8d96"></i><span id="l3t">Rumo aos 30%</span><b class="num" id="l3">—</b></div></div></div>
 <div class="acts"><button class="act" data-goto="gastos"><span class="ic">💳</span>Gastos</button><button class="act" data-goto="metas" id="actGoal"><span class="ic">🎯</span><span id="actGoalT">Metas</span></button></div>
+<h2 id="cycT">Para onde vai o salário</h2>
+<div class="card salc"><div id="donutCyc"></div><div class="cyc" id="cycle" style="margin-top:6px"></div></div>
 <div id="alerts" style="margin-top:6px"></div>
 <h2>Últimos</h2>
 <div class="card" id="recentHome" style="padding:4px 16px"></div>
 <div hidden id="dayCard"><span id="dLeft"></span><span id="dSub"></span></div>
 <h2>Mais</h2>
 <div class="menu">
-<details class="box"><summary><span class="mi" style="background:#2a9d5c">💸</span><span id="cycT" class="mt">Próximo salário</span></summary><div class="in"><div id="donutCyc"></div><div class="cyc" id="cycle" style="margin-top:8px"></div></div></details>
 <details class="box"><summary><span class="mi" style="background:#3a7bd5">📊</span><span class="mt">Resumo do mês · meta <span id="pctTxt">30%</span></span><span class="chip" id="goalChip"></span></summary><div class="in">
 <div class="kpis"><div class="kpi"><span>Entrou</span><b class="num" id="kIn">—</b><i id="kInS"></i></div><div class="kpi"><span>Saiu</span><b class="num" id="kOut">—</b><i id="kOutS"></i></div><div class="kpi"><span>Sobrou</span><b class="num" id="kLeft">—</b><i id="kLeftS"></i></div></div>
 <div id="donutRes" style="margin-top:12px"></div><div class="stack" id="stack" hidden></div><div class="legend" id="legend" hidden></div></div></details>
@@ -886,7 +889,7 @@ function renderExtra(){
   const cardIt=its.filter(i=>!i.method||i.method==="Crédito"),other=its.filter(i=>i.method&&i.method!=="Crédito");
   const fat=cardIt.reduce((t,i)=>t+share(i),0)+A.V.com,oth=other.reduce((t,i)=>t+share(i),0),fx=fixedTot()*A.V.W,sal=A.V.inc,left=A.V.left,goal=saveGoal()*A.V.W;
   const nm=isCredit?payMonth(ym).slice(0,3):MES[+ym.slice(5,7)-1].slice(0,3).toLowerCase();
-  $("#cycT").textContent=isCredit?"Salário de "+payMonth(ym)+": para onde vai":"Para onde vai o salário";
+  $("#cycT").textContent="Para onde vai o salário"+(isCredit?" de "+payMonth(ym):"");
   const L=(d,t,v,c)=>'<div class="l"><span class="d">'+d+'</span><span class="grow">'+t+'</span><span class="v num"'+(c?' style="color:'+c+'"':'')+'>'+v+'</span></div>';
   let x=L("dia "+payDay()+"/"+nm,"Entra o salário"+(A.V.W>1?" ("+A.V.W+"x)":"")+(A.V.extra?" + extras":""),"+"+fmt(sal),"var(--save)");
   x+=L("dia "+cardDue()+"/"+nm,(isCredit?"Fatura do cartão (sua parte)":"Gastos no cartão")+(A.V.com?'<br><small class="mut">'+fmt(A.V.com)+' de parcelas já compradas'+(A.V.partial?" + o que ainda vai gastar":"")+'</small>':""),"−"+fmt(fat));
@@ -898,11 +901,11 @@ function renderExtra(){
   cy.innerHTML=x.slice(x.indexOf('<div class="l" style="border-top:2px')).replace('border-top:2px solid var(--line)','border-top:0');
   const fxl=(cfg.fixed||[]).map(f=>esc(f.n)+" "+fmt0(f.v)).join(" · ");
   donut($("#donutCyc"),[
-    {label:isCredit?"Fatura do cartão":"Cartão",v:fat,color:"#ececf1",detail:(A.V.com?fmt(A.V.com)+" de parcelas já compradas + ":"")+fmt(fat-A.V.com)+" de gastos no cartão"+(A.V.partial?". Ainda vai crescer com os gastos do mês.":""),go:"*",goLabel:"Ver os gastos"},
-    {label:"Gastos fixos",v:fx,color:"#8d8d96",detail:fxl||"Cadastre em Ajustes"},
-    {label:"Pix, débito e dinheiro",v:oth,color:"#f5a524",go:"*",goLabel:"Ver os gastos"},
-    {label:left>=0?"Sobra para guardar":"Faltou",v:Math.abs(left),color:left>=0?"#4ade80":"#ff5a4e",detail:"Meta de "+(+cfg.savePct)+"%: "+fmt(goal)+(left>=goal?" · dá para guardar ✓":" · faltam "+fmt(goal-left))}
-  ],Math.max(sal,fat+fx+oth),"salário",fmt0(sal));
+    {label:isCredit?"Fatura":"Cartão",v:fat,color:"#b4b4c0",detail:(A.V.com?fmt(A.V.com)+" de parcelas já compradas + ":"")+fmt(fat-A.V.com)+" de gastos no cartão"+(A.V.partial?". Ainda vai crescer com os gastos do mês.":""),go:"*",goLabel:"Ver os gastos"},
+    {label:"Fixos",v:fx,color:"#5c5c68",detail:fxl||"Cadastre em Ajustes"},
+    {label:"Pix e débito",v:oth,color:"#f5a524",go:"*",goLabel:"Ver os gastos"},
+    {label:left>=0?"Sobra":"Faltou",v:Math.abs(left),color:left>=0?"#34c56f":"#e5483d",glow:true,detail:"Meta de "+(+cfg.savePct)+"%: "+fmt(goal)+(left>=goal?" · dá para guardar ✓":" · faltam "+fmt(goal-left))}
+  ],Math.max(sal,fat+fx+oth),"salário de "+(isCredit?payMonth(ym).slice(0,3):MES[+ym.slice(5,7)-1].slice(0,3).toLowerCase()),fmt0(sal));
   // histórico
   const ks=Object.keys(months).sort().filter(k=>!months[k].virtual).slice(-8),rows=ks.map(k=>{const V=monthView(k);return{k,V,p:V.inc?V.left/V.inc:0}});
   const tgt=(+cfg.savePct||0)/100,mx=Math.max(tgt*1.4,...rows.map(r=>Math.abs(r.p)),0.1);
@@ -983,23 +986,34 @@ $("#fV").addEventListener("input",fSum);
 
 
 // ---------- gráficos de rosca tocáveis ----------
+function shade(hex,a){let c=hex.replace("#","");if(c.length===3)c=c.split("").map(x=>x+x).join("");const n=parseInt(c,16);let r=n>>16,g=n>>8&255,b=n&255;
+  const f=a>=0?(v=>Math.round(v+(255-v)*a)):(v=>Math.round(v*(1+a)));return"#"+[f(r),f(g),f(b)].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,"0")).join("")}
+let DNID=0;
 function donut(el,segs,total,centerTop,centerBot){
-  segs=segs.filter(s=>s.v>0.004);const T=Math.max(total,segs.reduce((t,s)=>t+s.v,0),1);
-  const R=62,r=40,cx=72,cy=72;let a0=-Math.PI/2;
-  const arc=(a1,a2)=>{const g=0.012,b1=a1+g,b2=Math.max(b1+0.001,a2-g),L=b2-b1>Math.PI?1:0,p=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
-    const[x1,y1]=p(R,b1),[x2,y2]=p(R,b2),[x3,y3]=p(r,b2),[x4,y4]=p(r,b1);return`M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z`};
-  const paths=segs.map((s,i)=>{const a1=a0,a2=a0+s.v/T*Math.PI*2;a0=a2;const mid=(a1+a2)/2;s._dx=Math.cos(mid)*6;s._dy=Math.sin(mid)*6;return`<path d="${arc(a1,a2)}" fill="${s.color}" data-i="${i}"/>`}).join("");
-  el.innerHTML='<div class="dn"><svg width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="Gráfico">'+paths+
-    '<text x="72" y="68" text-anchor="middle" font-size="11" fill="#9a98a6" class="ct">'+esc(centerTop)+'</text><text x="72" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#f2f1ee" class="cb">'+esc(centerBot)+'</text></svg>'+
-    '<div class="dnl">'+segs.map((s,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false"><i style="background:'+s.color+'"></i><span>'+esc(s.label)+'</span><b class="num">'+pct(s.v/T)+'</b></button>').join("")+'</div></div><div class="dnd" hidden></div>';
+  segs=segs.filter(s=>s.v>0.004);const T=Math.max(total,segs.reduce((t,s)=>t+s.v,0),1),U="d"+(++DNID);
+  const R=64,r=42,cx=74,cy=74;let a0=-Math.PI/2;
+  const arc=(a1,a2,RR,rr)=>{const g=0.014,b1=a1+g,b2=Math.max(b1+0.001,a2-g),L=b2-b1>Math.PI?1:0,p=(q,a)=>[cx+q*Math.cos(a),cy+q*Math.sin(a)];
+    const[x1,y1]=p(RR,b1),[x2,y2]=p(RR,b2),[x3,y3]=p(rr,b2),[x4,y4]=p(rr,b1);return`M${x1} ${y1}A${RR} ${RR} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${rr} ${rr} 0 ${L} 0 ${x4} ${y4}Z`};
+  let defs=`<radialGradient id="${U}c" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#3a3a46"/><stop offset=".6" stop-color="#17171d"/><stop offset="1" stop-color="#08080b"/></radialGradient>
+    <linearGradient id="${U}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="${U}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>`;
+  const paths=segs.map((s,i)=>{const a1=a0,a2=a0+s.v/T*Math.PI*2;a0=a2;const mid=(a1+a2)/2;s._dx=Math.cos(mid)*6;s._dy=Math.sin(mid)*6;s._d=arc(a1,a2,R,r);
+    defs+=`<linearGradient id="${U}g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(s.color,.45)}"/><stop offset=".5" stop-color="${s.color}"/><stop offset="1" stop-color="${shade(s.color,-.55)}"/></linearGradient>`;
+    return`<g data-i="${i}" class="sg">${s.glow?`<path d="${s._d}" fill="${s.color}" opacity=".55" filter="url(#${U}f)"/>`:""}<path d="${s._d}" fill="url(#${U}g${i})" stroke="rgba(255,255,255,.28)" stroke-width=".6"/></g>`}).join("");
+  el.innerHTML='<div class="dn"><svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="Gráfico"><defs>'+defs+'</defs>'+
+    `<circle cx="${cx}" cy="${cy}" r="${R+5}" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${R+2}" fill="#0c0c11"/>`+paths+
+    `<path d="M${cx-R} ${cy}A${R} ${R} 0 0 1 ${cx+R} ${cy}L${cx+r} ${cy}A${r} ${r} 0 0 0 ${cx-r} ${cy}Z" fill="url(#${U}gl)" pointer-events="none"/>`+
+    `<circle cx="${cx}" cy="${cy}" r="${r-3}" fill="url(#${U}c)" stroke="rgba(255,255,255,.18)" stroke-width="1"/><path d="M${cx-r+9} ${cy-8}A${r-9} ${r-9} 0 0 1 ${cx+4} ${cy-r+9}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-linecap="round" pointer-events="none"/>`+
+    '<text x="74" y="70" text-anchor="middle" font-size="10.5" fill="#9a98a6" class="ct" pointer-events="none">'+esc(centerTop)+'</text><text x="74" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#f2f1ee" class="cb" pointer-events="none">'+esc(centerBot)+'</text></svg>'+
+    '<div class="dnl">'+segs.map((s,i)=>'<button type="button" data-i="'+i+'" aria-pressed="false"><i style="background:linear-gradient(135deg,'+shade(s.color,.45)+','+shade(s.color,-.4)+')"></i><span>'+esc(s.label)+'</span><b class="num">'+pct(s.v/T)+'</b></button>').join("")+'</div></div><div class="dnd" hidden></div>';
   const svg=el.querySelector("svg"),det=el.querySelector(".dnd");let sel=-1;
-  const pick=i=>{sel=sel===i?-1:i;el.querySelectorAll("path").forEach(p=>{const k=+p.dataset.i;p.classList.toggle("dim",sel>=0&&k!==sel);p.style.transform=k===sel?`translate(${segs[k]._dx}px,${segs[k]._dy}px)`:""});
+  const pick=i=>{sel=sel===i?-1:i;el.querySelectorAll("g.sg").forEach(p=>{const k=+p.dataset.i;p.style.opacity=sel>=0&&k!==sel?".3":"";p.style.transition="transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s";p.style.transform=k===sel?`translate(${segs[k]._dx}px,${segs[k]._dy}px)`:""});
     el.querySelectorAll(".dnl button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===sel));
     if(sel<0){svg.querySelector(".ct").textContent=centerTop;svg.querySelector(".cb").textContent=centerBot;det.hidden=true;return}
     const s=segs[sel];svg.querySelector(".ct").textContent=s.label.length>16?s.label.slice(0,15)+"…":s.label;svg.querySelector(".cb").textContent=fmt0(s.v);
     det.hidden=false;det.innerHTML='<b>'+esc(s.label)+': '+fmt(s.v)+'</b> <span class="mut">('+pct(s.v/T)+')</span>'+(s.detail?'<small>'+s.detail+'</small>':'')+(s.go?'<button class="btn2" type="button" data-go="'+esc(s.go)+'">'+esc(s.goLabel||"Ver gastos")+' ›</button>':'');
     const g=det.querySelector("[data-go]");if(g)g.onclick=()=>{q=g.dataset.go==="*"?"":g.dataset.go;$("#q").value=q;showTab("gastos")};if(navigator.vibrate)navigator.vibrate(8)};
-  el.querySelectorAll("path,.dnl button").forEach(n=>n.addEventListener("click",()=>pick(+n.dataset.i)));
+  el.querySelectorAll("g.sg,.dnl button").forEach(n=>n.addEventListener("click",()=>pick(+n.dataset.i)));
 }
 // ---------- moeda-guardiã ----------
 let bigCur=null,bigAnim=null;
