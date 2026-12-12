@@ -186,8 +186,9 @@ details.box .in{padding:0 16px 16px}
 .td .t{flex:1;min-width:0}.td .t b{display:block;font-size:15px;font-weight:700}.td .t small{color:var(--mut);font-size:12.5px}
 .td .go{font-size:13px;font-weight:700;color:var(--on-ui);background:var(--ui);padding:7px 12px;border-radius:20px;flex:none}
 .week{padding:14px 14px 10px}
-.wbars{display:flex;align-items:flex-end;gap:8px;height:96px;position:relative}
+.wbars{display:flex;align-items:flex-end;gap:8px;height:110px;position:relative;padding-top:14px}
 .wbars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.wbars .bv{font-style:normal;font-size:10.5px;font-weight:700;color:var(--mut);margin-bottom:3px;white-space:nowrap}
 .wbars i{width:100%;max-width:28px;border-radius:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--save) 70%,#fff),var(--save));transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;min-height:3px}
 .wbars i.o{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 70%,#fff),var(--bad))}.wbars i.z{background:var(--soft)}
 @keyframes grow{from{transform:scaleY(0)}}
@@ -237,7 +238,7 @@ details.box .in{padding:0 16px 16px}
 <div class="rstatus"><span id="rStatus">—</span></div>
 <div class="pots" id="pots"></div>
 <h2>O que fazer agora</h2><div class="todo" id="todo"></div>
-<h2>Esta semana</h2><div class="card week"><div class="wbars" id="wbars"></div><div class="wdays" id="wdays"></div><div class="wleg"><span>– – limite do dia</span><span id="wsum"></span></div></div>
+<h2>Quanto gastei por dia</h2><div class="card week"><div class="wbars" id="wbars"></div><div class="wdays" id="wdays"></div><div class="wleg"><span id="wlim">– – limite do dia</span><span id="wsum"></span></div></div>
 <h2>Categorias <button class="lnk" data-goto="gastos">ver todas</button></h2><div class="bub" id="bub"></div>
 <h2>Últimos</h2>
 <div class="card" id="recentHome" style="padding:4px 16px"></div>
@@ -1150,9 +1151,9 @@ function renderHome(A,ds){
   const dayLim=Math.max(1,(potB.need+potB.want-fixedTot()*W-V.com)/dim);
   const vals=days.map(d=>{const s=iso(d),y=s.slice(0,7);return months[y]?allItems(y).filter(i=>i.d===s).reduce((a,i)=>a+shares(i.v,eff(i,y).s)[0],0):0});
   const mx=Math.max(dayLim*1.6,...vals,1);
-  $("#wbars").innerHTML='<div class="lim" style="bottom:'+(dayLim/mx*100)+'%"></div>'+vals.map((v,i)=>'<div class="c"><i class="'+(v>dayLim?"o":v<=0.004?"z":"")+'" style="height:'+(v/mx*100)+'%;animation-delay:'+(i*50)+'ms" title="'+esc(fmt(v))+'"></i></div>').join("");
+  $("#wbars").innerHTML='<div class="lim" style="bottom:'+(dayLim/mx*100)+'%"></div>'+vals.map((v,i)=>'<div class="c">'+(v>0.004?'<em class="bv">'+(HIDE?"•••":fmt0(v).replace(/R\$\s?/,""))+'</em>':'')+'<i class="'+(v>dayLim?"o":v<=0.004?"z":"")+'" style="height:'+(v/mx*100)+'%;animation-delay:'+(i*50)+'ms" title="'+esc(fmt(v))+'"></i></div>').join("");
   $("#wdays").innerHTML=days.map((d,i)=>'<span class="'+(i===6&&isNow?"t":"")+'">'+WD[d.getDay()]+'</span>').join("");
-  $("#wsum").textContent="gastou "+fmt0(vals.reduce((a,b)=>a+b,0))+" de "+fmt0(dayLim*7);
+  $("#wsum").textContent="7 dias: "+fmt0(vals.reduce((a,b)=>a+b,0))+" de "+fmt0(dayLim*7);$("#wlim").textContent="– – limite "+fmt0(dayLim)+"/dia";
   // categorias
   $("#bub").innerHTML=CATS.map(c=>({c,v:catSp[c]||0,l:limitOf(c,S)*W})).sort((a,b)=>b.v-a.v).map(x=>{const r=x.l?x.v/x.l:0,Cc=2*Math.PI*23,cl=r>=1?"var(--bad)":r>=.85?"var(--warn)":CCOL[x.c];
     return '<button class="bb" data-cat="'+esc(x.c)+'"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" style="stroke:var(--ring)" stroke-width="5"/><circle cx="28" cy="28" r="23" fill="none" style="stroke:'+cl+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(Cc*Math.min(1,r))+' '+Cc+'" transform="rotate(-90 28 28)"/><text x="28" y="34" text-anchor="middle" font-size="18">'+cico(x.c)+'</text></svg><b>'+esc(x.c)+'</b><span class="num">'+fmt0(x.v)+(x.l?' · '+Math.round(r*100)+'%':'')+'</span></button>'}).join("");
