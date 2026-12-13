@@ -1,7 +1,7 @@
 // Finanças — service worker: deixa o app abrir sem internet.
 // Páginas: rede primeiro (para pegar atualizações), cache se estiver offline.
 // Biblioteca do Supabase, fontes e ícones: cache primeiro.
-const CACHE = "fin-v10";
+const CACHE = "fin-v11";
 const SHELL = ["./", "./index.html", "./manifest.json", "./alvo6-180.png", "./alvo6-192.png", "./alvo6-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
@@ -17,10 +17,10 @@ self.addEventListener("fetch", e => {
   if (url.hostname.endsWith("supabase.co")) return; // dados: o app cuida (cache próprio + fila)
   if (req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith("/index.html"))) {
     e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); return r; })
-      .catch(() => caches.match("./index.html").then(r => r || caches.match("./"))));
+      .catch(() => caches.match("./index.html",{ignoreSearch:true}).then(r => r || caches.match("./",{ignoreSearch:true}))));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => {
+  e.respondWith(caches.match(req,{ignoreSearch:url.origin===location.origin}).then(hit => {
     const net = fetch(req).then(r => { if (r && (r.ok || r.type === "opaque")) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; }).catch(() => hit);
     return hit || net;
   }));

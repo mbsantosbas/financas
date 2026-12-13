@@ -1327,13 +1327,24 @@ function makeDb(household){
 }
 let DB=null;
 function openOffline(){const hh=lsGet(LS_HH,null);if(!hh)return null;const D=makeDb(hh);if(!D.fromLocal())return null;D.offline();$("#login").style.display="none";DB=D;return D}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+async function verifyBg(D){
+  if(!sb){D.offline();return}
+  let res=null;try{res=await withTimeout(sb.auth.getSession(),6000)}catch(_){D.offline();return}
+  const session=res&&res.data&&res.data.session;
+  if(!session){if(navigator.onLine){$("#login").style.display="";$("#lOff").style.display=""}else D.offline();return}
+  D.load().catch(D.offline);
+}
 async function boot(){
-  if(!sb){const D=openOffline();if(D)return D.db;status("Sem internet e este aparelho ainda não tem dados salvos. Abra uma vez com internet.",true);return null}
-  let session=null;try{({data:{session}}=await sb.auth.getSession())}catch(_){}
-  if(!session){if(!navigator.onLine){const D=openOffline();if(D)return D.db}
-    $("#login").style.display="";if(lsGet(LS_HH,null)&&lsGet(LS_DATA,null))$("#lOff").style.display="";return null}
-  let m=null,error=null;try{({data:m,error}=await sb.from("members").select("household").maybeSingle())}catch(e){error=e}
-  if(error){const D=openOffline();if(D)return D.db;status("Não consegui falar com o servidor agora. Feche e abra de novo.",true);return null}
+  // 1) abre na hora com os dados guardados no celular (funciona sem internet)
+  const hh=lsGet(LS_HH,null);
+  if(hh&&lsGet(LS_DATA,null)){const D=makeDb(hh);DB=D;D.fromLocal();$("#login").style.display="none";if(!navigator.onLine)D.offline();verifyBg(D);return D.db}
+  // 2) primeiro acesso neste aparelho: precisa de internet
+  if(!sb){status("Sem internet e este aparelho ainda não tem dados salvos. Abra uma vez com internet.",true);return null}
+  let session=null;try{({data:{session}}=await withTimeout(sb.auth.getSession(),8000))}catch(_){status("Sem conexão com o servidor. Abra uma vez com internet para guardar os dados no celular.",true);return null}
+  if(!session){$("#login").style.display="";return null}
+  let m=null,error=null;try{({data:m,error}=await withTimeout(sb.from("members").select("household").maybeSingle(),10000))}catch(e){error=e}
+  if(error){status("Não consegui falar com o servidor agora. Feche e abra de novo.",true);return null}
   if(!m){$("#login").style.display="";$("#lMsg").textContent="Este e-mail ainda não está liberado no app. Fale com o Claude para liberar.";return null}
   lsSet(LS_HH,m.household);$("#login").style.display="none";const D=makeDb(m.household);DB=D;D.fromLocal();D.load().catch(D.offline);return D.db;
 }
