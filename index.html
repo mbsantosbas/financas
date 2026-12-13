@@ -380,6 +380,7 @@ details.box .in{padding:0 16px 16px}
   <form class="inrow" id="fFix" autocomplete="off"><input id="xN" placeholder="Ex.: aluguel" required aria-label="Nome do gasto fixo"><input id="xV" inputmode="decimal" placeholder="Valor/mês" required aria-label="Valor"><button class="btn2" type="submit">Adicionar</button></form>
   <p style="margin:18px 0 0"><button class="btn" id="obOpen" type="button" style="width:100%">Editar meu perfil financeiro</button></p>
   <p style="margin:18px 0 0"><button class="btn2" id="logout" type="button">Sair da conta</button></p>
+  <p class="mut" id="verLine" style="font-size:12px;margin:12px 0 0"></p>
 </div></details>
 </div>
 </section>
@@ -975,16 +976,19 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612121548";
+const APP_VER="202612130031";
 let syncing=false;
+const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
+setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
+try{const u=sessionStorage.getItem("fin_upd");if(u){sessionStorage.removeItem("fin_upd");setTimeout(()=>toast("App atualizado ✓ · versão "+verTxt(APP_VER)),900)}}catch(_){}
 async function doSync(){if(syncing)return;syncing=true;$("#ptr").classList.add("go");
   try{
     if(!navigator.onLine){toast("Sem internet: mostrando os dados salvos no celular");return}
     // versão nova do app?
     try{const r=await fetch("index.html?v="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/APP_VER="(\d+)"/);
-      if(m&&m[1]!==APP_VER){if(DB&&DB.pending()){try{await DB.retry()}catch(_){}}toast("Instalando a versão nova…");
+      if(m&&m[1]!==APP_VER){if(DB&&DB.pending()){try{await DB.retry()}catch(_){}}toast("Instalando a versão nova…");try{sessionStorage.setItem("fin_upd",m[1])}catch(_){}
         try{const reg=await navigator.serviceWorker?.getRegistration();await reg?.update()}catch(_){}setTimeout(()=>location.reload(),600);return}}catch(_){}
-    if(DB){await DB.load();const n=DB.pending();toast(n?"Atualizado · "+n+" lançamento(s) ainda esperando envio":"Atualizado ✓")}
+    if(DB){await DB.load();const n=DB.pending();toast(n?"Dados atualizados · "+n+" lançamento(s) ainda esperando envio":"Dados atualizados ✓ · versão "+verTxt(APP_VER))}
     else location.reload();
   }catch(e){if(DB)DB.offline();toast("Não consegui atualizar agora. Os dados salvos continuam aqui.")}
   finally{syncing=false;setTimeout(()=>{$("#ptr").classList.remove("go");$("#ptr").style.transform=""},300)}}

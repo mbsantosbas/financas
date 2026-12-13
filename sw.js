@@ -1,7 +1,7 @@
 // Finanças — service worker: deixa o app abrir sem internet.
 // Páginas: rede primeiro (para pegar atualizações), cache se estiver offline.
 // Biblioteca do Supabase, fontes e ícones: cache primeiro.
-const CACHE = "fin-v11";
+const CACHE = "fin-v12";
 const SHELL = ["./", "./index.html", "./manifest.json", "./alvo6-180.png", "./alvo6-192.png", "./alvo6-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   if (url.hostname.endsWith("supabase.co")) return; // dados: o app cuida (cache próprio + fila)
   if (req.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith("/index.html"))) {
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); return r; })
+    e.respondWith(fetch(new Request(req.url, { cache: "no-store", credentials: "same-origin" })).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", cp)); return r; })
       .catch(() => caches.match("./index.html",{ignoreSearch:true}).then(r => r || caches.match("./",{ignoreSearch:true}))));
     return;
   }
