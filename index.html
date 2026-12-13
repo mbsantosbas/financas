@@ -77,6 +77,34 @@ details.box .in{padding:0 16px 16px}
   <p class="mut" id="lMsg" role="status" style="font-size:14px"></p>
 </form></div>
 
+<div id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutT">
+<style>
+#tut{position:fixed;inset:0;z-index:58;background:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 18px)}
+#tut[hidden]{display:none}
+#tut .wrap{flex:1;display:flex;flex-direction:column;width:100%}
+#tut .tp{display:flex;gap:6px;margin:4px 0 0}#tut .tp i{flex:1;height:4px;border-radius:3px;background:var(--line)}#tut .tp i.on{background:var(--acc)}
+#tut .art{flex:1;display:grid;place-items:center;min-height:200px}
+#tut .art .big{font-size:84px;line-height:1;filter:drop-shadow(0 10px 20px rgba(0,0,0,.15))}
+#tut h1{font-size:26px;letter-spacing:-.02em;margin:0 0 8px;line-height:1.15}
+#tut p{margin:0;color:var(--mut);font-size:16px;line-height:1.5}
+#tut ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+#tut li{display:flex;gap:12px;align-items:center;font-size:15px;background:var(--cardbg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+#tut li span{font-size:22px;flex:none}
+#tut .bot{display:grid;gap:10px;margin-top:16px}
+#tut .nav2{display:flex;gap:10px}#tut .nav2 .btn{flex:1}
+#tut label{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);justify-content:center}
+#tut label input{width:20px;height:20px;min-height:0;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--acc)}
+.mini-radar{width:190px;height:190px}
+</style>
+<div class="wrap">
+  <div class="row"><div class="tp grow" id="tutP"></div><button class="btn2" id="tutSkip" type="button" style="min-height:34px;font-size:13px">Pular</button></div>
+  <div class="art" id="tutArt"></div>
+  <div id="tutBody"></div>
+  <div class="bot">
+    <div class="nav2"><button class="btn2" id="tutBack" type="button" style="min-height:52px;flex:0 0 96px">Voltar</button><button class="btn" id="tutNext" type="button">Próximo</button></div>
+    <label><input type="checkbox" id="tutNo" checked> Não mostrar este tutorial de novo</label>
+  </div>
+</div></div>
 <div id="ob" style="display:none" role="dialog" aria-modal="true" aria-labelledby="obT">
 <style>
 #ob{position:fixed;inset:0;z-index:55;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 20px)}
@@ -203,6 +231,8 @@ details.box .in{padding:0 16px 16px}
 .menu{background:var(--cardbg);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .menu details.box{margin:0;border:0;border-radius:0;background:transparent;border-top:1px solid var(--line)}
 .menu details.box:first-child{border-top:0}
+.menu .tutrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:12px 14px;min-height:56px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);text-align:left}
+.menu .tutrow .chev2{margin-left:auto;color:var(--mut);font-size:20px}
 .menu details.box>summary{padding:12px 14px;font-size:15.5px;font-weight:600;gap:12px;justify-content:flex-start;min-height:56px}
 .menu details.box>summary::after{margin-left:auto;width:7px;height:7px;transform:rotate(-45deg);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
 .menu details.box[open]>summary::after{transform:rotate(45deg)}
@@ -317,6 +347,7 @@ details.box .in{padding:0 16px 16px}
 <div id="donutRes" style="margin-top:12px"></div><div class="stack" id="stack" hidden></div><div class="legend" id="legend" hidden></div></div></details>
 <details class="box"><summary><span class="mi" style="background:#8b5cf6">📈</span><span class="mt">Quanto guardei por mês</span></summary><div class="in" id="hist"></div></details>
 <details class="box"><summary><span class="mi" style="background:#d97706">🎯</span><span class="mt">Caixinhas</span></summary><div class="in"><div class="jars" id="jars"></div></div></details>
+<button class="box tutrow" id="tutOpenBtn" type="button"><span class="mi" style="background:#e67700">❓</span><span class="mt">Como usar o app</span><span class="chev2">›</span></button>
 <details class="box" id="scBox"><summary><span class="mi" style="background:#0e8fd6">📲</span><span class="mt">Atalho de dois toques</span></summary><div class="in">
   <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
   <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
@@ -1069,9 +1100,10 @@ $("#obNext").onclick=()=>{
     cards:OB.cards.filter(c=>String(c.n).trim()).map(c=>({n:String(c.n).trim(),due:Math.min(31,Math.max(1,parseInt(c.due)||10))})),
     fixed:OB.fixed.filter(f=>String(f.n).trim()&&+f.v>0).map(f=>({n:String(f.n).trim(),v:r2(+f.v),...(parseInt(f.dia)?{dia:parseInt(f.dia)}:{})})),
     daily:r2(num(OB.daily)||dailySug()),dailyCats:OB.dailyCats.length?OB.dailyCats:["Alimentação","iFood"],dailyStart:cfg.dailyStart||today(),savePct:Math.max(0,Math.min(90,num(OB.savePct)||0)),profileDone:true});
-  try{localStorage.setItem("fin_pd","1")}catch(_){}obClose();showTab("inicio");toast("Perfil salvo ✓");};
+  try{localStorage.setItem("fin_pd","1")}catch(_){}obClose();showTab("inicio");toast("Perfil salvo ✓");setTimeout(tutMaybe,700);};
 $("#obBack").onclick=()=>{if(obStep>0){obStep--;obRender()}};
 $("#obSkip").onclick=()=>{obClose();toast("Você pode montar o perfil depois em Início → Ajustes")};
+$("#tutOpenBtn").onclick=()=>tutOpen(true);
 $("#obOpen").onclick=()=>{obOpen();OB.manual=true};
 
 // ---------- somar valores no lançamento ----------
@@ -1168,6 +1200,27 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("[data-todo]");
 function applyTheme(){let t=null;try{t=localStorage.getItem("fin_theme")}catch(_){}const dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.classList.toggle("dark",dark);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?"#000000":"#f4f5f7";const b=$("#themeBtn");if(b)b.textContent=dark?"☀️":"🌙"}
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
+
+// ---------- tutorial ----------
+const TUT=[
+ {art:'<div class="big">🎯</div>',t:"Bem-vindo ao Finances",p:"O app responde 3 perguntas: <b>quanto posso gastar hoje</b>, <b>onde estou gastando mais</b> e <b>se estou guardando o que planejei</b>."},
+ {art:'<svg class="mini-radar" viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" style="fill:var(--card);stroke:var(--line)"/><circle cx="150" cy="150" r="104" fill="none" style="stroke:var(--ring)" stroke-width="2"/><circle cx="150" cy="150" r="68" fill="none" style="stroke:var(--ring)" stroke-width="2"/><circle cx="150" cy="150" r="34" style="fill:color-mix(in srgb,var(--save) 14%,transparent)"/><circle cx="150" cy="150" r="133" fill="none" style="stroke:var(--save)" stroke-width="10" stroke-linecap="round" stroke-dasharray="340 999" transform="rotate(-90 150 150)"/><circle cx="160" cy="140" r="8" style="fill:var(--save)"/><text x="150" y="156" text-anchor="middle" font-size="30" font-weight="800" style="fill:var(--ink)">R$ 120</text></svg>',
+  t:"O radar",p:"No centro: <b>quanto você pode gastar hoje</b> sem perder a meta de guardar.",li:[["⭕","O anel de fora enche conforme o mês é usado"],["🟢","Verde = no alvo · 🟠 atenção · 🔴 fora do alvo"]]},
+ {art:'<div class="big">🧺🎉🎯</div>',t:"Os 3 potes do salário",p:"Seu salário é dividido em 3 partes, por porcentagem:",li:[["🧺","<b>Necessidades 50%</b>: comida, casa, transporte, saúde"],["🎉","<b>Desejos 20%</b>: bebidas, saídas, compras"],["🎯","<b>Guardar 30%</b>: vai para as caixinhas"]]},
+ {art:'<div class="big">➕</div>',t:"Lançar um gasto",p:"Toque no <b>+ verde</b> sempre que gastar:",li:[["💲","Digite o valor (dá para somar: 30+30)"],["🏷️","Escolha a classe tocando no ícone"],["👫","Diga se é só seu, meio a meio ou da Clarice"],["📲","Ou use o atalho de dois toques nas costas do iPhone"]]},
+ {art:'<div class="big">💡</div>',t:"O que fazer agora",p:"No Início aparecem até 3 dicas com um botão. Elas dizem <b>a próxima ação</b>: lançar o gasto de hoje, revisar algo da fatura ou segurar um pote que está acabando."},
+ {art:'<div class="big">📊</div>',t:"O resto do app",p:"Tudo o mais fica a um toque:",li:[["💳","<b>Gastos</b>: toque numa classe para ver o que tem dentro"],["🎯","<b>Metas</b>: suas caixinhas (Carro, reserva…)"],["🔁","<b>Simular</b>: à vista ou parcelado antes de comprar"],["👁️","O olho esconde os valores · 🌙 troca claro/escuro"],["⬇️","Puxe a tela para baixo para atualizar"]]}
+];
+let tutI=0;
+function tutRender(){const s=TUT[tutI];$("#tutP").innerHTML=TUT.map((_,i)=>'<i class="'+(i<=tutI?"on":"")+'"></i>').join("");$("#tutArt").innerHTML=s.art;
+  $("#tutBody").innerHTML='<h1 id="tutT">'+s.t+'</h1><p>'+s.p+'</p>'+(s.li?'<ul>'+s.li.map(x=>'<li><span>'+x[0]+'</span><div>'+x[1]+'</div></li>').join("")+'</ul>':'');
+  $("#tutBack").style.visibility=tutI?"visible":"hidden";$("#tutNext").textContent=tutI===TUT.length-1?"Começar a usar":"Próximo"}
+function tutOpen(manual){tutI=0;$("#tut").hidden=false;$("#tutNo").checked=true;tutRender();window.__tutManual=!!manual}
+function tutClose(){$("#tut").hidden=true;try{if($("#tutNo").checked)localStorage.setItem("fin_tut","1");else localStorage.removeItem("fin_tut")}catch(_){}}
+$("#tutNext").onclick=()=>{if(tutI<TUT.length-1){tutI++;tutRender()}else tutClose()};
+$("#tutBack").onclick=()=>{if(tutI>0){tutI--;tutRender()}};
+$("#tutSkip").onclick=tutClose;
+function tutMaybe(){let seen=false;try{seen=localStorage.getItem("fin_tut")==="1"}catch(_){}if(!seen&&cfg.profileDone&&$("#ob").style.display==="none"&&$("#tut").hidden)tutOpen(false)}
 // ---------- moeda-guardiã ----------
 let bigCur=null,bigAnim=null;
 function countBig(v){const el=$("#hLeft");el.style.color=v<0?"var(--bad)":"";if(HIDE||bigCur===null||matchMedia("(prefers-reduced-motion: reduce)").matches){bigCur=v;el.textContent=fmt(v);return}
@@ -1322,7 +1375,7 @@ function start(d){db=d;clearTimeout(T0);
   db.collection("goals").onSnapshot(s=>{goals=list(s);refresh()},err);
   db.doc("budget/main").onSnapshot(s=>{limits={...((s.exists&&s.data().limits)||{})};refresh()},err);
   db.doc("settings/main").onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};refresh();let pd=false;try{pd=localStorage.getItem("fin_pd")==="1"}catch(_){}
-    if(cfg.profileDone){try{localStorage.setItem("fin_pd","1")}catch(_){}if($("#ob").style.display!=="none"&&OB&&!OB.manual)obClose()}
+    if(cfg.profileDone){try{localStorage.setItem("fin_pd","1")}catch(_){}if($("#ob").style.display!=="none"&&OB&&!OB.manual)obClose();if(window.__srv)setTimeout(tutMaybe,600)}
     else if(!pd&&!obShown&&window.__srv)setTimeout(()=>{if(!obShown&&!cfg.profileDone&&window.__srv)obOpen()},300)},err);
 }
 (async()=>{
