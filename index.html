@@ -1254,7 +1254,9 @@ function embers(n,cols){const r=$("#coin").getBoundingClientRect();if(!r.width)r
 function fxLoop(){fxc.clearRect(0,0,FX.width,FX.height);PS=PS.filter(p=>p.l>0);for(const p of PS){p.x+=p.vx;p.y+=p.vy;p.vy+=.12*devicePixelRatio;p.vx*=.985;p.l-=.012;fxc.globalAlpha=Math.max(0,p.l);fxc.fillStyle=p.c;fxc.beginPath();fxc.arc(p.x,p.y,p.r,0,7);fxc.fill()}
   fxr=PS.length?requestAnimationFrame(fxLoop):(fxc.clearRect(0,0,FX.width,FX.height),null)}
 addEventListener("deviceorientation",e=>{if(e.gamma==null||tab!=="inicio")return;const c=$("#coin");if(c.classList.contains("spin"))return;c.style.animation="none";c.style.transform="rotateY("+Math.max(-25,Math.min(25,e.gamma))+"deg) rotateX("+(-Math.max(-20,Math.min(20,(e.beta||0)-45)))+"deg)"},{passive:true});
-function greet(){const hr=new Date().getHours();return(hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite")+(cfg.name?", "+cfg.name:"")}
+function greet(){const hr=new Date().getHours();return(hr>=5&&hr<12?"Bom dia":hr>=12&&hr<18?"Boa tarde":"Boa noite")+(cfg.name?", "+cfg.name:"")}
+function tickGreet(){if(tab==="inicio"){const t=$("#ttl");const g=greet();if(t.textContent!==g)t.textContent=g}}
+setInterval(tickGreet,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tickGreet()});
 // ---------- navegação ----------
 const TABS=["inicio","gastos","lancar","metas","simular"],TT={inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",simular:"Simular"};
 function showTab(t){if(t==="mes")t="gastos";if(!TABS.includes(t))t="inicio";tab=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
