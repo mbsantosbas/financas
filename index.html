@@ -435,6 +435,7 @@ details.box .in{padding:0 16px 16px}
 </style>
 <div class="card"><div class="row"><div class="grow"><span class="mut" style="font-size:13px;font-weight:600">Total do mês (sua parte)</span><div class="num" style="font-size:28px;font-weight:800;letter-spacing:-.02em" id="gMe">—</div><small class="mut" id="gMeSub" style="font-size:12px"></small></div><div style="text-align:right"><span class="mut" style="font-size:12px">revisados</span><div class="num" style="font-weight:700" id="gRev">—</div></div></div>
 <div class="bar" style="margin-top:10px"><i id="gBar" style="width:0"></i></div><p class="mut" id="gRevTxt" style="font-size:12.5px;margin:6px 0 0"></p></div>
+<div class="card" id="gTot" style="margin-top:14px;display:none"></div>
 <h2>Por categoria</h2>
 <div class="card cats" id="budget"></div>
 <h2>Lançamentos</h2>
@@ -795,6 +796,8 @@ function renderGastos(){
   const cats=new Set([...Object.keys(C.byCat).filter(k=>Math.abs(C.byCat[k])>=0.5),...Object.keys(comCat),...Object.keys(limits).filter(k=>limits[k]>0)]);
   const arr=[...cats].map(k=>({k,v:((C.byCat[k]||0)+(comCat[k]||0))/W,com:(comCat[k]||0)/W,l:limitOf(k,S)})).sort((a,b)=>b.v-a.v);
   const fxT=fixedTot();if(fxT>0)arr.unshift({k:"__fixos",v:fxT,fixed:true});
+  {const A=allowance(cur),now=cur===today().slice(0,7);if(A&&cfg.income){const lim=Math.max(1,A.allow-A.V.com),sp=A.V.C.me,rr=Math.min(1,sp/lim),ov=A.left<0;
+    $("#gTot").innerHTML='<div class="row"><div class="grow"><span class="mut" style="font-size:13px">'+(now?(ov?"Passou do limite do mês":"Ainda pode gastar no mês, no total"):(ov?"Passou no mês":"Sobrou no mês"))+'</span><b class="num" style="display:block;font-size:30px;letter-spacing:-.03em;color:'+(ov?"var(--bad)":"var(--save)")+'">'+fmt0(Math.abs(A.left))+'</b></div><div class="mut num" style="text-align:right;font-size:12.5px">'+fmt0(sp)+' de '+fmt0(lim)+'<br>já guardando '+savePctV()+'%</div></div><div class="sb" style="margin-top:10px;height:10px"><i style="width:'+(rr*100)+'%;background:'+(ov?"var(--bad)":rr>.85?"var(--warn)":"var(--save)")+'"></i></div>';$("#gTot").style.display=""}else $("#gTot").style.display="none"}
   $("#budget").innerHTML=(W>1?'<p class="mut" style="font-size:12px;margin:0 0 4px">Este mês junta '+W+' faturas: valores por mês (÷'+W+').</p>':'')+(arr.map(x=>{const mx=Math.max(x.v,x.l,1),over=x.l&&x.v>x.l;
     if(x.fixed)return '<div class="c" data-cat="__fixos"><div class="row"><span class="cic" style="background:color-mix(in srgb,var(--ink) 8%,transparent)">📌</span><b class="grow">Contas fixas<small class="mut" style="display:block;font-weight:500;font-size:12px">todo mês, fora do cartão</small></b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div><div class="its"></div></div>';
     return '<div class="c'+(over?' over':'')+(openCat===x.k?' open':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 22%,var(--card))">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
@@ -911,7 +914,7 @@ function impactMsg(data){
   if(A.left<0)warn.push("o mês passou do que dava para gastar mantendo "+(+cfg.savePct)+"% guardados");else if(share>A.left*0.15&&share>50)warn.push("levou "+Math.round(share/(A.left+share)*100)+"% do que restava no mês");
   let tip="",pl="";if(data.ym===today().slice(0,7)&&cfg.income){try{const St=monthStatus(data.ym),sv=St.sv,okS=St.saveProj>=sv-50;
     if(!okS)warn.push("os "+savePctV()+"% do mês estão em risco");
-    pl='<div class="palert '+(okS?'g':'r')+'" style="margin:10px 0 0"><span class="e">🎯</span><span><b class="t">'+(okS?'Os '+savePctV()+'% ('+fmt0(sv)+') estão garantidos':'No ritmo, guarda só '+fmt0(Math.max(0,St.saveProj))+' de '+fmt0(sv))+'</b>Livre no mês: '+fmt0(Math.max(0,St.rest))+' ('+fmt0(Math.max(0,St.perDay))+'/dia).'+(okS?'':' Segure '+fmt0(sv-St.saveProj)+' até o fim do mês.')+'</span></div>';
+    pl='<div class="palert '+(okS&&St.rest>=0?'g':'r')+'" style="margin:10px 0 0"><span class="e">'+(St.rest>=0?'💵':'🚨')+'</span><span><b class="t" style="font-size:17px">'+(St.rest>=0?'Ainda pode gastar '+fmt0(St.rest)+' este mês':'Passou '+fmt0(-St.rest)+' do limite do mês')+'</b>'+(St.rest>=0?'≈ '+fmt0(St.perDay)+'/dia · ':'')+(okS?'os '+savePctV()+'% ('+fmt0(sv)+') estão garantidos ✓':'no ritmo guarda só '+fmt0(Math.max(0,St.saveProj))+' de '+fmt0(sv)+'. Segure '+fmt0(sv-St.saveProj)+'.')+'</span></div>';
     if(data.cat==="Alimentação"){const W=foodWeek(St.caps["Alimentação"]||foodCapOf());if(W.left<0)warn.push("comida passou do limite da semana");pl+='<div class="palert '+(W.left<0?'r':'g')+'" style="margin:8px 0 0"><span class="e">🍔</span><span><b class="t">Comida na semana: '+fmt0(W.v)+' de '+fmt0(W.wk)+'</b>'+(W.left<0?'Passou '+fmt0(-W.left)+'. Até domingo, comida em casa.':'Restam '+fmt0(W.left)+' até domingo.')+'</span></div>'}}catch(e){console.error(e)}}
   const hi=warn.length>0;
   return{hi,html:(tip?'<span class="mut" style="font-size:13px;display:block;margin-bottom:6px">'+esc(tip)+'</span>':'')+'<b>'+(hi?"⚠ Essa compra pesou.":"✓ Lançado!")+'</b> '+esc(data.desc)+' · sua parte <b>'+fmt(share)+'</b>'+(data.s==="E"?" (Clarice "+fmt(data.v/2)+")":data.s==="SE"?" (da Clarice)":"")+'<br><span class="mut" style="font-size:13.5px">'+esc(data.cat)+' no mês: '+fmt(catM)+(l?' de '+fmt(l):'')+(avg?' · média '+fmt(avg):'')+'</span>'+(hi?'<br>'+esc(warn.join("; "))+'.':'')+pl}
@@ -1155,7 +1158,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612132130";
+const APP_VER="202612132145";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1339,9 +1342,10 @@ function renderHome(A,ds){
   sec.style.setProperty("--sc",{ok:"var(--save)",warn:"var(--warn)",bad:"var(--bad)"}[k]);
   const C=2*Math.PI*133;$("#rArc").setAttribute("stroke-dasharray",(C*Math.min(1,used))+" "+C);
   const ang=-Math.PI/2+Math.PI*2*Math.min(.999,used),rad={ok:18,warn:58,bad:98}[k];$("#rDot").setAttribute("cx",150+rad*Math.cos(ang));$("#rDot").setAttribute("cy",150+rad*Math.sin(ang));
-  $("#rTop").textContent=isNow?"pode gastar hoje":(A.left>=0?"sobrou no mês":"passou no mês");
-  $("#rToday").textContent=isNow?fmt0(Math.max(0,A.left)/Math.max(1,dl)):fmt0(Math.abs(A.left));$("#rToday").style.color=A.left<0?"var(--bad)":"";
-  $("#rSub").textContent=isNow?(A.left>=0?fmt0(A.left)+" até o fim do mês":"passou "+fmt0(-A.left)+" do mês"):MES[+ym.slice(5,7)-1];
+  const mnm=MES[+ym.slice(5,7)-1].toLowerCase();
+  $("#rTop").textContent=isNow?(A.left>=0?"ainda pode gastar em "+mnm:"passou do limite de "+mnm):(A.left>=0?"sobrou no mês":"passou no mês");
+  $("#rToday").textContent=fmt0(Math.abs(A.left));$("#rToday").style.color=A.left<0?"var(--bad)":"";
+  $("#rSub").textContent=isNow?(A.left>=0?"≈ "+fmt0(Math.max(0,A.left)/Math.max(1,dl))+"/dia até o fim do mês":"corte agora para salvar os "+savePctV()+"%"):MES[+ym.slice(5,7)-1];
   $("#rStatus").textContent={ok:"No alvo · guardando "+split().save+"%",warn:potSp.want>potB.want?"Atenção · desejos passaram do limite":"Atenção · "+Math.round(used*100)+"% do mês usado",bad:"Fora do alvo · passou "+fmt0(-A.left)}[k];
   // potes
   const potTile=(p,b,sub,ratio)=>{const P=POTS[p],bc=p==="save"?(ratio>=1?P.c:"var(--warn)"):ratio>=1?"var(--bad)":ratio>=.85?"var(--warn)":P.c;
@@ -1390,7 +1394,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)
 const TUT=[
  {art:'<div class="big">🎯</div>',t:"Bem-vindo ao Finances",p:"O app responde 3 perguntas: <b>quanto posso gastar hoje</b>, <b>onde estou gastando mais</b> e <b>se estou guardando o que planejei</b>."},
  {art:'<svg class="mini-radar" viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" style="fill:var(--card);stroke:var(--line)"/><circle cx="150" cy="150" r="104" fill="none" style="stroke:var(--ring)" stroke-width="2"/><circle cx="150" cy="150" r="68" fill="none" style="stroke:var(--ring)" stroke-width="2"/><circle cx="150" cy="150" r="34" style="fill:color-mix(in srgb,var(--save) 14%,transparent)"/><circle cx="150" cy="150" r="133" fill="none" style="stroke:var(--save)" stroke-width="10" stroke-linecap="round" stroke-dasharray="340 999" transform="rotate(-90 150 150)"/><circle cx="160" cy="140" r="8" style="fill:var(--save)"/><text x="150" y="156" text-anchor="middle" font-size="30" font-weight="800" style="fill:var(--ink)">R$ 120</text></svg>',
-  t:"O radar",p:"No centro: <b>quanto você pode gastar hoje</b> sem perder a meta de guardar.",li:[["⭕","O anel de fora enche conforme o mês é usado"],["🟢","Verde = no alvo · 🟠 atenção · 🔴 fora do alvo"]]},
+  t:"O radar",p:"No centro: <b>quanto ainda pode gastar no mês, no total</b>, já guardando os 30%.",li:[["⭕","O anel de fora enche conforme o mês é usado"],["🟢","Verde = no alvo · 🟠 atenção · 🔴 fora do alvo"]]},
  {art:'<div class="big">🧺🎉🎯</div>',t:"Os 3 potes do salário",p:"Seu salário é dividido em 3 partes, por porcentagem:",li:[["🧺","<b>Necessidades 50%</b>: comida, casa, transporte, saúde"],["🎉","<b>Desejos 20%</b>: bebidas, saídas, compras"],["🎯","<b>Guardar 30%</b>: vai para as caixinhas"]]},
  {art:'<div class="big">➕</div>',t:"Lançar um gasto",p:"Toque no <b>+ verde</b> sempre que gastar:",li:[["💲","Digite o valor (dá para somar: 30+30)"],["🏷️","Escolha a classe tocando no ícone"],["👫","Diga se é só seu, meio a meio ou da Clarice"],["📲","Ou use o atalho de dois toques nas costas do iPhone"]]},
  {art:'<div class="big">💡</div>',t:"O que fazer agora",p:"No Início aparecem até 3 dicas com um botão. Elas dizem <b>a próxima ação</b>: lançar o gasto de hoje, revisar algo da fatura ou segurar um pote que está acabando."},
