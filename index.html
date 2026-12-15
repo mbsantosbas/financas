@@ -693,7 +693,7 @@ function rebuild(){
     ms[t].accounts.push(...(d.accounts||[]).map(mv));ms[t].extra.push(...(d.extra||[]).map(mv));if(ms[t].virtual&&(d.accounts||[]).length)ms[t].virtual=false;
     const src=(rawK[ym]||{}).items||{},tg=mk[t]=mk[t]||{items:{},claim:0},pre={};for(const k in src)pre[p+k]=src[k];
     tg.items={...pre,...tg.items}}
-  for(const ym in ms){const its=entries.filter(e=>e.ym===ym).sort((a,b)=>a.d<b.d?-1:1).map(e=>({id:"e_"+e.id,eid:e.id,d:e.d,desc:e.desc,raw:e.method||"",v:e.v,cat:e.cat,key:e.key,s0:e.s,method:e.method,match:e.match,p:e.p}));
+  for(const ym in ms){const its=entries.filter(e=>e.ym===ym).sort((a,b)=>a.d<b.d?-1:1).map(e=>({id:"e_"+e.id,eid:e.id,d:e.d,desc:e.desc,raw:e.method||"",v:e.v,cat:e.cat,key:e.key,s0:e.s,method:e.method,match:e.match,p:e.p,fin:e.fin}));
     if(its.length)ms[ym].extra.push({id:"app",name:"Lançados no app",short:"App",manual:true,app:true,items:its,outside:[]})}
   months=ms;marks=mk;BV++;fpCache=null;
 }
@@ -701,7 +701,7 @@ function accs(M){return[...(M.accounts||[]),...(M.extra||[])]}
 function allItems(ym){const M=months[ym||cur];if(!M)return[];return accs(M).flatMap(a=>a.items.map(i=>({...i,acc:a.id})))}
 function mk(ym){return(marks[ym||cur]?.items)||{}}
 function eff(it,ym){const m=mk(ym)[it.id];if(m&&m.s)return{s:m.s,src:"m"};if(it.s0)return{s:it.s0,src:"m"};const r=rules[it.key];if(r)return{s:r,src:"r"};return{s:null,src:null}}
-function isOldParcel(it){if(!it||!it.p)return false;const k=+String(it.p).split("/")[0];const cut=cfg.parcelCutoff||"2026-12-13";return k>1||String(it.d||"")<cut}
+function isOldParcel(it){if(!it||!it.p)return false;if(it.fin)return true;const k=+String(it.p).split("/")[0];const cut=cfg.parcelCutoff||"2026-12-13";return k>1||String(it.d||"")<cut}
 function rawCatOf(it,ym){const m=mk(ym)[it.id];return normCat((m&&m.c)||it.cat,it.desc)}
 function catOf(it,ym){return isOldParcel(it)?"Parcelas":rawCatOf(it,ym)}
 function sugOf(it){return it.sug||(/ifood|ifd/.test(nrm(it.desc))&&it.v<55?"M":null)}
@@ -1015,10 +1015,11 @@ $("#fSv").addEventListener("submit",async ev=>{ev.preventDefault();const n=$("#s
 function futureParcels(){
   const keys=Object.keys(months).filter(k=>!months[k].virtual&&(months[k].accounts||[]).length).sort();const last=keys[keys.length-1];if(!last)return{byM:[]};
   const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);const share=shares(it.v,eff(it,last).s)[0];const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share,desc:it.desc,cat:catOf(it,last),d:it.d}}
-  const byM=[],items=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++){byM[i-1]=(byM[i-1]||0)+b.share;if(b.share>0.004)(items[i-1]=items[i-1]||[]).push({desc:b.desc,cat:b.cat,v:b.share,p:(b.k+i)+"/"+b.n,d:b.d,tag:"parcela"})}
+  const byM=[],byF=[],items=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++){byM[i-1]=(byM[i-1]||0)+b.share;if(b.share>0.004)(items[i-1]=items[i-1]||[]).push({desc:b.desc,cat:b.cat,v:b.share,p:(b.k+i)+"/"+b.n,d:b.d,tag:"parcela"})}
   const lI=ymIdx(last);for(const e of entries){if(!e.p||!e.ym||ymIdx(e.ym)<=lI)continue;const[k,n]=String(e.p).split("/").map(Number);if(!(n>k))continue;const share=shares(e.v,e.s)[0];if(!(share>0.004))continue;const cat=isOldParcel(e)?"Parcelas":normCat(e.cat,e.desc);
-    for(let j=1;j<=n-k;j++){const o=ymIdx(e.ym)-lI-1+j;byM[o]=(byM[o]||0)+share;(items[o]=items[o]||[]).push({desc:e.desc,cat,v:share,p:(k+j)+"/"+n,d:e.d,tag:"parcela"})}}
-  for(let i=0;i<byM.length;i++)byM[i]=byM[i]||0;return{byM,items}
+    const j0=ymIdx(e.ym)>ymIdx(today().slice(0,7))?0:1;
+    for(let j=j0;j<=n-k;j++){const o=ymIdx(e.ym)-lI-1+j;byM[o]=(byM[o]||0)+share;if(e.fin)byF[o]=(byF[o]||0)+share;(items[o]=items[o]||[]).push({desc:e.desc,cat,v:share,p:(k+j)+"/"+n,d:e.d,tag:"parcela"})}}
+  for(let i=0;i<byM.length;i++)byM[i]=byM[i]||0;return{byM,byF,items}
 }
 $("#fSim").addEventListener("submit",ev=>{ev.preventDefault();document.activeElement.blur();sim()});
 let sWho="M",IMP=null;
@@ -1029,17 +1030,18 @@ const TIPS={"Alimentação":"menos iFood: mercado e marmita","Bebidas":"beber em
 const savePctV=()=>+cfg.savePct||split().save||30,saveAmt=()=>(+cfg.income||0)*savePctV()/100;
 let BV=0;const BC={};
 function monthParc(ym){const nowYm=today().slice(0,7),k=ymIdx(ym)-ymIdx(nowYm);if(!fpCache)fpCache=futureParcels();if(k>0)return fpCache.byM[k]||0;const M=months[ym];if(!M)return 0;const V=monthView(ym);return((V.C.byCat["Parcelas"]||0)/(V.W||1))+(V.com||0)}
+function monthFin(ym){const k=ymIdx(ym)-ymIdx(today().slice(0,7));if(!fpCache)fpCache=futureParcels();if(k>0)return(fpCache.byF||[])[k]||0;if(!months[ym])return 0;let t=0;for(const it of allItems(ym))if(it.fin)t+=shares(it.v,eff(it,ym).s)[0];return t}
 function catBase(S){const b={};for(const c of CATS)b[c]=limits[c]>0?+limits[c]:c==="Alimentação"?foodCapOf(S):(S.avgCat[c]||0);return b}
 function extrasFor(ym){const L=(cfg.extras||[]).filter(x=>x&&x.ym===ym);let tot=0,spend=0;for(const x of L){const v=Math.max(0,+x.v||0);tot+=v;spend+=Math.min(v,Math.max(0,+x.spend||0))}return{L,tot,spend,save:tot-spend}}
 function budgetFor(ym,S,extra){const key=ym+"|"+(extra||0)+"|"+BV+"|"+JSON.stringify(cfg.extras||[])+"|"+JSON.stringify(limits)+"|"+cfg.income+"|"+cfg.savePct+"|"+JSON.stringify(cfg.fixed||[])+"|"+((cfg.plan||{}).food||0);if(BC[key])return BC[key];
-  S=S||stats();const ex=extrasFor(ym),incB=+cfg.income||0,inc=incB+ex.tot,svB=saveAmt(),sv=svB+ex.save,fx=fixedTot(),parc=monthParc(ym)+(extra||0),free=inc-sv-fx-parc,base=catBase(S),caps={};
+  S=S||stats();const ex=extrasFor(ym),incB=+cfg.income||0,inc=incB+ex.tot,fin=monthFin(ym),svB=Math.max(0,saveAmt()-fin),sv=svB+ex.save,fx=fixedTot(),parc=monthParc(ym)+(extra||0),free=inc-sv-fx-parc,base=catBase(S),caps={};
   const ess=NEEDC.reduce((t,c)=>t+base[c],0),want=WANTC.reduce((t,c)=>t+base[c],0);let folga=0;
   if(free<=0)for(const c of CATS)caps[c]=0;
   else if(ess+want<=free){for(const c of CATS)caps[c]=base[c];folga=free-ess-want}
   else if(ess<=free){for(const c of NEEDC)caps[c]=base[c];const f=(free-ess)/Math.max(1,want);for(const c of WANTC)caps[c]=base[c]*f}
   else{const f=free/Math.max(1,ess);for(const c of NEEDC)caps[c]=base[c]*f;for(const c of WANTC)caps[c]=0}
   for(const c of CATS)caps[c]=Math.max(0,Math.floor(caps[c]/10)*10);
-  return BC[key]={ym,inc,incB,sv,svB,ex,fx,parc,free,caps,ess,want,folga,base}}
+  return BC[key]={ym,inc,incB,sv,svB,ex,fin,fx,parc,free,caps,ess,want,folga,base}}
 function monthStatus(ym,S){S=S||stats();const B=budgetFor(ym,S),nowYm=today().slice(0,7),isNow=ym===nowYm;
   const days=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate(),dnow=isNow?new Date().getDate():days,dLeft=days-dnow+1;
   const sp={},big={};let spent=0,bigT=0;for(const c of CATS){sp[c]=0;big[c]=0}
@@ -1075,7 +1077,7 @@ function renderPlano(){
   const EX=St.ex||{L:[],tot:0,spend:0,save:0};
   $("#plSal").innerHTML='<div class="wf"><span>💰</span><span>Salário</span><b class="num">'+fmt0(inc)+'</b></div>'+
     (EX.tot?'<div class="wf"><span>➕</span><span>Dinheiro extra<span class="m">'+EX.L.map(x=>esc(x.desc)).join(" · ")+'</span></span><b class="num" style="color:var(--save)">+'+fmt0(EX.tot)+'</b></div>':'')+
-    '<div class="wf"><span>🎯</span><span><b>Guardar primeiro</b><span class="m">'+pc+'% do salário ('+fmt0(St.svB)+')'+(EX.save?' + '+fmt0(EX.save)+' do extra':'')+(sav?' → '+esc(sav.name):'')+'</span></span><b class="num" style="color:var(--save)">−'+fmt0(sv)+'</b></div>'+
+    '<div class="wf"><span>🎯</span><span><b>Guardar primeiro</b><span class="m">'+(St.fin?pc+'% do salário ('+fmt0(saveAmt())+') − carro '+fmt0(St.fin)+', que já é guardar':pc+'% do salário ('+fmt0(St.svB)+')')+(EX.save?' + '+fmt0(EX.save)+' do extra':'')+(sav?' → '+esc(sav.name):'')+'</span></span><b class="num" style="color:var(--save)">−'+fmt0(sv)+'</b></div>'+
     '<div class="wf"><span>🏠</span><span>Contas fixas</span><b class="num">−'+fmt0(St.fx)+'</b></div>'+
     '<div class="wf"><span>💳</span><span>Parcelas já compradas<span class="m">'+(credit()?'vêm na fatura':'')+'</span></span><b class="num">−'+fmt0(St.parc)+'</b></div>'+
     '<div class="wf tot"><span>🛒</span><span><b>Livre para o mês</b><span class="m">é com isso que você vive, não com a média</span></span><b class="num">'+fmt0(St.free)+'</b></div>'+
@@ -1099,7 +1101,7 @@ function renderPlano(){
   const mx=inc;$("#plMonths").innerHTML=rows.map((B,i)=>{const w=v=>(Math.max(0,v)/mx*100).toFixed(1)+"%",okE=B.free>=B.ess;
     return '<div class="pm"><div class="mn">'+mes(B.ym).slice(0,3)+'<small>'+B.ym.slice(0,4)+'</small></div><div><div class="sb"><i style="width:'+w(B.sv)+';background:#2f9e44"></i><i style="width:'+w(B.fx)+';background:#9aa0ac"></i><i style="width:'+w(B.parc)+';background:#5c6bc0"></i><i style="width:'+w(B.free)+';background:#f08c00"></i></div><div class="tx">parcelas '+fmt0(B.parc)+(okE?'':' · <b style="color:var(--bad)">apertado</b>')+'</div></div><div class="gv num"><span style="color:var(--ink)">'+fmt0(B.free)+'</span><small>livre</small></div></div>'}).join("")+
     '<div class="lg2"><span><i style="background:#2f9e44"></i>guardar '+pc+'%</span><span><i style="background:#9aa0ac"></i>fixos</span><span><i style="background:#5c6bc0"></i>parcelas</span><span><i style="background:#f08c00"></i>livre para o dia a dia</span></div>'+
-    '<p class="mut" style="font-size:12px;margin:8px 0 0">Todo mês guarda '+fmt0(sv)+'. Conforme as parcelas acabam, sobra mais para viver. Parcelar algo novo come esse espaço.</p>';
+    '<p class="mut" style="font-size:12px;margin:8px 0 0">Todo mês: '+pc+'% ('+fmt0(saveAmt())+') entre guardar e financiamento do carro. Conforme as parcelas acabam, sobra mais para viver. Parcelar algo novo come esse espaço.</p>';
   // comida
   const fc=St.caps["Alimentação"]||foodCapOf(S),W=foodWeek(fc),rw=W.wk?Math.min(1,W.v/W.wk):0;
   $("#plFoodCard").innerHTML='<div class="row"><div class="grow"><b class="num" style="font-size:26px;letter-spacing:-.02em;color:'+(W.left<0?"var(--bad)":"var(--save)")+'">'+fmt0(Math.abs(W.left))+'</b><div class="mut" style="font-size:13px">'+(W.left<0?"passou do limite da semana":"restam até domingo ("+W.days+" dia"+(W.days>1?"s":"")+")")+'</div></div><div class="mut num" style="text-align:right;font-size:13px">'+fmt0(W.v)+' de '+fmt0(W.wk)+'<br>por semana</div></div>'+
@@ -1185,7 +1187,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612132230";
+const APP_VER="202612151715";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
