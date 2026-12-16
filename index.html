@@ -251,6 +251,13 @@ details.box .in{padding:0 16px 16px}
 .dnd{margin-top:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:14px;min-height:20px}
 .dnd small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .dnd .btn2{margin-top:10px;min-height:36px}
+.cash{margin-top:16px;padding:6px 16px}
+.cash .cr{display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.cash .cr:first-child{border-top:0}
+.cash .cr .ci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;grid-row:span 2}
+.cash .cr b{font-size:15px}.cash .cr .cv{font-size:18px;font-weight:800;letter-spacing:-.02em;text-align:right}.cash .cr small{grid-column:2/4;color:var(--mut);font-size:12.5px}
+.cash .cr.tot .cv{font-size:24px}.cash details>summary{list-style:none;cursor:pointer}.cash details>summary::-webkit-details-marker{display:none}
+.cash .rl{padding:0 0 10px 44px;display:grid;gap:4px}.cash .rl div{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;align-items:center}.cash .rl span{color:var(--mut)}
+.cash form{display:grid;gap:8px;padding:0 0 12px}
 .mny{padding:16px}
 .mny .mtop{display:flex;align-items:center;gap:16px}
 .mny svg{flex:none;width:132px;height:132px}
@@ -278,6 +285,7 @@ details.box .in{padding:0 16px 16px}
 <circle id="rDot" class="blip" cx="150" cy="150" r="7" style="fill:var(--sc)"/></svg>
 <div class="rcenter"><div><small id="rTop">pode gastar hoje</small><b class="num" id="rToday">—</b><i id="rSub"></i></div></div></div>
 <div class="rstatus"><span id="rStatus">—</span></div>
+<div class="card cash" id="cash"></div>
 <h2>Para onde vai meu dinheiro</h2>
 <div class="card mny" id="money"></div>
 <div hidden><div class="pots" id="pots"></div>
@@ -1241,7 +1249,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612160050";
+const APP_VER="202612160110";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1428,7 +1436,9 @@ function renderHome(A,ds){
   const mnm=MES[+ym.slice(5,7)-1].toLowerCase();
   $("#rTop").textContent=isNow?(A.left>=0?"ainda pode gastar em "+mnm:"passou do limite de "+mnm):(A.left>=0?"sobrou no mês":"passou no mês");
   $("#rToday").textContent=fmt0(Math.abs(A.left));$("#rToday").style.color=A.left<0?"var(--bad)":"";
+  try{renderCash();const CV=isNow&&cashView();if(CV){$("#rTop").textContent=CV.free>=0?"posso gastar até o salário":"falta para as contas";$("#rToday").textContent=fmt0(Math.abs(CV.free));$("#rToday").style.color=CV.free<0?"var(--bad)":"";}}catch(e){console.error(e)}
   $("#rSub").textContent=isNow?(A.left>=0?"≈ "+fmt0(Math.max(0,A.left)/Math.max(1,dl))+"/dia até o fim do mês":"corte agora para salvar os "+savePctV()+"%"):MES[+ym.slice(5,7)-1];
+  try{const CV=isNow&&cashView();if(CV)$("#rSub").textContent=CV.free>=0?"≈ "+fmt0(CV.free/Math.max(1,dl))+"/dia até o fim do mês":"segure os gastos";}catch(_){}
   $("#rStatus").textContent={ok:skipSave(ym)?"No alvo · este mês só o carro":"No alvo · guardando "+split().save+"%",warn:potSp.want>potB.want?"Atenção · desejos passaram do limite":"Atenção · "+Math.round(used*100)+"% do mês usado",bad:"Fora do alvo · passou "+fmt0(-A.left)}[k];
   MNY={catSp,ym,CI,W};renderMoney();
   // potes
@@ -1498,6 +1508,35 @@ document.addEventListener("submit",ev=>{if(ev.target.id!=="payF")return;ev.preve
 document.addEventListener("click",ev=>{const b=ev.target.closest("#payAddC,#payAddM,[data-pcdel],[data-pmdel]");if(!b||!$("#payF"))return;const P=payRead();
   if(b.id==="payAddC")P.cards.push({id:"c"+Date.now().toString(36),name:"",close:"",due:"",with:"next"});else if(b.id==="payAddM")P.commit.push({id:"m"+Date.now().toString(36),name:"",v:0,due:"",first:"",n:"",with:"next"});
   else if(b.dataset.pcdel)P.cards.splice(+b.dataset.pcdel,1);else P.commit.splice(+b.dataset.pmdel,1);cfg.pay=P;renderPay();$("#payBox").open=true});
+// ---------- Meu dinheiro (saldo, reservado, posso gastar) ----------
+function cardShare(ym){if(!months[ym])return{card:0,fin:0};const V=monthView(ym);let card=0,fin=0;
+  for(const it of allItems(ym)){const sh=shares(it.v,eff(it,ym).s)[0]/(V.W||1);if(it.fin){fin+=sh;continue}if(it.eid){const m=String(it.method||"");if(m&&!/cr[eé]d/i.test(m))continue}card+=sh}
+  for(const x of committedItems(ym)){if(x.fin)fin+=x.v;else card+=x.v}return{card,fin}}
+function cashView(){const K=cfg.cash;if(!K||!(+K.v>=0)||!K.d)return null;const now=today().slice(0,7);let out=0;
+  for(const e of entries){if(!e.d||e.d<=K.d||e.fin)continue;const m=String(e.method||"");if(!m||/cr[eé]d/i.test(m))continue;out+=+e.v||0}
+  const saldo=(+K.v)-out,nx=K.next||{},inc=+nx.v||0,res=[],mn=ym=>MES[+ym.slice(5,7)-1].toLowerCase(),pay=payCfg();
+  const dueMax=Math.max(0,...pay.cards.map(c=>+c.due||0)),dnow=new Date().getDate();
+  if(dueMax&&dnow<=dueMax+2){const pv=idxYm(ymIdx(now)-1),p=cardShare(pv);if(p.card>0.5)res.push({n:"Faturas de "+mn(pv)+" (sua parte)",v:p.card});if(p.fin>0.5)res.push({n:"Carro ("+mn(pv)+")",v:p.fin})}
+  const cs=cardShare(now);res.push({n:"Faturas do cartão (sua parte)",v:cs.card,sub:"compras de "+mn(now)+" + parcelas"});
+  if(cs.fin>0.5){const c=pay.commit[0];res.push({n:"🚗 "+(c?c.name:"Carro"),v:cs.fin,sub:c&&c.due?"vence dia "+c.due:""})}
+  const fx=fixedTot();if(fx>0)res.push({n:"🏠 Contas fixas",v:fx});
+  for(const r of (K.res||[]))res.push({n:r.n,v:+r.v||0,id:r.id,man:1});
+  const reserved=res.reduce((t,r)=>t+r.v,0),free=saldo+inc-reserved;return{saldo,out,inc,nx,res,reserved,free,K}}
+function renderCash(){const el=$("#cash");if(!el)return;const C=cashView();
+  if(!C){el.innerHTML='<div class="cr"><span class="ci" style="background:var(--soft)">💰</span><b>Quanto tenho na conta?</b><span></span><small>Coloque o saldo para eu calcular quanto você pode gastar de verdade.</small></div><form id="cashF"><div class="inrow"><input name="v" inputmode="decimal" placeholder="Saldo hoje R$"><button class="btn" type="submit">Salvar</button></div></form>';return}
+  const nd=C.nx.d?dm(C.nx.d):"",ok=C.free>=0;
+  el.innerHTML='<details><summary><div class="cr"><span class="ci" style="background:color-mix(in srgb,var(--save) 14%,var(--card))">💰</span><b>Tenho</b><span class="cv num">'+fmt0(C.saldo+C.inc)+'</span><small>conta '+fmt0(C.saldo)+' (atualizado '+esc(dm(C.K.d))+(C.out?', menos '+fmt0(C.out)+' de Pix/débito':'')+')'+(C.inc?' + salário '+(nd?'de '+esc(nd)+' ':'')+fmt0(C.inc):'')+' ✎</small></div></summary>'+
+    '<form id="cashF"><div class="inrow"><label style="flex:1"><span class="mut" style="font-size:12px">Saldo na conta hoje</span><input name="v" inputmode="decimal" value="'+esc(String(r2(C.saldo)).replace(".",","))+'"></label></div><div class="inrow"><label style="flex:1"><span class="mut" style="font-size:12px">Próximo salário (valor)</span><input name="nv" inputmode="decimal" value="'+esc(String(C.inc||"").replace(".",","))+'"></label><label style="flex:1"><span class="mut" style="font-size:12px">Cai em</span><input name="nd" type="date" value="'+esc(C.nx.d||"")+'"></label></div><button class="btn" type="submit">Salvar</button></form></details>'+
+    '<details><summary><div class="cr"><span class="ci" style="background:color-mix(in srgb,#5c6bc0 16%,var(--card))">🔒</span><b>Reservado</b><span class="cv num">−'+fmt0(C.reserved)+'</span><small>cartão, carro, contas'+(C.res.some(r=>r.man)?' e outros':'')+' · toque para ver</small></div></summary>'+
+    '<div class="rl">'+C.res.map(r=>'<div><span>'+esc(r.n)+(r.sub?' <small>· '+esc(r.sub)+'</small>':'')+'</span><b class="num">'+fmt0(r.v)+(r.man?' <button class="lnk" type="button" data-respaid="'+esc(r.id)+'">já paguei</button>':'')+'</b></div>').join("")+
+    '<form id="resF" class="inrow" style="margin-top:6px"><input name="n" placeholder="Outra conta (ex.: IPTU)"><input name="v" inputmode="decimal" placeholder="R$" style="max-width:100px"><button class="btn2" type="submit">+</button></form>'+
+    '<p class="mut" style="font-size:12px;margin:4px 0 0">As faturas entram só com a sua parte: o Moisés e a Clarice te devolvem o resto antes do vencimento.</p></div></details>'+
+    '<div class="cr tot"><span class="ci" style="background:color-mix(in srgb,'+(ok?'var(--save)':'var(--bad)')+' 18%,var(--card))">'+(ok?'✅':'🚨')+'</span><b>Posso gastar</b><span class="cv num" style="color:'+(ok?'var(--save)':'var(--bad)')+'">'+fmt0(C.free)+'</span><small>até o próximo salário, sem atrasar nenhuma conta</small></div>'}
+document.addEventListener("submit",ev=>{const f=ev.target;
+  if(f.id==="cashF"){ev.preventDefault();const v=num(f.v.value);if(!(v>=0)){toast("Digite o saldo");return}const K=cfg.cash||{};const nx=f.nv?{v:r2(num(f.nv.value)||0),d:f.nd.value||""}:(K.next||{});saveCfg({cash:{...K,v:r2(v),d:today(),next:nx}});toast("Saldo atualizado ✓");return}
+  if(f.id==="resF"){ev.preventDefault();const n=f.n.value.trim(),v=num(f.v.value);if(!n||!(v>0)){toast("Nome e valor");return}const K=cfg.cash||{};saveCfg({cash:{...K,res:[...(K.res||[]),{id:"r"+Date.now().toString(36),n,v:r2(v)}]}});toast("Reservado: "+n)}});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-respaid]");if(!b)return;ev.preventDefault();const K=cfg.cash||{},r=(K.res||[]).find(x=>x.id===b.dataset.respaid);if(!r)return;
+  saveCfg({cash:{...K,v:r2((+K.v||0)-(+r.v||0)),res:(K.res||[]).filter(x=>x.id!==r.id)}});toast("Pago: "+r.n+" · saldo −"+fmt0(r.v))});
 // ---------- Início: para onde vai o dinheiro ----------
 let MNY=null,mnyOpen=null;
 function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+ym.slice(5,7)-1].toLowerCase(),catSp={...MNY.catSp};
