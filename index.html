@@ -468,9 +468,10 @@ details.box .in{padding:0 16px 16px}
   <div class="seg" role="group" aria-label="Filtro" id="flt"><button data-f="all" aria-pressed="true">Todos</button><button data-f="rev" aria-pressed="false">Para revisar</button><button data-f="div" aria-pressed="false">Divididos</button></div>
   <input id="q" type="search" placeholder="Buscar" aria-label="Buscar">
 </div>
-<p class="mut" style="font-size:12.5px;margin:2px 2px 0">Toque num gasto para mudar a categoria ou de quem é: <b>Eu</b> · <b style="color:var(--ela)">/</b> meio a meio · <b style="color:var(--ela)">C</b> da Clarice · 📌 sempre igual.</p>
+<p class="mut" style="font-size:12.5px;margin:2px 2px 0">Toque num gasto para mudar a categoria ou de quem é: <b>Eu</b> · <b style="color:var(--ela)">/</b> meio a meio · <b style="color:var(--ela)">C</b> da Clarice · <b style="color:#0c8599">/M</b> meio a meio com o Moisés · <b style="color:#0c8599">Mo</b> do Moisés · 📌 sempre igual.</p>
 <div id="list"><p class="empty">Carregando…</p></div>
 <p style="margin:12px 0 0"><button class="btn2" id="rest" style="width:100%">Marcar o restante como só meu</button></p>
+<details class="box" id="moiBox"><summary><span>Acerto com o Moisés</span><span class="num" id="moiSum" style="font-weight:700;color:#0c8599"></span></summary><div class="in"><div class="big2 num" id="tMoi">—</div><p class="mut" id="tMoiSub" style="font-size:13px;margin:2px 0 0"></p></div></details>
 <details class="box cl"><summary><span>Acerto com a Clarice</span><span class="num" id="clSum" style="font-weight:700;color:var(--ela)"></span></summary><div class="in">
   <div class="big2 num" id="tEla">—</div><p class="mut" id="tElaSub" style="font-size:13px;margin:2px 0 10px"></p>
   <label><span class="mut" style="font-size:12px">Clarice diz que eu devo (R$)</span><input id="claim" inputmode="decimal" placeholder="0,00"></label>
@@ -497,7 +498,7 @@ details.box .in{padding:0 16px 16px}
 #impact{display:none;margin:0 0 12px}
 .leftmini{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin-bottom:12px}
 </style>
-<div class="leftmini card" style="padding:12px 16px;display:grid;gap:6px;justify-content:stretch"><div class="row"><span class="mut grow">Pode gastar este mês</span><b class="num" id="lLeft">—</b></div><div class="row" id="lDayRow"><span class="mut grow">Dia a dia hoje</span><b class="num" id="lDay">—</b></div></div>
+<div class="leftmini card" style="padding:12px 16px;display:grid;gap:6px;justify-content:stretch"><div class="row"><span class="mut grow" id="lLeftT">Pode gastar este mês</span><b class="num" id="lLeft">—</b></div><div class="row" id="lDayRow"><span class="mut grow">Dia a dia hoje</span><b class="num" id="lDay">—</b></div></div>
 <div id="impact" class="note"></div>
 <form id="fAdd" autocomplete="off">
   <div class="amt"><small>Valor</small><input id="fV" inputmode="decimal" placeholder="R$ 0,00" required aria-label="Valor"><div style="display:flex;justify-content:center;align-items:center;gap:10px;min-height:28px"><button type="button" class="btn2" id="fPlus" style="min-height:32px;padding:0 12px;font-size:13px">+ somar outro valor</button><span class="mut num" id="fSum" style="font-size:13px"></span></div></div>
@@ -507,7 +508,7 @@ details.box .in{padding:0 16px 16px}
   <span class="lbl">Categoria</span>
   <div class="cchips" id="fCats" role="group" aria-label="Categoria"></div>
   <span class="lbl">De quem é</span>
-  <div class="seg who" id="fW" role="group" aria-label="De quem é"><button type="button" data-w="M" aria-pressed="true">Só meu</button><button type="button" data-w="E" aria-pressed="false">Meio a meio</button><button type="button" data-w="SE" aria-pressed="false">Da Clarice</button></div>
+  <div class="seg who" id="fW" role="group" aria-label="De quem é"><button type="button" data-w="M" aria-pressed="true">Só meu</button><button type="button" data-w="E" aria-pressed="false">Meio a meio</button><button type="button" data-w="SE" aria-pressed="false">Da Clarice</button><button type="button" data-w="EM" aria-pressed="false">½ Moisés</button><button type="button" data-w="SM" aria-pressed="false">Do Moisés</button></div>
   <span class="lbl">Forma de pagamento</span>
   <div class="seg" id="fM" role="group" aria-label="Forma de pagamento"><button type="button" data-m="Crédito" aria-pressed="true">Crédito</button><button type="button" data-m="Pix" aria-pressed="false">Pix</button><button type="button" data-m="Débito" aria-pressed="false">Débito</button><button type="button" data-m="Dinheiro" aria-pressed="false">Dinheiro</button></div>
   <span class="lbl">Data</span>
@@ -683,7 +684,7 @@ function normCat(c,desc){if(CATS.includes(c)&&c!=="Alimentação")return c;const
   case"Saúde":case"Cuidados pessoais":return"Saúde e cuidados";case"Lazer":return RX_BEB.test(d)?"Bebidas":"Saídas e lazer";
   case"Vestuário":case"Presentes":return"Compras";case"Assinaturas":return RX_STREAM.test(d)?"Saídas e lazer":"Outros";
   case"Transporte":return"Transporte";default:return"Outros"}}
-const SPL=[["M","Eu","Só meu"],["E","/","Meio a meio com a Clarice"],["SE","C","Inteiro da Clarice"],["X","—","Não conta: de outra pessoa (ex.: cunhado)"]];
+const SPL=[["M","Eu","Só meu"],["E","/","Meio a meio com a Clarice"],["SE","C","Inteiro da Clarice"],["EM","/M","Meio a meio com o Moisés"],["SM","Mo","Inteiro do Moisés"],["X","—","Não conta"]];
 const MES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -745,12 +746,13 @@ function isOldParcel(it){if(!it||!it.p)return false;if(it.fin)return true;const 
 function rawCatOf(it,ym){const m=mk(ym)[it.id];return normCat((m&&m.c)||it.cat,it.desc)}
 function catOf(it,ym){return isOldParcel(it)?"Parcelas":rawCatOf(it,ym)}
 function sugOf(it){return it.sug||(/ifood|ifd/.test(nrm(it.desc))&&it.v<55?"M":null)}
-function shares(v,s){switch(s){case"E":return[v/2,v/2];case"SE":return[0,v];case"X":return[0,0];default:return[v,0]}}
+function shares(v,s){switch(s){case"E":return[v/2,v/2];case"SE":return[0,v];case"EM":return[v/2,0];case"SM":case"X":return[0,0];default:return[v,0]}}
+function moiOf(v,s){return s==="EM"?v/2:s==="SM"?v:0}
 function compute(ym){
-  ym=ym||cur;const its=allItems(ym);let me=0,ela=0,rev=0,par=0;const byCat={},lists={E:[],SE:[]};
-  for(const it of its){const e=eff(it,ym);const[a,b]=shares(it.v,e.s);me+=a;ela+=b;if(!e.s)rev++;if(it.p)par+=a;
+  ym=ym||cur;const its=allItems(ym);let me=0,ela=0,rev=0,par=0,moi=0;const byCat={},lists={E:[],SE:[],EM:[],SM:[]};
+  for(const it of its){const e=eff(it,ym);const[a,b]=shares(it.v,e.s);me+=a;ela+=b;moi+=moiOf(it.v,e.s);if(!e.s)rev++;if(it.p)par+=a;
     const k=catOf(it,ym);byCat[k]=(byCat[k]||0)+a;if(lists[e.s])lists[e.s].push(it)}
-  return{its,me,ela,rev,byCat,lists,par}
+  return{its,me,ela,rev,byCat,lists,par,moi}
 }
 function weight(M){const n=(M.accounts||[]).filter(a=>!a.manual&&/bb/.test(a.id)).length;return Math.max(1,n)}
 const fixedTot=()=>(cfg.fixed||[]).reduce((s,f)=>s+(+f.v||0),0);
@@ -861,6 +863,9 @@ function renderGastos(){
     return '<section class="acc"><div class="acch"><h3>'+esc(a.name)+'</h3>'+head+'</div><div class="list">'+(rows.length?rows.map(row).join(""):'<p class="empty">Nada aqui.</p>')+'</div></section>'}).join("");
   $("#list").innerHTML=html||'<p class="empty">Nenhum gasto em '+esc(M.label)+' ainda. Use o <b>+</b> lá embaixo, ou me mande as faturas no chat.</p>';
   $("#rest").style.display=C.rev?"":"none";
+  // moisés
+  {const mv=r2(C.moi||0),ci2=committedItems(cur).filter(x=>x.moi).reduce((t,x)=>t+x.moi,0),mt=r2(mv+ci2);$("#moiBox").style.display=mt>0.004?"":"none";$("#tMoi").textContent=fmt(mt);$("#moiSum").textContent=mt>0.004?fmt(mt):"";
+   $("#tMoiSub").textContent="O Moisés te deve isso neste mês: "+C.lists.EM.length+" meio a meio · "+C.lists.SM.length+" só dele"+(ci2?" · inclui parcelas":"")}
   // clarice
   const pend=r2(C.ela-st);$("#tEla").textContent=fmt(pend);$("#clSum").textContent=pend>0.004?fmt(pend):"";
   $("#tElaSub").textContent=(st?"Acerto feito em "+dm(stAt)+" ("+fmt(st)+" quitados). ":"")+C.lists.E.length+" meio a meio · "+C.lists.SE.length+" só dela";
@@ -876,7 +881,7 @@ function row(it){
   const e=eff(it),cat=catOf(it),selCat=rawCatOf(it),pinned=rules[it.key];const[me,ela]=shares(it.v,e.s);
   const tags=[];tags.push('<span class="chip"><i class="dot" style="background:'+col(cat)+'"></i>'+esc(cat)+'</span>');
   if(it.p)tags.push('<span class="chip">'+esc(it.p)+'</span>');if(it.method)tags.push('<span class="chip">'+esc(it.method)+'</span>');
-  if(e.s==="E")tags.push('<span class="chip" style="color:var(--ela)">meio a meio</span>');if(e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">da Clarice</span>');if(e.s==="X")tags.push('<span class="chip">não conta · de outra pessoa</span>');
+  if(e.s==="E")tags.push('<span class="chip" style="color:var(--ela)">meio a meio</span>');if(e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">da Clarice</span>');if(e.s==="X")tags.push('<span class="chip">não conta</span>');if(e.s==="EM")tags.push('<span class="chip" style="color:#0c8599">meio a meio · Moisés</span>');if(e.s==="SM")tags.push('<span class="chip" style="color:#0c8599">do Moisés</span>');
   if(e.src==="r")tags.push('<span class="chip">📌</span>');if(it.match)tags.push('<span class="chip" style="color:var(--save)">✓ extrato</span>');if(!e.s)tags.push('<span class="chip" style="color:var(--warn)">revisar</span>');
   return '<div class="it'+(e.s?"":" rv")+(openRow===it.id?" open":"")+'" data-id="'+esc(it.id)+'"><div class="hd"><span class="dt num">'+esc(dm(it.d))+'</span><span class="ds">'+esc(it.desc)+'<small>'+tags.join("")+'</small></span><span class="val num">'+fmt(it.v)+'</span></div>'+
   '<div class="ctl"><select data-cat aria-label="Categoria">'+CATS.map(c=>'<option'+(c===selCat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select>'+
@@ -952,7 +957,7 @@ function segPick(sel,attr,cb){document.querySelectorAll(sel+" button").forEach(b
 function setWho(w){fWho=w;document.querySelectorAll("#fW button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.w===w))}
 segPick("#fM","m",v=>fMethod=v);segPick("#fW","w",v=>fWho=v);
 $("#fD").addEventListener("input",()=>{const g=guessCat($("#fD").value.trim());if(g){pickCat(g.cat);if(g.s)setWho(g.s)}});
-function renderLancar(){const ds=dailyState();$("#lDayRow").style.display=ds?"":"none";if(ds){$("#lDay").textContent=fmt(ds.avail);$("#lDay").style.color=ds.avail<0?"var(--bad)":"var(--save)"}const A=allowance(today().slice(0,7));$("#lLeft").textContent=A&&cfg.income?fmt(A.left):"—";$("#lLeft").style.color=A&&A.left<0?"var(--bad)":"var(--ui)";$("#recent").innerHTML=recentList(15)}
+function renderLancar(){const ds=dailyState();$("#lDayRow").style.display="none";if(ds){$("#lDay").textContent=fmt(ds.avail);$("#lDay").style.color=ds.avail<0?"var(--bad)":"var(--save)"}const A=allowance(today().slice(0,7));$("#lLeft").textContent=A&&cfg.income?fmt(A.left):"—";$("#lLeft").style.color=A&&A.left<0?"var(--bad)":"var(--ui)";try{const CV=cashView();if(CV){$("#lLeftT").textContent="Posso gastar até o salário";$("#lLeft").textContent=fmt(CV.free);$("#lLeft").style.color=CV.free<0?"var(--bad)":"var(--save)"}}catch(_){}$("#recent").innerHTML=recentList(15)}
 function impactMsg(data){
   const share=shares(data.v,data.s)[0],S=stats(),A=allowance(data.ym);if(!A)return"";
   const catM=A.V.C.byCat[data.cat]||0,l=limitOf(data.cat,S),avg=S.avgCat[data.cat]||0,warn=[];
@@ -960,7 +965,7 @@ function impactMsg(data){
   if(A.left<0)warn.push("o mês passou do que dava para gastar mantendo "+(+cfg.savePct)+"% guardados");else if(share>A.left*0.15&&share>50)warn.push("levou "+Math.round(share/(A.left+share)*100)+"% do que restava no mês");
   let tip="",pl="";if(data.ym===today().slice(0,7)&&cfg.income){try{const St=monthStatus(data.ym),sv=St.sv,okS=St.saveProj>=sv-50;
     if(!okS)warn.push("os "+savePctV()+"% do mês estão em risco");
-    pl='<div class="palert '+(okS&&St.rest>=0?'g':'r')+'" style="margin:10px 0 0"><span class="e">'+(St.rest>=0?'💵':'🚨')+'</span><span><b class="t" style="font-size:17px">'+(St.rest>=0?'Ainda pode gastar '+fmt0(St.rest)+' este mês':'Passou '+fmt0(-St.rest)+' do limite do mês')+'</b>'+(St.rest>=0?'≈ '+fmt0(St.perDay)+'/dia · ':'')+(okS?'os '+savePctV()+'% ('+fmt0(sv)+') estão garantidos ✓':'no ritmo guarda só '+fmt0(Math.max(0,St.saveProj))+' de '+fmt0(sv)+'. Segure '+fmt0(sv-St.saveProj)+'.')+'</span></div>';
+    pl='<div class="palert '+(okS&&St.rest>=0?'g':'r')+'" style="margin:10px 0 0"><span class="e">'+(St.rest>=0?'💵':'🚨')+'</span><span><b class="t" style="font-size:17px">'+((()=>{const CV=cashView();return CV?(CV.free>=0?'Posso gastar ainda '+fmt0(CV.free)+' até o salário':'Faltam '+fmt0(-CV.free)+' para as contas'):(St.rest>=0?'Ainda pode gastar '+fmt0(St.rest)+' este mês':'Passou '+fmt0(-St.rest)+' do limite do mês')})())+'</b>'+(St.rest>=0&&!cashView()?'≈ '+fmt0(St.perDay)+'/dia · ':'')+(skipSave(data.ym)?'exceção deste mês: só o carro, sem guardar':okS?'os '+savePctV()+'% ('+fmt0(sv)+') estão garantidos ✓':'no ritmo guarda só '+fmt0(Math.max(0,St.saveProj))+' de '+fmt0(sv)+'. Segure '+fmt0(sv-St.saveProj)+'.')+'</span></div>';
     if(data.cat==="Alimentação"){const W=foodWeek(St.caps["Alimentação"]||foodCapOf());if(W.left<0)warn.push("comida passou do limite da semana");pl+='<div class="palert '+(W.left<0?'r':'g')+'" style="margin:8px 0 0"><span class="e">🍔</span><span><b class="t">Comida na semana: '+fmt0(W.v)+' de '+fmt0(W.wk)+'</b>'+(W.left<0?'Passou '+fmt0(-W.left)+'. Até domingo, comida em casa.':'Restam '+fmt0(W.left)+' até domingo.')+'</span></div>'}}catch(e){console.error(e)}}
   const hi=warn.length>0;
   return{hi,html:(tip?'<span class="mut" style="font-size:13px;display:block;margin-bottom:6px">'+esc(tip)+'</span>':'')+'<b>'+(hi?"⚠ Essa compra pesou.":"✓ Lançado!")+'</b> '+esc(data.desc)+' · sua parte <b>'+fmt(share)+'</b>'+(data.s==="E"?" (Clarice "+fmt(data.v/2)+")":data.s==="SE"?" (da Clarice)":"")+'<br><span class="mut" style="font-size:13.5px">'+esc(data.cat)+' no mês: '+fmt(catM)+(l?' de '+fmt(l):'')+(avg?' · média '+fmt(avg):'')+'</span>'+(hi?'<br>'+esc(warn.join("; "))+'.':'')+pl}
@@ -1074,8 +1079,8 @@ $("#fSv").addEventListener("submit",async ev=>{ev.preventDefault();const n=$("#s
 // ---------- SIMULAR ----------
 function futureParcels(){
   const keys=Object.keys(months).filter(k=>!months[k].virtual&&(months[k].accounts||[]).length).sort();const last=keys[keys.length-1];if(!last)return{byM:[]};
-  const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);const share=shares(it.v,eff(it,last).s)[0];const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share,desc:it.desc,cat:catOf(it,last),d:it.d}}
-  const byM=[],byF=[],items=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++){byM[i-1]=(byM[i-1]||0)+b.share;if(b.share>0.004)(items[i-1]=items[i-1]||[]).push({desc:b.desc,cat:b.cat,v:b.share,p:(b.k+i)+"/"+b.n,d:b.d,tag:"parcela"})}
+  const best={};for(const it of allItems(last)){if(!it.p)continue;const[k,n]=it.p.split("/").map(Number);const es=eff(it,last).s,share=shares(it.v,es)[0],moi=moiOf(it.v,es);const id=it.key+"|"+n+"|"+Math.round(it.v);if(!best[id]||best[id].k<k)best[id]={k,n,share,moi,desc:it.desc,cat:catOf(it,last),d:it.d}}
+  const byM=[],byF=[],items=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++){byM[i-1]=(byM[i-1]||0)+b.share;if(b.share>0.004||b.moi>0.004)(items[i-1]=items[i-1]||[]).push({desc:b.desc,cat:b.cat,v:b.share,moi:b.moi,p:(b.k+i)+"/"+b.n,d:b.d,tag:"parcela"})}
   const lI=ymIdx(last);for(const e of entries){if(!e.p||!e.ym||ymIdx(e.ym)<=lI)continue;const[k,n]=String(e.p).split("/").map(Number);if(!(n>k))continue;const share=shares(e.v,e.s)[0];if(!(share>0.004))continue;const cat=isOldParcel(e)?"Parcelas":normCat(e.cat,e.desc);
     const j0=ymIdx(e.ym)>ymIdx(today().slice(0,7))?0:1;
     for(let j=j0;j<=n-k;j++){const o=ymIdx(e.ym)-lI-1+j;byM[o]=(byM[o]||0)+share;if(e.fin)byF[o]=(byF[o]||0)+share;(items[o]=items[o]||[]).push({desc:e.desc,cat,v:share,p:(k+j)+"/"+n,d:e.d,tag:"parcela",fin:!!e.fin})}}
@@ -1249,7 +1254,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612160015";
+const APP_VER="202612160045";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1555,7 +1560,7 @@ function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+y
   h+='<div style="margin-top:10px">'+rows.map(x=>{const on=mnyOpen===x.c,col=CCOL[x.c]||"#868e96";
     let row='<button type="button" class="mrow" data-mc="'+esc(x.c)+'" aria-expanded="'+on+'"><span class="mi2" style="background:color-mix(in srgb,'+col+' 18%,var(--card))">'+cico(x.c)+'</span><b>'+esc(x.c)+'</b><span class="mv num">'+fmt0(x.v)+'<small>'+pct(x.v/T)+'</small></span><span class="mb"><i style="width:'+(x.v/mx*100)+'%;background:'+col+'"></i></span></button>';
     if(on){const its=[];if(months[ym])for(const it of allItems(ym)){if(x.c==="Contas fixas"?!it.fin:(catOf(it,ym)!==x.c||it.fin))continue;const sh=shares(it.v,eff(it,ym).s)[0]/(W||1);if(sh>0.004)its.push({d:it.d,desc:it.desc,v:sh,p:it.p})}
-      if(CI)for(const it of CI)if(x.c==="Contas fixas"?it.fin:(it.cat===x.c&&!it.fin))its.push({d:it.d,desc:it.desc,v:it.v,p:it.p});its.sort((a,b)=>b.v-a.v);
+      if(CI)for(const it of CI)if(it.v>0.004&&(x.c==="Contas fixas"?it.fin:(it.cat===x.c&&!it.fin)))its.push({d:it.d,desc:it.desc,v:it.v,p:it.p});its.sort((a,b)=>b.v-a.v);
       let sub="";if(x.c==="Contas fixas")for(const f of (cfg.fixed||[]))its.push({desc:"🏠 "+f.n,v:(+f.v||0)*(W||1),d:""});if(x.c==="Alimentação"){const ifd=its.filter(i=>/ifood|ifd\*/i.test(i.desc)).reduce((t,i)=>t+i.v,0);if(ifd>0)sub='<div><span class="hl">🛵 Só iFood</span><span class="num hl">'+fmt0(ifd)+'</span></div>'}
       row+='<div class="mdet">'+sub+its.slice(0,8).map(i=>'<div><span>'+esc(i.desc)+(i.p?' <small>'+esc(i.p)+'</small>':'')+' <small>'+esc(i.d?dm(i.d):"")+'</small></span><span class="num">'+fmt0(i.v)+'</span></div>').join("")+(its.length>8?'<div><small>+ '+(its.length-8)+' outros</small><button class="lnk" data-cat2="'+esc(x.c)+'" type="button">ver todos</button></div>':'')+'</div>'}
     return row}).join("")+'</div>';
