@@ -663,7 +663,7 @@ nav.bot .add{color:var(--ink)}
 <script>
 {
 const CATS=["Alimentação","Bebidas","Saídas e lazer","Transporte","Casa e contas","Compras","Saúde e cuidados","Outros"];
-const CCOL={"Parcelas":"#5c6bc0","Alimentação":"#e8590c","Bebidas":"#d99a0b","Saídas e lazer":"#6741d9","Transporte":"#1971c2","Casa e contas":"#0c8599","Compras":"#c2255c","Saúde e cuidados":"#2f9e44","Outros":"#748093"};
+const CCOL={"Carro (fixo)":"#0b7285","Parcelas":"#5c6bc0","Alimentação":"#e8590c","Bebidas":"#d99a0b","Saídas e lazer":"#6741d9","Transporte":"#1971c2","Casa e contas":"#0c8599","Compras":"#c2255c","Saúde e cuidados":"#2f9e44","Outros":"#748093"};
 const POT={"Parcelas":"need","Alimentação":"need","Transporte":"need","Casa e contas":"need","Saúde e cuidados":"need","Outros":"need","Bebidas":"want","Saídas e lazer":"want","Compras":"want"};
 const POTS={need:{n:"Necessidades",ic:"🧺",c:"#1971c2"},want:{n:"Desejos",ic:"🎉",c:"#6741d9"},save:{n:"Guardar",ic:"🎯",c:"#1b7f3b"}};
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -697,7 +697,7 @@ const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").re
 const ymIdx=ym=>(+ym.slice(0,4))*12+(+ym.slice(5,7))-1;
 const idxYm=i=>Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
 const col=c=>CCOL[c]||"#a0a4b0";
-const CICO={"Parcelas":"💳","Alimentação":"🍽️","Bebidas":"🍺","Saídas e lazer":"🎉","Transporte":"🚗","Casa e contas":"🏠","Compras":"🛍️","Saúde e cuidados":"💊","Outros":"📦"};
+const CICO={"Carro (fixo)":"🚗","Parcelas":"💳","Alimentação":"🍽️","Bebidas":"🍺","Saídas e lazer":"🎉","Transporte":"🚗","Casa e contas":"🏠","Compras":"🛍️","Saúde e cuidados":"💊","Outros":"📦"};
 const cico=c=>CICO[c]||"💳";
 const ini=c=>String(c||"?").replace(/^i/,"I").slice(0,2);
 
@@ -764,7 +764,7 @@ function suggested(S){const r={};for(const p of["need","want"]){const cs=CATS.fi
   for(const c of cs)r[c]=S.avgCat[c]?Math.max(10,Math.round(S.avgCat[c]*f/10)*10):Math.round(allow/cs.length/10)*10}return r}
 function foodCapOf(S){if(limits["Alimentação"]>0)return limits["Alimentação"];const P=cfg.plan||{};if(+P.food>0)return +P.food;const inc=+cfg.income||0,a=(S||stats()).avgCat["Alimentação"]||0;return Math.max(200,Math.round(Math.min(a||inc*.2,inc*.22)/100)*100)}
 function limitOf(k,S){if(!CATS.includes(k))return 0;try{return budgetFor(cur||today().slice(0,7),S).caps[k]||0}catch(_){return limits[k]>0?limits[k]:0}}
-function allowance(ym){const M=months[ym];if(!M)return null;const V=monthView(ym);const allow=V.inc+extrasFor(ym).spend-saveGoal()*V.W-fixedTot()*V.W;return{V,allow,used:V.C.me+V.com,left:allow-V.C.me-V.com}}
+function allowance(ym){const M=months[ym];if(!M)return null;const V=monthView(ym);const allow=V.inc+extrasFor(ym).spend-Math.max(0,saveGoal()*V.W-(()=>{try{return monthFin(ym)}catch(_){return 0}})())-fixedTot()*V.W;return{V,allow,used:V.C.me+V.com,left:allow-V.C.me-V.com}}
 const saldoTxt=s=>s>0.004?"Saldo: ela me paga "+fmt(s):s<-0.004?"Saldo: eu pago "+fmt(-s)+" a ela":"Saldo: estamos quites";
 const lastV=s=>{const h=s.hist||[];return h.length?h[h.length-1].v:0};
 const delArm={};
@@ -818,7 +818,7 @@ function renderInicio(){
   const inc2=income.filter(i=>i.ym===cur);
   $("#inList").innerHTML=inc2.map(i=>'<div class="lrow"><div class="ic" style="background:var(--save)">+</div><div class="t"><b>'+esc(i.desc)+'</b><small>'+esc(dm(i.d))+'</small></div><span class="v num" style="color:var(--save)">'+fmt(i.v)+'</span><button class="x" data-idel="'+esc(i.id)+'" aria-label="Apagar">'+trash+'</button></div>').join("");
   if(!document.activeElement?.closest?.("#fCfg")){$("#cInc").value=cfg.income?String(cfg.income).replace(".",","):"";$("#cPct").value=cfg.savePct??"";$("#cRes").value=cfg.reserveMonths??"";$("#cPay").value=cfg.payMode||"credit"}
-  $("#fixList").innerHTML=(cfg.fixed||[]).map((f,i)=>'<div class="lrow"><div class="t"><b>'+esc(f.n)+'</b></div><span class="v num">'+fmt(f.v)+'</span><button class="x" data-fdel="'+i+'" aria-label="Apagar">'+trash+'</button></div>').join("")||'<p class="mut" style="font-size:13px">Nenhum.</p>';
+  const finE=entries.filter(e=>e.fin);$("#fixList").innerHTML=finE.map(e=>{const[k,n]=String(e.p||"1/1").split("/").map(Number),end=idxYm(ymIdx(e.ym)+n-k);return '<div class="lrow"><div class="t"><b>🚗 '+esc(e.desc)+'</b><small>até '+esc(labelYm(end).toLowerCase())+' · vence dia '+esc(String(e.d||"").slice(8,10))+'</small></div><span class="v num">'+fmt(shares(e.v,e.s)[0])+'</span></div>'}).join("")+(cfg.fixed||[]).map((f,i)=>'<div class="lrow"><div class="t"><b>'+esc(f.n)+'</b></div><span class="v num">'+fmt(f.v)+'</span><button class="x" data-fdel="'+i+'" aria-label="Apagar">'+trash+'</button></div>').join("")||(finE.length?'':'<p class="mut" style="font-size:13px">Nenhum.</p>');
 }
 
 // ---------- GASTOS ----------
@@ -1069,7 +1069,7 @@ function futureParcels(){
   const byM=[],byF=[],items=[];for(const b of Object.values(best))for(let i=1;i<=b.n-b.k;i++){byM[i-1]=(byM[i-1]||0)+b.share;if(b.share>0.004)(items[i-1]=items[i-1]||[]).push({desc:b.desc,cat:b.cat,v:b.share,p:(b.k+i)+"/"+b.n,d:b.d,tag:"parcela"})}
   const lI=ymIdx(last);for(const e of entries){if(!e.p||!e.ym||ymIdx(e.ym)<=lI)continue;const[k,n]=String(e.p).split("/").map(Number);if(!(n>k))continue;const share=shares(e.v,e.s)[0];if(!(share>0.004))continue;const cat=isOldParcel(e)?"Parcelas":normCat(e.cat,e.desc);
     const j0=ymIdx(e.ym)>ymIdx(today().slice(0,7))?0:1;
-    for(let j=j0;j<=n-k;j++){const o=ymIdx(e.ym)-lI-1+j;byM[o]=(byM[o]||0)+share;if(e.fin)byF[o]=(byF[o]||0)+share;(items[o]=items[o]||[]).push({desc:e.desc,cat,v:share,p:(k+j)+"/"+n,d:e.d,tag:"parcela"})}}
+    for(let j=j0;j<=n-k;j++){const o=ymIdx(e.ym)-lI-1+j;byM[o]=(byM[o]||0)+share;if(e.fin)byF[o]=(byF[o]||0)+share;(items[o]=items[o]||[]).push({desc:e.desc,cat,v:share,p:(k+j)+"/"+n,d:e.d,tag:"parcela",fin:!!e.fin})}}
   for(let i=0;i<byM.length;i++)byM[i]=byM[i]||0;return{byM,byF,items}
 }
 $("#fSim").addEventListener("submit",ev=>{ev.preventDefault();document.activeElement.blur();sim()});
@@ -1129,8 +1129,8 @@ function renderPlano(){
   $("#plSal").innerHTML='<div class="wf"><span>💰</span><span>Salário</span><b class="num">'+fmt0(inc)+'</b></div>'+
     (EX.tot?'<div class="wf"><span>➕</span><span>Dinheiro extra<span class="m">'+EX.L.map(x=>esc(x.desc)).join(" · ")+'</span></span><b class="num" style="color:var(--save)">+'+fmt0(EX.tot)+'</b></div>':'')+
     '<div class="wf"><span>🎯</span><span><b>Guardar primeiro</b><span class="m">'+(St.fin?pc+'% do salário ('+fmt0(saveAmt())+') − carro '+fmt0(St.fin)+', que já é guardar':pc+'% do salário ('+fmt0(St.svB)+')')+(EX.save?' + '+fmt0(EX.save)+' do extra':'')+(sav?' → '+esc(sav.name):'')+'</span></span><b class="num" style="color:var(--save)">−'+fmt0(sv)+'</b></div>'+
-    '<div class="wf"><span>🏠</span><span>Contas fixas</span><b class="num">−'+fmt0(St.fx)+'</b></div>'+
-    '<div class="wf"><span>💳</span><span>Parcelas já compradas<span class="m">'+(credit()?'vêm na fatura':'')+'</span></span><b class="num">−'+fmt0(St.parc)+'</b></div>'+
+    '<div class="wf"><span>🏠</span><span>Contas fixas<span class="m">'+(St.fin?'casa '+fmt0(St.fx)+' + 🚗 carro '+fmt0(St.fin):'energia, água, internet')+'</span></span><b class="num">−'+fmt0(St.fx+St.fin)+'</b></div>'+
+    '<div class="wf"><span>💳</span><span>Parcelas de compras<span class="m">'+(credit()?'vêm na fatura':'')+'</span></span><b class="num">−'+fmt0(St.parc-St.fin)+'</b></div>'+
     '<div class="wf tot"><span>🛒</span><span><b>Livre para o mês</b><span class="m">é com isso que você vive, não com a média</span></span><b class="num">'+fmt0(St.free)+'</b></div>'+
     (got?'<p style="margin:12px 0 0;font-size:14px;color:var(--save);font-weight:600">✓ '+fmt0(St.svB)+' do salário guardados em '+esc(dm(got))+'</p>':'<button class="btn" type="button" id="plGot" style="width:100%;margin-top:12px">💰 Recebi o salário e já guardei '+fmt0(St.svB)+'</button><p class="mut" style="font-size:12px;margin:6px 0 0">O app não mexe na sua conta: você transfere no banco e marca aqui'+(sav?'. O saldo de '+esc(sav.name)+' sobe junto':'')+'.</p>');
   // extras
@@ -1150,8 +1150,8 @@ function renderPlano(){
   // próximos meses
   const rows=[];for(let i=0;i<7;i++){const ym=idxYm(ymIdx(nowYm)+i),B=budgetFor(ym,S);rows.push(B)}
   const mx=inc;$("#plMonths").innerHTML=rows.map((B,i)=>{const w=v=>(Math.max(0,v)/mx*100).toFixed(1)+"%",okE=B.free>=B.ess;
-    return '<div class="pm"><div class="mn">'+mes(B.ym).slice(0,3)+'<small>'+B.ym.slice(0,4)+'</small></div><div><div class="sb"><i style="width:'+w(B.sv)+';background:#2f9e44"></i><i style="width:'+w(B.fx)+';background:#9aa0ac"></i><i style="width:'+w(B.parc)+';background:#5c6bc0"></i><i style="width:'+w(B.free)+';background:#f08c00"></i></div><div class="tx">parcelas '+fmt0(B.parc)+(okE?'':' · <b style="color:var(--bad)">apertado</b>')+'</div></div><div class="gv num"><span style="color:var(--ink)">'+fmt0(B.free)+'</span><small>livre</small></div></div>'}).join("")+
-    '<div class="lg2"><span><i style="background:#2f9e44"></i>guardar '+pc+'%</span><span><i style="background:#9aa0ac"></i>fixos</span><span><i style="background:#5c6bc0"></i>parcelas</span><span><i style="background:#f08c00"></i>livre para o dia a dia</span></div>'+
+    return '<div class="pm"><div class="mn">'+mes(B.ym).slice(0,3)+'<small>'+B.ym.slice(0,4)+'</small></div><div><div class="sb"><i style="width:'+w(B.sv)+';background:#2f9e44"></i><i style="width:'+w(B.fx+B.fin)+';background:#9aa0ac"></i><i style="width:'+w(B.parc-B.fin)+';background:#5c6bc0"></i><i style="width:'+w(B.free)+';background:#f08c00"></i></div><div class="tx">'+(B.fin?'fixas '+fmt0(B.fx+B.fin)+' (com carro) · ':'')+'parcelas '+fmt0(B.parc-B.fin)+(okE?'':' · <b style="color:var(--bad)">apertado</b>')+'</div></div><div class="gv num"><span style="color:var(--ink)">'+fmt0(B.free)+'</span><small>livre</small></div></div>'}).join("")+
+    '<div class="lg2"><span><i style="background:#2f9e44"></i>guardar '+pc+'%</span><span><i style="background:#9aa0ac"></i>fixos (com carro)</span><span><i style="background:#5c6bc0"></i>parcelas</span><span><i style="background:#f08c00"></i>livre para o dia a dia</span></div>'+
     '<p class="mut" style="font-size:12px;margin:8px 0 0">Todo mês: '+pc+'% ('+fmt0(saveAmt())+') entre guardar e financiamento do carro. Conforme as parcelas acabam, sobra mais para viver. Parcelar algo novo come esse espaço.</p>';
   // comida
   const fc=St.caps["Alimentação"]||foodCapOf(S),W=foodWeek(fc),rw=W.wk?Math.min(1,W.v/W.wk):0;
@@ -1238,7 +1238,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612152330";
+const APP_VER="202612152355";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1468,7 +1468,9 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("[data-todo]");
   const b=ev.target.closest(".bb[data-cat]");if(b){openCat=b.dataset.cat;showTab("gastos");setTimeout(()=>{const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r)r.scrollIntoView({behavior:"smooth",block:"center"})},250)}});
 // ---------- Início: para onde vai o dinheiro ----------
 let MNY=null,mnyOpen=null;
-function renderMoney(){if(!MNY||!$("#money"))return;const{catSp,ym,CI,W}=MNY,mn=MES[+ym.slice(5,7)-1].toLowerCase();
+function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+ym.slice(5,7)-1].toLowerCase(),catSp={...MNY.catSp};
+  let finV=0;if(months[ym])for(const it of allItems(ym))if(it.fin)finV+=shares(it.v,eff(it,ym).s)[0]/(W||1);for(const it of (CI||[]))if(it.fin)finV+=it.v;
+  if(finV>0.004){catSp["Parcelas"]=Math.max(0,(catSp["Parcelas"]||0)-finV);catSp["Carro (fixo)"]=finV}
   const rows=Object.keys(catSp).map(c=>({c,v:catSp[c]||0})).filter(x=>x.v>0.5).sort((a,b)=>b.v-a.v),T=rows.reduce((t,x)=>t+x.v,0),mx=rows.length?rows[0].v:1;
   if(!rows.length){$("#money").innerHTML='<p class="mut" style="margin:0">Nenhum gasto lançado em '+mn+' ainda.</p>';return}
   const R=60,r=40,cx=66,cy=66;let a0=-Math.PI/2;
@@ -1481,8 +1483,8 @@ function renderMoney(){if(!MNY||!$("#money"))return;const{catSp,ym,CI,W}=MNY,mn=
   let h='<div class="mtop"><svg viewBox="0 0 132 132" role="img" aria-label="Gastos por categoria">'+sl+'</svg><div class="ctr"><small>'+(sel?esc(sel.c):"Gasto em "+mn+" (sua parte)")+'</small><b class="num">'+fmt0(sel?sel.v:T)+'</b><i>'+(sel?pct(sel.v/T)+" do total":"toque numa cor para ver")+'</i></div></div>';
   h+='<div style="margin-top:10px">'+rows.map(x=>{const on=mnyOpen===x.c,col=CCOL[x.c]||"#868e96";
     let row='<button type="button" class="mrow" data-mc="'+esc(x.c)+'" aria-expanded="'+on+'"><span class="mi2" style="background:color-mix(in srgb,'+col+' 18%,var(--card))">'+cico(x.c)+'</span><b>'+esc(x.c)+'</b><span class="mv num">'+fmt0(x.v)+'<small>'+pct(x.v/T)+'</small></span><span class="mb"><i style="width:'+(x.v/mx*100)+'%;background:'+col+'"></i></span></button>';
-    if(on){const its=[];if(months[ym])for(const it of allItems(ym)){if(catOf(it,ym)!==x.c)continue;const sh=shares(it.v,eff(it,ym).s)[0]/(W||1);if(sh>0.004)its.push({d:it.d,desc:it.desc,v:sh,p:it.p})}
-      if(CI)for(const it of CI)if(it.cat===x.c)its.push({d:it.d,desc:it.desc,v:it.v,p:it.p});its.sort((a,b)=>b.v-a.v);
+    if(on){const its=[];if(months[ym])for(const it of allItems(ym)){if(x.c==="Carro (fixo)"?!it.fin:(catOf(it,ym)!==x.c||it.fin))continue;const sh=shares(it.v,eff(it,ym).s)[0]/(W||1);if(sh>0.004)its.push({d:it.d,desc:it.desc,v:sh,p:it.p})}
+      if(CI)for(const it of CI)if(x.c==="Carro (fixo)"?it.fin:(it.cat===x.c&&!it.fin))its.push({d:it.d,desc:it.desc,v:it.v,p:it.p});its.sort((a,b)=>b.v-a.v);
       let sub="";if(x.c==="Alimentação"){const ifd=its.filter(i=>/ifood|ifd\*/i.test(i.desc)).reduce((t,i)=>t+i.v,0);if(ifd>0)sub='<div><span class="hl">🛵 Só iFood</span><span class="num hl">'+fmt0(ifd)+'</span></div>'}
       row+='<div class="mdet">'+sub+its.slice(0,8).map(i=>'<div><span>'+esc(i.desc)+(i.p?' <small>'+esc(i.p)+'</small>':'')+' <small>'+esc(i.d?dm(i.d):"")+'</small></span><span class="num">'+fmt0(i.v)+'</span></div>').join("")+(its.length>8?'<div><small>+ '+(its.length-8)+' outros</small><button class="lnk" data-cat2="'+esc(x.c)+'" type="button">ver todos</button></div>':'')+'</div>'}
     return row}).join("")+'</div>';
