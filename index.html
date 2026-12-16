@@ -664,7 +664,7 @@ nav.bot .add{color:var(--ink)}
 <script>
 {
 const CATS=["Alimentação","Bebidas","Saídas e lazer","Transporte","Casa e contas","Compras","Saúde e cuidados","Outros"];
-const CCOL={"Carro (fixo)":"#0b7285","Parcelas":"#5c6bc0","Alimentação":"#e8590c","Bebidas":"#d99a0b","Saídas e lazer":"#6741d9","Transporte":"#1971c2","Casa e contas":"#0c8599","Compras":"#c2255c","Saúde e cuidados":"#2f9e44","Outros":"#748093"};
+const CCOL={"Contas fixas":"#0b7285","Parcelas":"#5c6bc0","Alimentação":"#e8590c","Bebidas":"#d99a0b","Saídas e lazer":"#6741d9","Transporte":"#1971c2","Casa e contas":"#0c8599","Compras":"#c2255c","Saúde e cuidados":"#2f9e44","Outros":"#748093"};
 const POT={"Parcelas":"need","Alimentação":"need","Transporte":"need","Casa e contas":"need","Saúde e cuidados":"need","Outros":"need","Bebidas":"want","Saídas e lazer":"want","Compras":"want"};
 const POTS={need:{n:"Necessidades",ic:"🧺",c:"#1971c2"},want:{n:"Desejos",ic:"🎉",c:"#6741d9"},save:{n:"Guardar",ic:"🎯",c:"#1b7f3b"}};
 const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -698,7 +698,7 @@ const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").re
 const ymIdx=ym=>(+ym.slice(0,4))*12+(+ym.slice(5,7))-1;
 const idxYm=i=>Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
 const col=c=>CCOL[c]||"#a0a4b0";
-const CICO={"Carro (fixo)":"🚗","Parcelas":"💳","Alimentação":"🍽️","Bebidas":"🍺","Saídas e lazer":"🎉","Transporte":"🚗","Casa e contas":"🏠","Compras":"🛍️","Saúde e cuidados":"💊","Outros":"📦"};
+const CICO={"Contas fixas":"🏠","Parcelas":"💳","Alimentação":"🍽️","Bebidas":"🍺","Saídas e lazer":"🎉","Transporte":"🚗","Casa e contas":"🏠","Compras":"🛍️","Saúde e cuidados":"💊","Outros":"📦"};
 const cico=c=>CICO[c]||"💳";
 const ini=c=>String(c||"?").replace(/^i/,"I").slice(0,2);
 
@@ -1241,7 +1241,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612160030";
+const APP_VER="202612160050";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1502,7 +1502,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("#payAddC,#payA
 let MNY=null,mnyOpen=null;
 function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+ym.slice(5,7)-1].toLowerCase(),catSp={...MNY.catSp};
   let finV=0;if(months[ym])for(const it of allItems(ym))if(it.fin)finV+=shares(it.v,eff(it,ym).s)[0]/(W||1);for(const it of (CI||[]))if(it.fin)finV+=it.v;
-  if(finV>0.004){catSp["Parcelas"]=Math.max(0,(catSp["Parcelas"]||0)-finV);catSp["Carro (fixo)"]=finV}
+  if(finV>0.004)catSp["Parcelas"]=Math.max(0,(catSp["Parcelas"]||0)-finV);const fxV=fixedTot()*(W||1);if(finV+fxV>0.004)catSp["Contas fixas"]=finV+fxV;
   const rows=Object.keys(catSp).map(c=>({c,v:catSp[c]||0})).filter(x=>x.v>0.5).sort((a,b)=>b.v-a.v),T=rows.reduce((t,x)=>t+x.v,0),mx=rows.length?rows[0].v:1;
   if(!rows.length){$("#money").innerHTML='<p class="mut" style="margin:0">Nenhum gasto lançado em '+mn+' ainda.</p>';return}
   const R=60,r=40,cx=66,cy=66;let a0=-Math.PI/2;
@@ -1515,9 +1515,9 @@ function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+y
   let h='<div class="mtop"><svg viewBox="0 0 132 132" role="img" aria-label="Gastos por categoria">'+sl+'</svg><div class="ctr"><small>'+(sel?esc(sel.c):"Gasto em "+mn+" (sua parte)")+'</small><b class="num">'+fmt0(sel?sel.v:T)+'</b><i>'+(sel?pct(sel.v/T)+" do total":"toque numa cor para ver")+'</i></div></div>';
   h+='<div style="margin-top:10px">'+rows.map(x=>{const on=mnyOpen===x.c,col=CCOL[x.c]||"#868e96";
     let row='<button type="button" class="mrow" data-mc="'+esc(x.c)+'" aria-expanded="'+on+'"><span class="mi2" style="background:color-mix(in srgb,'+col+' 18%,var(--card))">'+cico(x.c)+'</span><b>'+esc(x.c)+'</b><span class="mv num">'+fmt0(x.v)+'<small>'+pct(x.v/T)+'</small></span><span class="mb"><i style="width:'+(x.v/mx*100)+'%;background:'+col+'"></i></span></button>';
-    if(on){const its=[];if(months[ym])for(const it of allItems(ym)){if(x.c==="Carro (fixo)"?!it.fin:(catOf(it,ym)!==x.c||it.fin))continue;const sh=shares(it.v,eff(it,ym).s)[0]/(W||1);if(sh>0.004)its.push({d:it.d,desc:it.desc,v:sh,p:it.p})}
-      if(CI)for(const it of CI)if(x.c==="Carro (fixo)"?it.fin:(it.cat===x.c&&!it.fin))its.push({d:it.d,desc:it.desc,v:it.v,p:it.p});its.sort((a,b)=>b.v-a.v);
-      let sub="";if(x.c==="Alimentação"){const ifd=its.filter(i=>/ifood|ifd\*/i.test(i.desc)).reduce((t,i)=>t+i.v,0);if(ifd>0)sub='<div><span class="hl">🛵 Só iFood</span><span class="num hl">'+fmt0(ifd)+'</span></div>'}
+    if(on){const its=[];if(months[ym])for(const it of allItems(ym)){if(x.c==="Contas fixas"?!it.fin:(catOf(it,ym)!==x.c||it.fin))continue;const sh=shares(it.v,eff(it,ym).s)[0]/(W||1);if(sh>0.004)its.push({d:it.d,desc:it.desc,v:sh,p:it.p})}
+      if(CI)for(const it of CI)if(x.c==="Contas fixas"?it.fin:(it.cat===x.c&&!it.fin))its.push({d:it.d,desc:it.desc,v:it.v,p:it.p});its.sort((a,b)=>b.v-a.v);
+      let sub="";if(x.c==="Contas fixas")for(const f of (cfg.fixed||[]))its.push({desc:"🏠 "+f.n,v:(+f.v||0)*(W||1),d:""});if(x.c==="Alimentação"){const ifd=its.filter(i=>/ifood|ifd\*/i.test(i.desc)).reduce((t,i)=>t+i.v,0);if(ifd>0)sub='<div><span class="hl">🛵 Só iFood</span><span class="num hl">'+fmt0(ifd)+'</span></div>'}
       row+='<div class="mdet">'+sub+its.slice(0,8).map(i=>'<div><span>'+esc(i.desc)+(i.p?' <small>'+esc(i.p)+'</small>':'')+' <small>'+esc(i.d?dm(i.d):"")+'</small></span><span class="num">'+fmt0(i.v)+'</span></div>').join("")+(its.length>8?'<div><small>+ '+(its.length-8)+' outros</small><button class="lnk" data-cat2="'+esc(x.c)+'" type="button">ver todos</button></div>':'')+'</div>'}
     return row}).join("")+'</div>';
   $("#money").innerHTML=h}
