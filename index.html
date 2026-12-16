@@ -375,6 +375,7 @@ details.box .in{padding:0 16px 16px}
   </ol>
   <details style="margin-top:14px"><summary class="mut" style="font-size:13px;cursor:pointer">Exemplos do que escrever</summary><p class="mut" style="font-size:13.5px;margin:6px 0 0">ifood 105 meio a meio · uber 23,50 pix · mercado 230 dividido débito · presente 80 clarice · farmácia 45<br>Sem dizer de quem é: vale a regra 📌 do lugar, senão só seu. Sem forma de pagamento: crédito.</p></details>
 </div></details>
+<details class="box" id="payBox"><summary><span class="mi" style="background:#7048e8">💳</span><span class="mt">Cartões e pagamentos</span></summary><div class="in" id="payIn"></div></details>
 <details class="box" id="cfgBox"><summary><span class="mi" style="background:#5d5d66">⚙️</span><span class="mt">Renda, perfil e ajustes</span></summary><div class="in">
   <p class="mut" style="font-size:13px;margin:0 0 8px">Entradas extras do mês (13º, bônus, freela, reembolso). O salário entra sozinho todo mês.</p>
   <form class="inrow" id="fIn" autocomplete="off">
@@ -813,7 +814,7 @@ function renderInicio(){
   const P=plan(0);
   $("#jars").innerHTML=P.out.filter(o=>!o.pause).map(o=>{const p=o.T?Math.min(1,o.c/o.T):0,C=2*Math.PI*22;
     return '<div class="card jar"><div class="row"><svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--save)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*p)+' '+C+'" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">'+Math.round(p*100)+'%</text></svg><div class="grow"><h3>'+esc(o.g.name)+'</h3><span class="num" style="font-weight:700">'+fmt0(o.c)+'</span> <span class="mut num" style="font-size:12px">'+(o.T?'de '+fmt0(o.T):'guardado')+'</span></div></div></div>'}).join("")+'<div class="card jar" style="display:grid;place-items:center;flex-basis:40%"><button class="btn2" data-goto="metas">+ nova</button></div>';
-  $("#recentHome").innerHTML=recentList(5);renderSc();renderExtra();
+  $("#recentHome").innerHTML=recentList(5);renderSc();renderExtra();try{renderPay()}catch(e){console.error(e)}
   // ajustes
   const inc2=income.filter(i=>i.ym===cur);
   $("#inList").innerHTML=inc2.map(i=>'<div class="lrow"><div class="ic" style="background:var(--save)">+</div><div class="t"><b>'+esc(i.desc)+'</b><small>'+esc(dm(i.d))+'</small></div><span class="v num" style="color:var(--save)">'+fmt(i.v)+'</span><button class="x" data-idel="'+esc(i.id)+'" aria-label="Apagar">'+trash+'</button></div>').join("");
@@ -1240,7 +1241,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612160015";
+const APP_VER="202612160030";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1468,6 +1469,35 @@ function renderHome(A,ds){
 }
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-todo]");if(t){const g=t.dataset.todo;if(!g)return;if(g.startsWith("cat:")){openCat=g.slice(4);showTab("gastos")}else showTab(g);return}
   const b=ev.target.closest(".bb[data-cat]");if(b){openCat=b.dataset.cat;showTab("gastos");setTimeout(()=>{const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r)r.scrollIntoView({behavior:"smooth",block:"center"})},250)}});
+// ---------- Cartões e pagamentos (cadastro simples) ----------
+const PAYW={next:"Salário do mês seguinte",same:"Salário do mesmo mês",var:"Variável (sem salário fixo)"};
+const PAYS={"5du":"5º dia útil do mês seguinte",dia:"Dia fixo",var:"Variável"};
+function payCfg(){const P=cfg.pay||{},w=credit()?"next":"same";
+  return{salary:P.salary||{mode:"5du",dia:""},cards:P.cards||(cfg.cards||[]).map((c,i)=>({id:"c"+i,name:c.n||c.name||"Cartão",close:"",due:+c.due||"",with:w})),
+    commit:P.commit||entries.filter(e=>e.fin).map(e=>{const[k,n]=String(e.p||"1/1").split("/").map(Number);return{id:e.id,name:String(e.desc||"").replace(/\s*\(minha metade\)/,""),v:shares(e.v,e.s)[0],due:+String(e.d||"").slice(8,10)||"",first:String(e.d||"").slice(0,7),n:n-k+1,with:w}})}}
+function nthBizDay(y,m,n){let d=new Date(y,m,1),c=0;while(true){const w=d.getDay();if(w&&w!==6&&!(d.getMonth()===0&&d.getDate()===1))c++;if(c===n)return d.getDate();d.setDate(d.getDate()+1)}}
+function renderPay(){const el=$("#payIn");if(!el)return;const P=payCfg(),opt=(o,v)=>Object.entries(o).map(([k,t])=>'<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(t)+'</option>').join("");
+  const t=new Date(),nm=new Date(t.getFullYear(),t.getMonth()+1,1),y=nm.getFullYear(),m=nm.getMonth(),ml=MES[m].toLowerCase();
+  const cal=[];if(P.salary.mode==="5du")cal.push([nthBizDay(y,m,5),"💰 Salário (5º dia útil)"]);else if(P.salary.mode==="dia"&&+P.salary.dia)cal.push([+P.salary.dia,"💰 Salário"]);
+  const biz=d=>{const x=new Date(y,m,d);const w=x.getDay();if(w===6)x.setDate(d+2);else if(w===0)x.setDate(d+1);return x.getDate()};
+  for(const c of P.cards)if(+c.due){const r=biz(+c.due);cal.push([r,"💳 Fatura "+c.name+(r!==+c.due?" (dia "+c.due+" cai no fim de semana)":"")])}
+  for(const c of P.commit)if(+c.due){const r=biz(+c.due);cal.push([r,"🧾 "+c.name+" · "+fmt0(+c.v||0)+(r!==+c.due?" (dia "+c.due+" cai no fim de semana)":"")])}cal.sort((a,b)=>a[0]-b[0]);
+  el.innerHTML='<p class="mut" style="font-size:13px;margin:0 0 8px">Calendário de '+ml+'</p><div style="display:grid;gap:6px;margin-bottom:14px">'+(cal.length?cal.map(x=>'<div class="row" style="font-size:14.5px;gap:10px"><b class="num" style="width:48px">dia '+x[0]+'</b><span class="grow">'+esc(x[1])+'</span></div>').join(""):'<span class="mut">Preencha abaixo.</span>')+'</div>'+
+  '<form id="payF" autocomplete="off" style="display:grid;gap:12px">'+
+  '<b style="font-size:14px">💰 Salário</b><div class="inrow"><label style="flex:2"><span class="mut" style="font-size:12px">Quando cai</span><select name="sm">'+opt(PAYS,P.salary.mode)+'</select></label><label style="flex:1"><span class="mut" style="font-size:12px">Dia (se fixo)</span><input name="sd" inputmode="numeric" value="'+esc(String(P.salary.dia||""))+'"></label></div>'+
+  '<b style="font-size:14px;margin-top:4px">💳 Cartões</b>'+P.cards.map((c,i)=>'<div class="card" style="padding:12px;display:grid;gap:8px;background:var(--soft);box-shadow:none" data-pc="'+i+'"><div class="inrow"><input name="cn" value="'+esc(c.name)+'" placeholder="Nome do cartão" style="flex:2"><button class="x" type="button" data-pcdel="'+i+'" aria-label="Remover cartão">'+trash+'</button></div><div class="inrow"><label style="flex:1"><span class="mut" style="font-size:12px">Fecha dia</span><input name="cc" inputmode="numeric" value="'+esc(String(c.close||""))+'"></label><label style="flex:1"><span class="mut" style="font-size:12px">Vence dia</span><input name="cd" inputmode="numeric" value="'+esc(String(c.due||""))+'"></label></div><label><span class="mut" style="font-size:12px">Pago com</span><select name="cw">'+opt(PAYW,c.with)+'</select></label></div>').join("")+
+  '<button class="btn2" type="button" id="payAddC">+ Cartão</button>'+
+  '<b style="font-size:14px;margin-top:4px">🧾 Compromissos fixos (financiamento, boleto)</b>'+P.commit.map((c,i)=>'<div class="card" style="padding:12px;display:grid;gap:8px;background:var(--soft);box-shadow:none" data-pm="'+i+'"><div class="inrow"><input name="mn" value="'+esc(c.name)+'" placeholder="Nome" style="flex:2"><button class="x" type="button" data-pmdel="'+i+'" aria-label="Remover">'+trash+'</button></div><div class="inrow"><label style="flex:1"><span class="mut" style="font-size:12px">Valor (sua parte)</span><input name="mv" inputmode="decimal" value="'+esc(String(c.v||""))+'"></label><label style="flex:1"><span class="mut" style="font-size:12px">Vence dia</span><input name="md" inputmode="numeric" value="'+esc(String(c.due||""))+'"></label></div><div class="inrow"><label style="flex:1"><span class="mut" style="font-size:12px">1ª parcela</span><input name="mf" type="month" value="'+esc(c.first||"")+'"></label><label style="flex:1"><span class="mut" style="font-size:12px">Nº de parcelas</span><input name="mq" inputmode="numeric" value="'+esc(String(c.n||""))+'"></label></div><label><span class="mut" style="font-size:12px">Pago com</span><select name="mw">'+opt(PAYW,c.with)+'</select></label></div>').join("")+
+  '<button class="btn2" type="button" id="payAddM">+ Compromisso</button>'+
+  '<button class="btn" type="submit">Salvar</button></form>'}
+function payRead(){const f=$("#payF"),P=payCfg(),int=v=>{const n=parseInt(v,10);return n>=1&&n<=31?n:""};
+  return{salary:{mode:f.sm.value,dia:int(f.sd.value)},cards:[...f.querySelectorAll("[data-pc]")].map((d,i)=>({id:(P.cards[i]||{}).id||"c"+Date.now().toString(36)+i,name:d.querySelector("[name=cn]").value.trim()||"Cartão",close:int(d.querySelector("[name=cc]").value),due:int(d.querySelector("[name=cd]").value),with:d.querySelector("[name=cw]").value})),
+    commit:[...f.querySelectorAll("[data-pm]")].map((d,i)=>({id:(P.commit[i]||{}).id||"m"+Date.now().toString(36)+i,name:d.querySelector("[name=mn]").value.trim()||"Compromisso",v:r2(num(d.querySelector("[name=mv]").value)||0),due:int(d.querySelector("[name=md]").value),first:d.querySelector("[name=mf]").value,n:parseInt(d.querySelector("[name=mq]").value,10)||"",with:d.querySelector("[name=mw]").value}))}}
+function paySave(pay,msg){const anyNext=pay.cards.some(c=>c.with==="next");saveCfg({pay,payMode:pay.cards.length?(anyNext?"credit":"debit"):cfg.payMode,cards:pay.cards.map(c=>({n:c.name,due:c.due}))});if(msg)toast(msg)}
+document.addEventListener("submit",ev=>{if(ev.target.id!=="payF")return;ev.preventDefault();paySave(payRead(),"Pagamentos salvos ✓")});
+document.addEventListener("click",ev=>{const b=ev.target.closest("#payAddC,#payAddM,[data-pcdel],[data-pmdel]");if(!b||!$("#payF"))return;const P=payRead();
+  if(b.id==="payAddC")P.cards.push({id:"c"+Date.now().toString(36),name:"",close:"",due:"",with:"next"});else if(b.id==="payAddM")P.commit.push({id:"m"+Date.now().toString(36),name:"",v:0,due:"",first:"",n:"",with:"next"});
+  else if(b.dataset.pcdel)P.cards.splice(+b.dataset.pcdel,1);else P.commit.splice(+b.dataset.pmdel,1);cfg.pay=P;renderPay();$("#payBox").open=true});
 // ---------- Início: para onde vai o dinheiro ----------
 let MNY=null,mnyOpen=null;
 function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+ym.slice(5,7)-1].toLowerCase(),catSp={...MNY.catSp};
