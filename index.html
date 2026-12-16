@@ -1123,7 +1123,7 @@ function renderPlano(){
   const r=St.free>0?Math.min(1,St.spent/St.free):1,bad=St.rest<0;
   $("#plHero").innerHTML='<div class="phero'+(bad?' bad':'')+'"><small>Livre para gastar em '+ml(nowYm)+(credit()?' (paga com o próximo salário)':'')+'</small><div class="big num">'+fmt0(Math.abs(St.rest))+'</div><small>'+(bad?'acima do limite do mês. Os '+pc+'% estão em risco.':'de '+fmt0(St.free)+' · '+fmt0(Math.max(0,St.perDay))+'/dia por '+St.dLeft+' dia'+(St.dLeft>1?'s':''))+'</small>'+
     '<div style="height:8px;border-radius:5px;background:rgba(255,255,255,.22);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:'+(r*100)+'%;background:#fff"></i></div>'+
-    '<div class="nt">Já tirados antes: 🎯 guardar <b>'+fmt0(sv)+'</b> · 🏠 fixos '+fmt0(St.fx)+' · 💳 parcelas '+fmt0(St.parc)+(St.ex&&St.ex.spend?'<br>Inclui <b>'+fmt0(St.ex.spend)+'</b> do dinheiro extra para gastar':'')+'</div></div>';
+    '<div class="nt">Já tirados antes: 🎯 guardar <b>'+fmt0(sv)+'</b> · 🏠 fixos '+fmt0(St.fx+St.fin)+(St.fin?' (com carro)':'')+' · 💳 parcelas '+fmt0(St.parc-St.fin)+(St.ex&&St.ex.spend?'<br>Inclui <b>'+fmt0(St.ex.spend)+'</b> do dinheiro extra para gastar':'')+'</div></div>';
   // salário
   const P=cfg.plan||{},got=(P.got||{})[nowYm],sav=[...savings].sort((a,b)=>lastV(b)-lastV(a))[0];
   const EX=St.ex||{L:[],tot:0,spend:0,save:0};
@@ -1134,7 +1134,7 @@ function renderPlano(){
     '<div class="wf"><span>💳</span><span>Parcelas de compras<span class="m">'+(credit()?'vêm na fatura':'')+'</span></span><b class="num">−'+fmt0(St.parc-St.fin)+'</b></div>'+
     '<label class="chk" style="border-top:1px solid var(--line)"><input type="checkbox" id="plSkip"'+(skipSave(nowYm)?' checked':'')+'><span style="text-decoration:none;color:var(--ink)">Exceção: não guardar neste mês'+(credit()?' (pago em '+MES[(+nowYm.slice(5,7))%12].toLowerCase()+')':'')+'</span></label>'+
     '<div class="wf tot"><span>🛒</span><span><b>Livre para o mês</b><span class="m">é com isso que você vive, não com a média</span></span><b class="num">'+fmt0(St.free)+'</b></div>'+
-    (got?'<p style="margin:12px 0 0;font-size:14px;color:var(--save);font-weight:600">✓ '+fmt0(St.svB)+' do salário guardados em '+esc(dm(got))+'</p>':'<button class="btn" type="button" id="plGot" style="width:100%;margin-top:12px">💰 Recebi o salário e já guardei '+fmt0(St.svB)+'</button><p class="mut" style="font-size:12px;margin:6px 0 0">O app não mexe na sua conta: você transfere no banco e marca aqui'+(sav?'. O saldo de '+esc(sav.name)+' sobe junto':'')+'.</p>');
+    (St.svB<=0?'':got?'<p style="margin:12px 0 0;font-size:14px;color:var(--save);font-weight:600">✓ '+fmt0(St.svB)+' do salário guardados em '+esc(dm(got))+'</p>':'<button class="btn" type="button" id="plGot" style="width:100%;margin-top:12px">💰 Recebi o salário e já guardei '+fmt0(St.svB)+'</button><p class="mut" style="font-size:12px;margin:6px 0 0">O app não mexe na sua conta: você transfere no banco e marca aqui'+(sav?'. O saldo de '+esc(sav.name)+' sobe junto':'')+'.</p>');
   // extras
   {const XL=(cfg.extras||[]).filter(x=>x&&ymIdx(x.ym)>=ymIdx(nowYm)-1).sort((a,b)=>a.ym<b.ym?-1:1),gx=P.gotx||{};
    $("#plExt").innerHTML=(XL.length?XL.map(x=>{const v=+x.v||0,sp=Math.min(v,+x.spend||0),sg=v-sp,got=gx[x.id];
@@ -1240,7 +1240,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612160005";
+const APP_VER="202612160015";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
