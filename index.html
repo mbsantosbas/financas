@@ -764,7 +764,7 @@ function suggested(S){const r={};for(const p of["need","want"]){const cs=CATS.fi
   for(const c of cs)r[c]=S.avgCat[c]?Math.max(10,Math.round(S.avgCat[c]*f/10)*10):Math.round(allow/cs.length/10)*10}return r}
 function foodCapOf(S){if(limits["Alimentação"]>0)return limits["Alimentação"];const P=cfg.plan||{};if(+P.food>0)return +P.food;const inc=+cfg.income||0,a=(S||stats()).avgCat["Alimentação"]||0;return Math.max(200,Math.round(Math.min(a||inc*.2,inc*.22)/100)*100)}
 function limitOf(k,S){if(!CATS.includes(k))return 0;try{return budgetFor(cur||today().slice(0,7),S).caps[k]||0}catch(_){return limits[k]>0?limits[k]:0}}
-function allowance(ym){const M=months[ym];if(!M)return null;const V=monthView(ym);const allow=V.inc+extrasFor(ym).spend-Math.max(0,saveGoal()*V.W-(()=>{try{return monthFin(ym)}catch(_){return 0}})())-fixedTot()*V.W;return{V,allow,used:V.C.me+V.com,left:allow-V.C.me-V.com}}
+function allowance(ym){const M=months[ym];if(!M)return null;const V=monthView(ym);const allow=V.inc+extrasFor(ym).spend-(skipSave(ym)?0:Math.max(0,saveGoal()*V.W-(()=>{try{return monthFin(ym)}catch(_){return 0}})()))-fixedTot()*V.W;return{V,allow,used:V.C.me+V.com,left:allow-V.C.me-V.com}}
 const saldoTxt=s=>s>0.004?"Saldo: ela me paga "+fmt(s):s<-0.004?"Saldo: eu pago "+fmt(-s)+" a ela":"Saldo: estamos quites";
 const lastV=s=>{const h=s.hist||[];return h.length?h[h.length-1].v:0};
 const delArm={};
@@ -1081,11 +1081,12 @@ const TIPS={"Alimentação":"menos iFood: mercado e marmita","Bebidas":"beber em
 const savePctV=()=>+cfg.savePct||split().save||30,saveAmt=()=>(+cfg.income||0)*savePctV()/100;
 let BV=0;const BC={};
 function monthParc(ym){const nowYm=today().slice(0,7),k=ymIdx(ym)-ymIdx(nowYm);if(!fpCache)fpCache=futureParcels();if(k>0)return fpCache.byM[k]||0;const M=months[ym];if(!M)return 0;const V=monthView(ym);return((V.C.byCat["Parcelas"]||0)/(V.W||1))+(V.com||0)}
+function skipSave(ym){return !!(((cfg.plan||{}).skip||{})[ym])}
 function monthFin(ym){const k=ymIdx(ym)-ymIdx(today().slice(0,7));if(!fpCache)fpCache=futureParcels();if(k>0)return(fpCache.byF||[])[k]||0;if(!months[ym])return 0;let t=0;for(const it of allItems(ym))if(it.fin)t+=shares(it.v,eff(it,ym).s)[0];return t}
 function catBase(S){const b={};for(const c of CATS)b[c]=limits[c]>0?+limits[c]:c==="Alimentação"?foodCapOf(S):(S.avgCat[c]||0);return b}
 function extrasFor(ym){const L=(cfg.extras||[]).filter(x=>x&&x.ym===ym);let tot=0,spend=0;for(const x of L){const v=Math.max(0,+x.v||0);tot+=v;spend+=Math.min(v,Math.max(0,+x.spend||0))}return{L,tot,spend,save:tot-spend}}
-function budgetFor(ym,S,extra){const key=ym+"|"+(extra||0)+"|"+BV+"|"+JSON.stringify(cfg.extras||[])+"|"+JSON.stringify(limits)+"|"+cfg.income+"|"+cfg.savePct+"|"+JSON.stringify(cfg.fixed||[])+"|"+((cfg.plan||{}).food||0);if(BC[key])return BC[key];
-  S=S||stats();const ex=extrasFor(ym),incB=+cfg.income||0,inc=incB+ex.tot,fin=monthFin(ym),svB=Math.max(0,saveAmt()-fin),sv=svB+ex.save,fx=fixedTot(),parc=monthParc(ym)+(extra||0),free=inc-sv-fx-parc,base=catBase(S),caps={};
+function budgetFor(ym,S,extra){const key=ym+"|"+(extra||0)+"|"+BV+"|"+skipSave(ym)+"|"+JSON.stringify(cfg.extras||[])+"|"+JSON.stringify(limits)+"|"+cfg.income+"|"+cfg.savePct+"|"+JSON.stringify(cfg.fixed||[])+"|"+((cfg.plan||{}).food||0);if(BC[key])return BC[key];
+  S=S||stats();const ex=extrasFor(ym),incB=+cfg.income||0,inc=incB+ex.tot,fin=monthFin(ym),svB=skipSave(ym)?0:Math.max(0,saveAmt()-fin),sv=svB+ex.save,fx=fixedTot(),parc=monthParc(ym)+(extra||0),free=inc-sv-fx-parc,base=catBase(S),caps={};
   const ess=NEEDC.reduce((t,c)=>t+base[c],0),want=WANTC.reduce((t,c)=>t+base[c],0);let folga=0;
   if(free<=0)for(const c of CATS)caps[c]=0;
   else if(ess+want<=free){for(const c of CATS)caps[c]=base[c];folga=free-ess-want}
@@ -1128,9 +1129,10 @@ function renderPlano(){
   const EX=St.ex||{L:[],tot:0,spend:0,save:0};
   $("#plSal").innerHTML='<div class="wf"><span>💰</span><span>Salário</span><b class="num">'+fmt0(inc)+'</b></div>'+
     (EX.tot?'<div class="wf"><span>➕</span><span>Dinheiro extra<span class="m">'+EX.L.map(x=>esc(x.desc)).join(" · ")+'</span></span><b class="num" style="color:var(--save)">+'+fmt0(EX.tot)+'</b></div>':'')+
-    '<div class="wf"><span>🎯</span><span><b>Guardar primeiro</b><span class="m">'+(St.fin?pc+'% do salário ('+fmt0(saveAmt())+') − carro '+fmt0(St.fin)+', que já é guardar':pc+'% do salário ('+fmt0(St.svB)+')')+(EX.save?' + '+fmt0(EX.save)+' do extra':'')+(sav?' → '+esc(sav.name):'')+'</span></span><b class="num" style="color:var(--save)">−'+fmt0(sv)+'</b></div>'+
+    '<div class="wf"><span>🎯</span><span><b>Guardar primeiro</b><span class="m">'+(skipSave(nowYm)?'exceção: este mês só o carro, sem guardar':St.fin?pc+'% do salário ('+fmt0(saveAmt())+') − carro '+fmt0(St.fin)+', que já é guardar':pc+'% do salário ('+fmt0(St.svB)+')')+(EX.save?' + '+fmt0(EX.save)+' do extra':'')+(sav?' → '+esc(sav.name):'')+'</span></span><b class="num" style="color:var(--save)">−'+fmt0(sv)+'</b></div>'+
     '<div class="wf"><span>🏠</span><span>Contas fixas<span class="m">'+(St.fin?'casa '+fmt0(St.fx)+' + 🚗 carro '+fmt0(St.fin):'energia, água, internet')+'</span></span><b class="num">−'+fmt0(St.fx+St.fin)+'</b></div>'+
     '<div class="wf"><span>💳</span><span>Parcelas de compras<span class="m">'+(credit()?'vêm na fatura':'')+'</span></span><b class="num">−'+fmt0(St.parc-St.fin)+'</b></div>'+
+    '<label class="chk" style="border-top:1px solid var(--line)"><input type="checkbox" id="plSkip"'+(skipSave(nowYm)?' checked':'')+'><span style="text-decoration:none;color:var(--ink)">Exceção: não guardar neste mês'+(credit()?' (pago em '+MES[(+nowYm.slice(5,7))%12].toLowerCase()+')':'')+'</span></label>'+
     '<div class="wf tot"><span>🛒</span><span><b>Livre para o mês</b><span class="m">é com isso que você vive, não com a média</span></span><b class="num">'+fmt0(St.free)+'</b></div>'+
     (got?'<p style="margin:12px 0 0;font-size:14px;color:var(--save);font-weight:600">✓ '+fmt0(St.svB)+' do salário guardados em '+esc(dm(got))+'</p>':'<button class="btn" type="button" id="plGot" style="width:100%;margin-top:12px">💰 Recebi o salário e já guardei '+fmt0(St.svB)+'</button><p class="mut" style="font-size:12px;margin:6px 0 0">O app não mexe na sua conta: você transfere no banco e marca aqui'+(sav?'. O saldo de '+esc(sav.name)+' sobe junto':'')+'.</p>');
   // extras
@@ -1173,7 +1175,7 @@ document.addEventListener("click",ev=>{if(!ev.target.closest("#plGot"))return;co
   const sv=[...savings].sort((a,b)=>lastV(b)-lastV(a))[0],amt=r2(saveAmt());if(sv&&db){const hist=[...(sv.hist||[]),{d:today(),v:r2(lastV(sv)+amt)}].slice(-60);sv.hist=hist;queue("savings/"+sv.id,()=>db.doc("savings/"+sv.id).update({hist}))}
   toast("✓ "+fmt0(amt)+" guardados");if(navigator.vibrate)navigator.vibrate([10,40,10]);render()});
 document.addEventListener("submit",ev=>{if(ev.target.id!=="plFood")return;ev.preventDefault();const v=num(ev.target.querySelector("input").value);if(!(v>0)){toast("Digite o teto");return}limits={...limits,"Alimentação":r2(v)};saveCfg({plan:{...(cfg.plan||{}),food:r2(v)}});if(db)queue("budget/main",()=>upsert("budget/main",{limits:{...limits}}));document.activeElement.blur();toast("Teto de comida: "+fmt0(v)+"/mês")});
-document.addEventListener("change",ev=>{const c=ev.target.closest("[data-pck]");if(!c)return;const P=cfg.plan||{};saveCfg({plan:{...P,checks:{...(P.checks||{}),[c.dataset.pck]:c.checked}}});if(c.checked&&navigator.vibrate)navigator.vibrate(12)});
+document.addEventListener("change",ev=>{if(ev.target.id==="plSkip"){const P=cfg.plan||{},ym=today().slice(0,7);saveCfg({plan:{...P,skip:{...(P.skip||{}),[ym]:ev.target.checked}}});toast(ev.target.checked?"Exceção ligada: este mês sem guardar":"Voltou a guardar este mês");return}const c=ev.target.closest("[data-pck]");if(!c)return;const P=cfg.plan||{};saveCfg({plan:{...P,checks:{...(P.checks||{}),[c.dataset.pck]:c.checked}}});if(c.checked&&navigator.vibrate)navigator.vibrate(12)});
 // extras: salvar, excluir, adicionar, recebi
 document.addEventListener("submit",ev=>{const f=ev.target;if(f.id==="xAdd"){ev.preventDefault();const d=f.d.value.trim(),v=num(f.v.value),sp=num(f.sp.value)||0,ym=f.ym.value;if(!d||!(v>0)||!/^\d{4}-\d{2}$/.test(ym)){toast("Preencha o que é, valor e mês");return}
     saveCfg({extras:[...(cfg.extras||[]),{id:"x"+Date.now().toString(36),desc:d,v:r2(v),spend:r2(Math.min(v,sp)),ym,ic:"➕"}]});toast("Extra adicionado");return}
@@ -1238,7 +1240,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612152355";
+const APP_VER="202612160005";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1426,7 +1428,7 @@ function renderHome(A,ds){
   $("#rTop").textContent=isNow?(A.left>=0?"ainda pode gastar em "+mnm:"passou do limite de "+mnm):(A.left>=0?"sobrou no mês":"passou no mês");
   $("#rToday").textContent=fmt0(Math.abs(A.left));$("#rToday").style.color=A.left<0?"var(--bad)":"";
   $("#rSub").textContent=isNow?(A.left>=0?"≈ "+fmt0(Math.max(0,A.left)/Math.max(1,dl))+"/dia até o fim do mês":"corte agora para salvar os "+savePctV()+"%"):MES[+ym.slice(5,7)-1];
-  $("#rStatus").textContent={ok:"No alvo · guardando "+split().save+"%",warn:potSp.want>potB.want?"Atenção · desejos passaram do limite":"Atenção · "+Math.round(used*100)+"% do mês usado",bad:"Fora do alvo · passou "+fmt0(-A.left)}[k];
+  $("#rStatus").textContent={ok:skipSave(ym)?"No alvo · este mês só o carro":"No alvo · guardando "+split().save+"%",warn:potSp.want>potB.want?"Atenção · desejos passaram do limite":"Atenção · "+Math.round(used*100)+"% do mês usado",bad:"Fora do alvo · passou "+fmt0(-A.left)}[k];
   MNY={catSp,ym,CI,W};renderMoney();
   // potes
   const potTile=(p,b,sub,ratio)=>{const P=POTS[p],bc=p==="save"?(ratio>=1?P.c:"var(--warn)"):ratio>=1?"var(--bad)":ratio>=.85?"var(--warn)":P.c;
