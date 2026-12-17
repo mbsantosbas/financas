@@ -1472,6 +1472,7 @@ affix();
 
 // ---------- gastos futuros ----------
 let futMethod="Pix";
+function cardDueEnd(){const K=cfg.cash;if(!K||!K.next||!K.next.d)return null;const pay=payCfg(),ds=pay.cards.map(c=>+c.due).filter(Boolean);if(!ds.length)return K.next.d;const d0=new Date(K.next.d+"T12:00"),x=new Date(d0.getFullYear(),d0.getMonth(),Math.max(...ds),12),w=x.getDay();if(w===6)x.setDate(x.getDate()+2);else if(w===0)x.setDate(x.getDate()+1);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
 function futWinEnd(){const K=cfg.cash;if(!K||!K.next||!K.next.d)return null;const d=new Date(K.next.d+"T12:00"),y=d.getFullYear(),m=d.getMonth()+1,yy=m>11?y+1:y,mm=m%12;return yy+"-"+String(mm+1).padStart(2,"0")+"-"+String(nthBizDay(yy,mm,5)).padStart(2,"0")}
 function futList(){return(cfg.future||[]).filter(f=>f&&+f.v>0)}
 function futNow(){const e=futWinEnd();return futList().filter(f=>!f.d||!e||f.d<e)}
@@ -1499,7 +1500,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612171900";
+const APP_VER="202612171845";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1686,7 +1687,7 @@ function renderHome(A,ds){
   const mnm=MES[+ym.slice(5,7)-1].toLowerCase();
   $("#rTop").textContent=isNow?(A.left>=0?"ainda pode gastar em "+mnm:"passou do limite de "+mnm):(A.left>=0?"sobrou no mês":"passou no mês");
   $("#rToday").textContent=fmt0(Math.abs(A.left));$("#rToday").style.color=A.left<0?"var(--bad)":"";
-  try{renderCash();const CV=isNow&&cashView();if(CV){sec.style.setProperty("--sc",CV.free<0?"var(--bad)":CV.free<300?"var(--warn)":"var(--save)");$("#rTop").textContent=CV.free>=0?"posso gastar até "+(futWinEnd()?dm(futWinEnd()):"o salário"):"falta para as contas";$("#rToday").textContent=fmt0(Math.abs(CV.free));$("#rToday").style.color=CV.free<0?"var(--bad)":"";}}catch(e){console.error(e)}
+  try{renderCash();const CV=isNow&&cashView();if(CV){sec.style.setProperty("--sc",CV.free<0?"var(--bad)":CV.free<300?"var(--warn)":"var(--save)");$("#rTop").textContent=CV.free>=0?"posso gastar até "+(cardDueEnd()?dm(cardDueEnd()):"o salário"):"falta para as contas";$("#rToday").textContent=fmt0(Math.abs(CV.free));$("#rToday").style.color=CV.free<0?"var(--bad)":"";}}catch(e){console.error(e)}
   $("#rSub").textContent=isNow?(A.left>=0?"≈ "+fmt0(Math.max(0,A.left)/Math.max(1,dl))+"/dia até o fim do mês":"corte agora para salvar os "+savePctV()+"%"):MES[+ym.slice(5,7)-1];
   try{const CV=isNow&&cashView();if(CV)$("#rSub").textContent=CV.free>=0?"≈ "+fmt0(CV.free/Math.max(1,dl))+"/dia até o fim do mês":"segure os gastos";}catch(_){}
   $("#rStatus").textContent={ok:skipSave(ym)?"No alvo · este mês só o carro":"No alvo · guardando "+split().save+"%",warn:potSp.want>potB.want?"Atenção · desejos passaram do limite":"Atenção · "+Math.round(used*100)+"% do mês usado",bad:"Fora do alvo · passou "+fmt0(-A.left)}[k];
