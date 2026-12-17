@@ -607,6 +607,50 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 .wf.tot{border-top:2px solid var(--ink);font-size:16px}.wf .m{color:var(--mut);font-size:12px;display:block}
 .ec{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.ec:first-child{border-top:0}
 .ec .cic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;grid-row:span 2}.ec .sb{height:8px}.ec small{font-size:12px;color:var(--mut)}
+
+.wzhero{text-align:center;padding:30px 18px 26px;border-radius:28px;background:linear-gradient(160deg,color-mix(in srgb,var(--save) 14%,var(--card)),var(--card));border:1px solid var(--line)}
+.wzhero .wzem{font-size:46px;display:block}.wzhero h1{font-size:30px;letter-spacing:-.03em;margin:8px 0 6px}.wzhero p{color:var(--mut);font-size:15px;line-height:1.45;margin:0 0 18px}
+.wzgo{border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;padding:16px 22px;width:100%;cursor:pointer}
+.wzgo:disabled{opacity:.35}
+.wz{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;animation:wzin .22s ease}
+.wz[hidden]{display:none}
+@keyframes wzin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.wzbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;max-width:560px;width:100%;margin:0 auto}
+.wzi{border:0;background:none;color:var(--ink);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:50%}.wzi[hidden]{visibility:hidden;display:grid}
+.wzdots{display:flex;gap:5px;justify-content:center}.wzdots i{width:6px;height:6px;border-radius:3px;background:var(--line);transition:all .25s}.wzdots i.on{width:22px;background:var(--ink)}.wzdots i.dn{background:var(--mut)}
+.wzb{flex:1;overflow:auto;padding:10px 20px 20px;max-width:560px;width:100%;margin:0 auto}
+.wzb h2.q{font-size:30px!important;line-height:1.12;letter-spacing:-.03em;margin:14px 0 8px!important;font-weight:800}
+.wzb .sub{color:var(--mut);font-size:15px;line-height:1.45;margin:0 0 18px}
+.wzf{padding:12px 20px calc(env(safe-area-inset-bottom) + 14px);max-width:560px;width:100%;margin:0 auto}
+.wo{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:16px;margin-bottom:10px;cursor:pointer;font:inherit}
+.wo .ic{font-size:24px;text-align:center}.wo b{display:block;font-size:16px}.wo small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px;line-height:1.35}
+.wo[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,var(--card))}
+.wo .tg,.wtg{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;margin-top:7px;background:color-mix(in srgb,var(--save) 15%,transparent);color:var(--save)}
+.wtg.w{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}.wtg.b{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.wo.sug{border-color:color-mix(in srgb,var(--save) 55%,transparent);background:color-mix(in srgb,var(--save) 7%,var(--card))}
+.wval{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:26px 0 8px}.wval span{font-size:26px;font-weight:700;color:var(--mut)}
+.wval input{border:0;background:none;font-size:48px;font-weight:800;letter-spacing:-.03em;width:7ch;text-align:left;color:var(--ink);padding:0;outline:0}
+.wtxt{width:100%;font-size:22px;font-weight:700;border:0;border-bottom:2px solid var(--line);background:none;color:var(--ink);padding:10px 2px;outline:0;border-radius:0}.wtxt:focus{border-color:var(--ink)}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.wchips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.wnum{display:grid;gap:6px;margin:18px 0}.wnum button{border:0;background:none;color:var(--mut);font-size:20px;font-weight:600;padding:10px;border-radius:16px;cursor:pointer}.wnum button[aria-pressed=true]{background:var(--card);color:var(--ink);font-size:26px;font-weight:800;box-shadow:0 0 0 1.5px var(--line)}
+.wlbl{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+.wseg{display:flex;gap:8px}.wseg button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:11px;font-weight:700;cursor:pointer}.wseg button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--card))}
+.wnote{color:var(--mut);font-size:13.5px;line-height:1.45;margin-top:12px}
+.wchk{list-style:none;padding:0;margin:26px 0;display:grid;gap:16px}.wchk li{display:flex;gap:12px;align-items:center;font-size:16px;color:var(--mut);transition:color .3s}.wchk li i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:13px;transition:all .3s}
+.wchk li.ok{color:var(--ink)}.wchk li.ok i{background:var(--save);border-color:var(--save);color:#fff}
+.wver{border-radius:24px;padding:20px;margin:8px 0 14px}.wver.ok{background:color-mix(in srgb,var(--save) 13%,var(--card))}.wver.w{background:color-mix(in srgb,var(--warn) 14%,var(--card))}.wver.b{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.wver .dot{width:12px;height:12px;border-radius:50%;display:block;margin-bottom:12px}.wver.ok .dot{background:var(--save)}.wver.w .dot{background:var(--warn)}.wver.b .dot{background:var(--bad)}
+.wver h2{font-size:28px!important;line-height:1.12;letter-spacing:-.03em;margin:0 0 8px!important;font-weight:800}.wver p{margin:0;font-size:15px;line-height:1.45}
+.wver .jr{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.wcard .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.wcard .hd span{color:var(--mut);font-size:14px}.wcard .hd b{font-size:22px;font-weight:800}.wcard .hd b small{font-size:13px;color:var(--mut);font-weight:600}
+.wbar{height:10px;border-radius:6px;background:var(--soft);margin:12px 0 8px;overflow:hidden;display:flex}.wbar i{display:block;height:100%}
+.wleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.wleg b{color:var(--ink)}.wleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.wgoal{display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--soft);margin-top:8px;font-size:14px}.wgoal s{color:var(--mut)}
+.wgoal .tg{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.wdone{text-align:center;padding-top:40px}.wdone .em{font-size:54px}.wdone h2{font-size:30px!important;letter-spacing:-.03em;margin:12px 0 8px!important;font-weight:800}.wdone p{color:var(--mut);font-size:15px;line-height:1.5}
+.wsec{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:14px;font-weight:700;font-size:15px;margin-top:10px;cursor:pointer}
+.thk{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:12px 14px;margin-top:10px}.thk .em{font-size:22px;text-align:center}.thk small{color:var(--mut);display:block;font-size:12.5px}
 .lead{color:var(--mut);font-size:14.5px;margin:2px 2px 6px;line-height:1.4}
 details.more{margin-top:18px}details.more>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:15px;color:var(--mut);padding:14px;border:1px dashed var(--line);border-radius:16px}
 details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{margin-bottom:4px}
@@ -651,7 +695,10 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 .imth{display:grid;grid-template-columns:38px 1fr 1fr;gap:6px 10px;align-items:center;font-size:12.5px;margin-top:12px}
 .imth .h{color:var(--mut);font-size:11.5px;font-weight:600}.imth .br{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}.imth .br i{display:block;height:100%}
 </style>
-<form id="fSim" autocomplete="off" class="card" style="display:grid;gap:10px">
+<div class="wzhero"><span class="wzem">🛍️</span><h1>Posso comprar?</h1><p>Me diga o que você quer comprar. Eu olho o seu mês, as contas e as metas e te digo se cabe — e, se não couber, como fazer caber.</p><button class="wzgo" type="button" data-wzopen>Começar</button></div>
+<div id="wzThink"></div>
+<details class="more" style="margin-top:14px"><summary>Simulador completo (todas as formas de pagar)</summary>
+<form id="fSim" autocomplete="off" class="card" style="display:grid;gap:10px;margin-top:10px">
   <p class="mut" style="margin:0;font-size:13.5px">Gastou ou vai gastar algo fora do normal? Veja como ficam os próximos meses e a melhor forma de pagar.</p>
   <input id="sItem" placeholder="O que é (ex.: Resort)" aria-label="O que é">
   <input id="sP" inputmode="decimal" placeholder="Valor total R$" aria-label="Valor total" style="font-size:20px;font-weight:700">
@@ -661,8 +708,9 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
   <input id="sR" inputmode="decimal" placeholder="Rendimento da caixinha % a.m. (padrão 0,9)" aria-label="Rendimento" style="margin-top:8px"></details>
   <button class="btn" type="submit">Ver como fica</button>
 </form>
-<div id="simOut"></div>
+<div id="simOut"></div></details>
 </section>
+<div id="wz" class="wz" hidden role="dialog" aria-modal="true" aria-label="Posso comprar?"><div class="wzbar"><button type="button" class="wzi" data-wzback aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div class="wzdots" id="wzDots"></div><button type="button" class="wzi" data-wzclose aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="wzb" id="wzB"></div><div class="wzf" id="wzF"></div></div>
 </main>
 
 <style>
@@ -1259,6 +1307,106 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-im
   const data={ym:d.slice(0,7),d,desc:desc+(o.n>1?" ("+o.n+"x)":""),v:r2(o.parc),cat:(g&&g.cat)||"Saídas e lazer",key:slug(desc),method:o.n>1?"Crédito":"Débito",s:sWho,at:new Date().toISOString()};if(o.n>1)data.p="1/"+o.n;
   try{const ref=db.collection("entries").doc();await ref.set(data);entries=[...entries.filter(x=>x.id!==ref.id),{...data,id:ref.id}];rebuild();fpCache=null;render();toast("Registrado: "+desc+" · "+o.label);if(navigator.vibrate)navigator.vibrate(15)}catch(e){toast("Não consegui salvar")}});
 
+
+// ---------- Posso comprar? (passo a passo) ----------
+let WZ=null;
+function wzThinkList(){try{return JSON.parse(localStorage.getItem("fin_think")||"[]")}catch(_){return[]}}
+function wzThinkSave(a){try{localStorage.setItem("fin_think",JSON.stringify(a.slice(-8)))}catch(_){}}
+function renderThink(){const el=$("#wzThink");if(!el)return;const L=wzThinkList();el.innerHTML=L.length?'<h2>Pensando ainda</h2>'+L.map((t,i)=>'<div class="card thk"><span class="em">🤔</span><span><b>'+esc(t.item)+'</b><small>'+fmt0(t.V)+' · desde '+esc(dm(t.at))+'</small></span><span style="display:flex;gap:6px"><button class="lnk" type="button" data-thk="'+i+'">Ver de novo</button><button class="lnk" type="button" data-thkdel="'+i+'" aria-label="Tirar da lista" style="color:var(--mut)">✕</button></span></div>').join(""):""}
+const WZS=["item","valor","quem","como","vezes","anal","ver","cam","dec","fim"];
+function wzOpen(pre){WZ=Object.assign({st:0,item:"",V:0,who:"M",mode:"",n:3,jr:"nao",j:0,path:null,hist:[]},pre||{});$("#wz").hidden=false;document.body.style.overflow="hidden";wzDraw()}
+function wzClose(){$("#wz").hidden=true;document.body.style.overflow="";WZ=null;renderThink()}
+function wzGo(k){WZ.hist.push(WZ.st);WZ.st=WZS.indexOf(k);wzDraw()}
+function wzMine(){return shares(WZ.V,WZ.who)[0]}
+function wzCalc(){sWho=WZ.who;const j=WZ.mode==="parc"?(WZ.jr==="sim"?(WZ.j||0)/100:WZ.jr==="ns"?0.03:0):0,R=impOptions(WZ.V,wzMine(),0,j,0.009);
+  let o;if(WZ.mode==="dec")o=R.best.kind==="cx"?(R.out.filter(x=>x.kind!=="cx"&&!x.neg).sort((a,b)=>a.aff.length-b.aff.length||a.n-b.n)[0]||R.out[0]):R.best;
+  else if(WZ.mode==="avista")o=R.out.find(x=>x.n===1);
+  else{o=R.out.find(x=>x.n===WZ.n);if(!o){const base=R.out[0];sWho=WZ.who;const parc=j?WZ.V*j/(1-Math.pow(1+j,-WZ.n)):WZ.V/WZ.n;o=Object.assign({},base,{n:WZ.n,parc,total:parc*WZ.n,mine:shares(parc,WZ.who)[0],label:WZ.n+"x de "+fmt0(parc),kind:"parc"});
+    const R2=impOptions(WZ.V,wzMine(),0,j,0.009);o=R2.out.find(x=>x.n===WZ.n)||o}}
+  const C=cashView(),now=o.mine,free=C?C.free:null,left=free==null?null:free-now;
+  const st=(o.neg||(left!=null&&left<0))?"b":(o.aff.length||(left!=null&&left<300))?"w":"ok";
+  const pl=plan(0),gs=pl.out.filter(x=>!x.pause&&!x.g.done&&x.give>0);
+  const short=o.M.reduce((t,m,i)=>t+Math.max(0,R.base[i].save-m.save),0);
+  WZ.R=R;WZ.o=o;WZ.C=C;WZ.left=left;WZ.free=free;WZ.stt=st;WZ.gs=gs;WZ.short=short;return WZ}
+function wzPaths(){const R=WZ.R,o=WZ.o,mine=wzMine(),L=[],nI=ymIdx(today().slice(0,7)),ml=ym=>MES[+ym.slice(5,7)-1].toLowerCase()+" de "+ym.slice(0,4);
+  const good=R.out.filter(x=>x.kind!=="cx"&&!x.neg&&!x.aff.length&&x.n!==o.n).sort((a,b)=>a.total-b.total||a.n-b.n)[0];
+  if(good)L.push({k:"opt",o:good,ic:"💳",t:good.n===1?"Pagar à vista":"Parcelar em "+good.n+"x de "+fmt0(good.parc),d:"Assim não mexe no que você guarda todo mês",tg:"Cabe ✓"});
+  if(o.aff.length&&!o.neg){const cut=Math.ceil(Math.max(...o.M.map((m,i)=>Math.max(0,R.base[i].save-m.save)))/10)*10,k=o.aff.length;
+    L.push({k:"cut",ic:"✂️",t:"Gastar "+fmt0(cut)+" a menos por mês",d:"Em bebida, saídas e compras, por "+k+(k>1?" meses":" mês"),tg:cut<=Math.max(...R.base.slice(0,k).map(m=>m.laz))?"Cabe ✓":"Difícil",bad:cut>Math.max(...R.base.slice(0,k).map(m=>m.laz))})}
+  const avgL=R.base.slice(1,7).reduce((t,m)=>t+m.laz,0)/6,P=Math.max(50,Math.round(Math.min(mine,Math.max(avgL*0.5,mine/12))/10)*10),n=Math.max(1,Math.ceil(mine/P)),ym=idxYm(nI+n);
+  L.push({k:"save",P,n,ym,ic:"🐷",t:"Juntar e comprar em "+ml(ym),d:"Guardando "+fmt0(P)+" por mês, e paga à vista",tg:"Sem dívida ✓"});
+  if(R.cx)L.push({k:"cx",o:R.cx,ic:"🏦",t:"Tirar da caixinha "+R.cx.sv.name,d:"O mês fica igual"+(R.cx.carDelay?", mas "+R.cx.goal+" atrasa uns "+R.cx.carDelay+(R.cx.carDelay>1?" meses":" mês"):""),tg:"Sem dívida ✓"});
+  return L}
+function wzDraw(){const k=WZS[WZ.st],B=$("#wzB"),F=$("#wzF"),steps=["item","valor","quem","como","vezes","ver","cam","dec"],si=steps.indexOf(k==="anal"?"ver":k==="fim"?"dec":k);
+  $("#wzDots").innerHTML=steps.map((_,i)=>'<i class="'+(i===si?"on":i<si?"dn":"")+'"></i>').join("");
+  $("[data-wzback]").hidden=!WZ.hist.length||k==="anal"||k==="fim";
+  const opt=(a,ic,t,d,on,x)=>'<button type="button" class="wo'+(x||"")+'" '+a+' aria-pressed="'+!!on+'"><span class="ic">'+ic+'</span><span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span><span></span></button>';
+  const cont=(lab,dis,a)=>'<button type="button" class="wzgo" '+(a||'data-wznext')+(dis?' disabled':'')+'>'+(lab||"Continuar")+'</button>';
+  let b="",f="";
+  if(k==="item"){b='<h2 class="q">O que você quer comprar?</h2><p class="sub">Só um nome, para você lembrar depois.</p><input class="wtxt" id="wzI" maxlength="60" placeholder="Ex.: tênis, celular, viagem" value="'+esc(WZ.item)+'"><div class="wchips">'+["👟 Roupa ou sapato","📱 Eletrônico","✈️ Viagem","🎁 Presente","🏠 Casa"].map(x=>'<button type="button" data-wzitem="'+esc(x.slice(x.indexOf(" ")+1))+'">'+x+'</button>').join("")+'</div>';f=cont("Continuar",!WZ.item.trim())}
+  else if(k==="valor"){b='<h2 class="q">Quanto custa?</h2><p class="sub">O preço total de '+esc(WZ.item)+'.</p><div class="wval"><span>R$</span><input id="wzV" inputmode="decimal" placeholder="0" value="'+(WZ.V?String(WZ.V).replace(".",","):"")+'"></div><div class="wchips">'+[100,300,500,1000,2000,5000].map(v=>'<button type="button" data-wzv="'+v+'">'+fmt0R(v)+'</button>').join("")+'</div>';f=cont("Continuar",!(WZ.V>0))}
+  else if(k==="quem"){b='<h2 class="q">Quem vai pagar?</h2><p class="sub">Se for dividido, eu conto só a sua parte.</p>'+opt('data-wzwho="M"',"🙋","Só eu","Você paga tudo",WZ.who==="M")+opt('data-wzwho="E"',"👫","Meio a meio com a Clarice","Você paga "+fmt0(WZ.V/2),WZ.who==="E")+opt('data-wzwho="EM"',"🤝","Meio a meio com o Moisés","Você paga "+fmt0(WZ.V/2),WZ.who==="EM")}
+  else if(k==="como"){b='<h2 class="q">Como você pensou em pagar?</h2><p class="sub">Sua parte: '+fmt0(wzMine())+'</p>'+opt('data-wzmode="avista"',"💵","À vista","Sai tudo de uma vez",WZ.mode==="avista")+opt('data-wzmode="parc"',"💳","Parcelado","No cartão",WZ.mode==="parc")+opt('data-wzmode="dec"',"🧠","Quero que você decida","Eu vejo o jeito que pesa menos",WZ.mode==="dec")}
+  else if(k==="vezes"){const N=[2,3,4,5,6,8,10,12],pv=WZ.V/WZ.n;b='<h2 class="q">Em quantas vezes?</h2><div class="wnum" role="group">'+N.map(n=>'<button type="button" data-wzn="'+n+'" aria-pressed="'+(n===WZ.n)+'">'+n+'x</button>').join("")+'</div><div class="wlbl">Tem juros?</div><div class="wseg">'+[["nao","Não"],["sim","Sim"],["ns","Não sei"]].map(([v,l])=>'<button type="button" data-wzjr="'+v+'" aria-pressed="'+(WZ.jr===v)+'">'+l+'</button>').join("")+'</div>'+
+      (WZ.jr==="sim"?'<input class="wtxt" id="wzJ" inputmode="decimal" placeholder="Juros ao mês, em %" value="'+(WZ.j?String(WZ.j).replace(".",","):"")+'" style="font-size:18px;margin-top:12px">':'')+
+      '<p class="wnote">'+WZ.n+'x de '+fmt0(pv)+(WZ.who!=="M"?' · sua parte '+fmt0(pv/2)+' por mês':'')+(WZ.jr==="ns"?'. Sem saber, conto 3% ao mês, o comum em loja.':WZ.jr==="nao"?'. Sem juros.':'')+'</p>';f=cont()}
+  else if(k==="anal"){b='<h2 class="q">Analisando seu mês…</h2><ul class="wchk"><li><i>✓</i>Quanto você tem e o que ainda vai pagar</li><li><i>✓</i>Parcelas que já estão no cartão</li><li><i>✓</i>O carro e as suas metas</li><li><i>✓</i>Quanto costuma sobrar</li></ul>';
+    setTimeout(()=>{const L=[...document.querySelectorAll(".wchk li")];L.forEach((li,i)=>setTimeout(()=>li.classList.add("ok"),280*(i+1)));setTimeout(()=>{if(WZ&&WZS[WZ.st]==="anal"){WZ.st=WZS.indexOf("ver");wzDraw()}},280*L.length+500)},30)}
+  else if(k==="ver"){const o=WZ.o,st=WZ.stt,mine=wzMine(),nI=ymIdx(today().slice(0,7)),mo=ym=>MES[+ym.slice(5,7)-1].slice(0,3).toLowerCase();
+    const how=o.n===1?"à vista":o.n+"x de "+fmt0(o.parc)+(WZ.who!=="M"?" (sua parte "+fmt0(o.mine)+")":"");
+    const H={ok:["Pode comprar.",WZ.mode==="dec"?"O melhor jeito é "+how+". Cabe no seu mês sem mexer no que você guarda.":"Pagando "+how+", cabe no seu mês sem mexer no que você guarda."],
+      w:["Dá, mas aperta.",o.aff.length?"Pagando "+how+", você guarda menos em "+o.aff.length+(o.aff.length>1?" meses":" mês")+".":"Pagando "+how+", sobra pouco até o salário."],
+      b:["Eu não compraria agora.",o.neg?"Pagando "+how+", falta "+fmt0(-o.negV)+" em "+MES[+o.negYm.slice(5,7)-1].toLowerCase()+" até para o necessário.":"Pagando "+how+", falta "+fmt0(-WZ.left)+" para fechar as contas até o salário."]}[st];
+    b='<div class="wver '+st+'"><span class="dot"></span><h2>'+H[0]+'</h2><p>'+H[1]+'</p>'+(o.total>WZ.V*1.001?'<span class="jr">⚠ +'+fmt0(o.total-WZ.V)+' de juros</span>':'')+'</div>';
+    if(WZ.free!=null){const a=Math.max(0,WZ.free),bb=Math.max(0,WZ.left),mx=Math.max(a,1);b+='<div class="wcard"><div class="hd"><span>Posso gastar até o salário</span><b class="num">'+fmt0(WZ.left)+'</b></div><div class="wbar"><i style="width:'+(bb/mx*100)+'%;background:var(--save)"></i><i style="width:'+((a-bb)/mx*100)+'%;background:'+(WZ.left<0?'var(--bad)':'var(--warn)')+'"></i></div><div class="wleg"><span><i style="background:var(--save)"></i>hoje <b>'+fmt0(WZ.free)+'</b></span><span><i style="background:var(--warn)"></i>a compra <b>−'+fmt0(o.mine)+'</b></span></div></div>'}
+    if(o.n>1){const B1=budgetFor(idxYm(nI+1),stats(),0),p0=Math.max(0,B1.parc-B1.fin);b+='<div class="wcard"><div class="hd"><span>Parcelas por mês</span><b class="num">'+fmt0(p0+o.mine)+'<small>/mês</small></b></div><div class="wbar"><i style="width:'+(p0/(p0+o.mine)*100)+'%;background:#5c7cfa"></i><i style="width:'+(o.mine/(p0+o.mine)*100)+'%;background:var(--warn)"></i></div><div class="wleg"><span><i style="background:#5c7cfa"></i>já tem <b>'+fmt0(p0)+'</b></span><span><i style="background:var(--warn)"></i>essa <b>+'+fmt0(o.mine)+'</b> até '+mo(idxYm(nI+o.n-1))+'</span></div></div>'}
+    if(WZ.short>1&&WZ.gs.length){b+='<div class="wlbl">O que acontece com as metas</div>'+WZ.gs.slice(0,3).map(x=>{const d=Math.ceil(WZ.short/x.give);return '<div class="wgoal"><span>'+goalEm(x.g.name)+'</span><span><b>'+esc(x.g.name)+'</b></span><span class="tg">+'+d+(d>1?' meses':' mês')+'</span></div>'}).join("")}
+    else if(st==="ok")b+='<div class="wgoal" style="grid-template-columns:32px 1fr"><span>🎯</span><span>Suas metas e o carro continuam no ritmo ✓</span></div>';
+    f=st==="ok"?cont("Continuar",0,'data-wzto="dec"'):cont("Ver como fazer caber",0,'data-wzto="cam"')}
+  else if(k==="cam"){const L=wzPaths();WZ.PL=L;b='<h2 class="q">Dá para fazer caber</h2><p class="sub">Escolha um caminho. Cada um mostra o que acontece com o seu mês.</p>'+L.map((x,i)=>'<button type="button" class="wo" data-wzpath="'+i+'" aria-pressed="'+(WZ.path===i)+'"><span class="ic">'+x.ic+'</span><span><b>'+esc(x.t)+'</b><small>'+esc(x.d)+'</small><span class="wtg'+(x.bad?' w':'')+'">'+x.tg+'</span></span><span></span></button>').join("");f=cont("Escolha um caminho",WZ.path==null,'data-wzto="dec"')}
+  else if(k==="dec"){const p=WZ.PL&&WZ.path!=null?WZ.PL[WZ.path]:null,sv=p&&p.k==="save"?p:(WZ.PL||wzPaths()).find(x=>x.k==="save"),buyO=p&&(p.k==="opt")?p.o:p&&p.k==="cx"?p.o:WZ.o,sugSave=WZ.stt!=="ok"&&(!p||p.k==="save");WZ.sv=sv;WZ.buyO=buyO;
+    const buyL=buyO.kind==="cx"?"Tirar da caixinha "+esc(buyO.sv.name):buyO.n===1?"À vista":buyO.n+"x de "+fmt0(buyO.parc);
+    b='<h2 class="q">Então, o que você vai fazer?</h2><p class="sub">'+esc(WZ.item)+' · '+fmt0(WZ.V)+'</p>'+
+      opt('data-wzdo="buy"',"🛒","Comprar agora",buyL+(p&&p.k==="cut"?" e segurar "+esc(p.t.replace("Gastar ","").replace(" a menos por mês",""))+"/mês nos desejos":"")+(WZ.stt==="ok"||(p&&p.k!=="save")?'<br><span class="wtg">Sugestão</span>':""),0,WZ.stt==="ok"||(p&&p.k!=="save")?" sug":"")+
+      opt('data-wzdo="save"',"🐷","Vou guardar primeiro","Meta de "+fmt0(sv.P)+" por mês, compra em "+MES[+sv.ym.slice(5,7)-1].toLowerCase()+" de "+sv.ym.slice(0,4)+(sugSave?'<br><span class="wtg">Sugestão</span>':""),0,sugSave?" sug":"")+
+      opt('data-wzdo="think"',"💤","Decidir amanhã","Fica guardado aqui. Se amanhã ainda quiser, volta",0)+
+      opt('data-wzdo="no"',"🙅","Vou desistir","Não preciso disso agora",0)}
+  else if(k==="fim"){const D=WZ.done;b='<div class="wdone"><div class="em">'+D[0]+'</div><h2>'+D[1]+'</h2><p>'+D[2]+'</p></div>';f='<button type="button" class="wzgo" data-wzclose>Pronto</button><button type="button" class="wsec" data-wzagain>Simular outra compra</button>'}
+  B.innerHTML=b;F.innerHTML=f;B.scrollTop=0;
+  const I=$("#wzI");if(I){I.oninput=()=>{WZ.item=I.value;F.querySelector(".wzgo").disabled=!I.value.trim()};I.onkeydown=e=>{if(e.key==="Enter"&&I.value.trim())wzNext()};setTimeout(()=>I.focus(),250)}
+  const V=$("#wzV");if(V){V.oninput=()=>{WZ.V=num(V.value)||0;F.querySelector(".wzgo").disabled=!(WZ.V>0)};V.onkeydown=e=>{if(e.key==="Enter"&&WZ.V>0)wzNext()};setTimeout(()=>V.focus(),250)}
+  const J=$("#wzJ");if(J)J.oninput=()=>{WZ.j=num(J.value)||0}}
+function wzNext(){const k=WZS[WZ.st];if(k==="item")wzGo("valor");else if(k==="valor")wzGo("quem");else if(k==="quem")wzGo("como");else if(k==="como"){if(WZ.mode==="parc")wzGo("vezes");else{wzCalc();wzGo("anal")}}else if(k==="vezes"){wzCalc();wzGo("anal")}}
+async function wzDo(a){const mine=wzMine(),item=WZ.item.trim()||"Compra";
+  if(a==="buy"){const o=WZ.buyO;if(!db){toast("Sem conexão");return}
+    if(o.kind==="cx"){const sv=o.sv,nv=r2(Math.max(0,lastV(sv)-mine)),hist=[...(sv.hist||[]),{d:today(),v:nv}].slice(-60);sv.hist=hist;queue("savings/"+sv.id,()=>db.doc("savings/"+sv.id).update({hist}));WZ.done=["🏦","Tirado da caixinha.",sv.name+" ficou com "+fmt0(nv)+". O seu mês continua igual."]}
+    else{const g=guessCat(item),d=today(),data={ym:d.slice(0,7),d,desc:item+(o.n>1?" ("+o.n+"x)":""),v:r2(o.parc),cat:(g&&g.cat)||"Compras",key:slug(item),method:o.n>1?"Crédito":"Pix",s:WZ.who,at:new Date().toISOString()};if(o.n>1)data.p="1/"+o.n;
+      try{const ref=db.collection("entries").doc();await ref.set(data);entries=[...entries.filter(x=>x.id!==ref.id),{...data,id:ref.id}];rebuild();fpCache=null}catch(e){toast("Não consegui salvar");return}
+      WZ.done=["🛒","Compra registrada.",esc(item)+" "+(o.n>1?"em "+o.n+"x de "+fmt0(o.parc):"à vista")+". Já entrou nos seus gastos"+(o.n>1?" e nas parcelas dos próximos meses":"")+"."]}}
+  else if(a==="save"){const sv=WZ.sv;if(!db){toast("Sem conexão");return}const prio=goals.reduce((m,g)=>Math.max(m,g.prio||0),0)+1;
+    try{await db.collection("goals").doc().set({name:item,target:r2(mine),due:sv.ym,monthly:sv.P,sav:[],cur:0,items:[],prio,from:"comprar",at:new Date().toISOString()})}catch(e){toast("Não consegui salvar");return}
+    WZ.done=["💰","Compra planejada.",fmt0(sv.P)+" por mês por "+sv.n+(sv.n>1?" meses":" mês")+". Em "+MES[+sv.ym.slice(5,7)-1].toLowerCase()+" de "+sv.ym.slice(0,4)+" você compra à vista, sem dívida. A meta já está na aba Metas."]}
+  else if(a==="think"){const L=wzThinkList().filter(t=>t.item!==item);L.push({item,V:WZ.V,who:WZ.who,at:today()});wzThinkSave(L);WZ.done=["💤","Fica para amanhã.","Deixei "+esc(item)+" em “Pensando ainda”, na aba Simular. Se amanhã ainda fizer sentido, é só tocar em “Ver de novo”."]}
+  else{const L=wzThinkList().filter(t=>t.item!==item);wzThinkSave(L);WZ.done=["🙌","Boa decisão.",fmt0(mine)+" continuam com você."]}
+  if(a!=="think"){const L=wzThinkList().filter(t=>t.item!==item);wzThinkSave(L)}
+  WZ.hist=[];WZ.st=WZS.indexOf("fim");wzDraw();render();if(navigator.vibrate)navigator.vibrate(15)}
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-wzopen],[data-wzclose],[data-wzback],[data-wznext],[data-wzto],[data-wzitem],[data-wzv],[data-wzwho],[data-wzmode],[data-wzn],[data-wzjr],[data-wzpath],[data-wzdo],[data-wzagain],[data-thk],[data-thkdel]");if(!t)return;const d=t.dataset;
+  if("wzopen" in d)return wzOpen();if(d.thk!=null){const x=wzThinkList()[+d.thk];if(x)wzOpen({item:x.item,V:x.V,who:x.who||"M",st:3,hist:[0,1,2]});return}
+  if(d.thkdel!=null){const L=wzThinkList();L.splice(+d.thkdel,1);wzThinkSave(L);renderThink();return}
+  if(!WZ)return;
+  if("wzclose" in d)return wzClose();if("wzagain" in d){wzClose();return wzOpen()}
+  if("wzback" in d){if(WZ.hist.length){WZ.st=WZ.hist.pop();if(WZS[WZ.st]==="anal")WZ.st=WZ.hist.pop()??0;wzDraw()}return}
+  if("wznext" in d)return wzNext();if(d.wzto)return wzGo(d.wzto);
+  if(d.wzitem){WZ.item=d.wzitem;return wzGo("valor")}
+  if(d.wzv){WZ.V=+d.wzv;return wzGo("quem")}
+  if(d.wzwho){WZ.who=d.wzwho;return wzGo("como")}
+  if(d.wzmode){WZ.mode=d.wzmode;return wzNext()}
+  if(d.wzn){WZ.n=+d.wzn;return wzDraw()}
+  if(d.wzjr){WZ.jr=d.wzjr;return wzDraw()}
+  if(d.wzpath!=null){WZ.path=+d.wzpath;return wzDraw()}
+  if(d.wzdo)return wzDo(d.wzdo)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&WZ)wzClose()});
+
 // ---------- olhinho ----------
 const EYE_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -1268,7 +1416,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612160140";
+const APP_VER="202612171130";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1667,7 +1815,7 @@ function fillMonths(){
   if(!cur||!months[cur])cur=months[today().slice(0,7)]?today().slice(0,7):keys[0]||null;
   sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+(k.slice(0,4)===today().slice(0,4)?"":" "+k.slice(2,4)))+'</option>').join("")||'<option>—</option>';
 }
-function render(){try{if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas();else if(tab==="plano")renderPlano()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
+function render(){try{if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas();else if(tab==="plano")renderPlano();else if(tab==="simular")renderThink()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
 let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebuild();fpCache=null;fillMonths();fillDescs();render()})}
 showTab(/access_token|error=/.test(location.hash)?"inicio":(location.hash.slice(1)||"inicio"));
 
