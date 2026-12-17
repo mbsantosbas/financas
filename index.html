@@ -652,6 +652,12 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 .wdone{text-align:center;padding-top:40px}.wdone .em{font-size:54px}.wdone h2{font-size:30px!important;letter-spacing:-.03em;margin:12px 0 8px!important;font-weight:800}.wdone p{color:var(--mut);font-size:15px;line-height:1.5}
 .wsec{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:14px;font-weight:700;font-size:15px;margin-top:10px;cursor:pointer}
 .thk{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:12px 14px;margin-top:10px}.thk .em{font-size:22px;text-align:center}.thk small{color:var(--mut);display:block;font-size:12.5px}
+
+.u-brl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20'%3E%3Ctext x='0' y='15' font-family='-apple-system,system-ui,Segoe UI,Roboto,sans-serif' font-size='15' font-weight='700' fill='%238e8e96'%3ER%24%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px center!important;padding-left:40px!important}
+.u-pct{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20'%3E%3Ctext x='0' y='15' font-family='-apple-system,system-ui,Segoe UI,Roboto,sans-serif' font-size='15' font-weight='700' fill='%238e8e96'%3E%25%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;padding-right:34px!important}
+.u-dia{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='20'%3E%3Ctext x='0' y='15' font-family='-apple-system,system-ui,Segoe UI,Roboto,sans-serif' font-size='15' font-weight='700' fill='%238e8e96'%3Edia%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:12px center!important;padding-left:42px!important}
+.u-mes{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='20'%3E%3Ctext x='0' y='15' font-family='-apple-system,system-ui,Segoe UI,Roboto,sans-serif' font-size='15' font-weight='700' fill='%238e8e96'%3Emeses%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:66px!important}
+.u-x{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='20'%3E%3Ctext x='0' y='15' font-family='-apple-system,system-ui,Segoe UI,Roboto,sans-serif' font-size='15' font-weight='700' fill='%238e8e96'%3Evezes%3C/text%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;padding-right:64px!important}
 .lead{color:var(--mut);font-size:14.5px;margin:2px 2px 6px;line-height:1.4}
 details.more{margin-top:18px}details.more>summary{list-style:none;cursor:pointer;text-align:center;font-weight:700;font-size:15px;color:var(--mut);padding:14px;border:1px dashed var(--line);border-radius:16px}
 details.more>summary::-webkit-details-marker{display:none}details.more[open]>summary{margin-bottom:4px}
@@ -1432,6 +1438,17 @@ document.addEventListener("click",ev=>{const t=ev.target.closest("[data-wzopen],
   if(d.wzdo)return wzDo(d.wzdo)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&WZ)wzClose()});
 
+
+// ---------- unidade fixa dentro dos campos (R$, %, dia) ----------
+const PCT_ID=new Set(["cPct","sD","sJ","sR","wzJ","o_pct"]);
+function unitOf(el){if(el.id==="wzV")return"";const t=((el.placeholder||"")+" "+(el.getAttribute("aria-label")||"")+" "+(el.name||"")).toLowerCase();
+  if(PCT_ID.has(el.id)||/%|juros|rendimento|porcent/.test(t))return"u-pct";if(el.id==="cRes")return"u-mes";
+  if(el.getAttribute("inputmode")==="numeric"){if(el.name==="mq")return"u-x";return"u-dia"}return"u-brl"}
+function affix(root){(root||document).querySelectorAll('input[inputmode="decimal"],input[inputmode="numeric"]').forEach(el=>{if(el.dataset.afx)return;el.dataset.afx=1;const u=unitOf(el);if(!u)return;el.classList.add(u);
+  if(el.placeholder)el.placeholder=el.placeholder.replace(/\s*\(R\$\)|\s*R\$\s*/g," ").replace(/\s*%\s*/g," ").replace(/\s+/g," ").trim()||(u==="u-brl"?"0,00":"")})}
+try{new MutationObserver(()=>affix()).observe(document.body,{childList:true,subtree:true})}catch(_){}
+affix();
+
 // ---------- olhinho ----------
 const EYE_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
@@ -1441,7 +1458,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612171810";
+const APP_VER="202612171830";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
