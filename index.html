@@ -665,6 +665,8 @@ details.more>summary::-webkit-details-marker{display:none}details.more[open]>sum
 <h2>Este mês</h2>
 <div class="card" id="plSal"></div>
 <div id="plAlert"></div>
+<h2>Projeção: próximos 6 meses</h2>
+<div class="card" id="plProj"></div>
 <h2>Próximos meses</h2>
 <div class="card" id="plMonths"></div>
 <details class="more"><summary>Ver mais detalhes</summary>
@@ -1200,6 +1202,19 @@ function foodWeek(cap){const t=new Date(),dow=(t.getDay()+6)%7,mon=new Date(t);m
   const wk=Math.round(cap*12/52/5)*5;return{v,wk,left:wk-v,days:7-dow}}
 const PCHK=[["payday","No dia do salário, guardar os "+"30% primeiro"],["noparc","Não parcelar nada novo"],["ifood","iFood no máximo 2 vezes por semana"],["log","Lançar todo gasto no mesmo dia"],["debit","Comida e bebida no débito (você vê o dinheiro saindo)"]];
 const alertHtml=A=>A.map(a=>'<div class="palert '+(a[0]==="y"?"r":a[0])+'"'+(a[0]==="y"?' style="background:color-mix(in srgb,var(--warn) 10%,var(--card));border-color:color-mix(in srgb,var(--warn) 35%,transparent)"':'')+'><span class="e">'+a[1]+'</span><span><b class="t"'+(a[0]==="y"?' style="color:var(--warn)"':'')+'>'+a[2]+'</b>'+a[3]+'</span></div>').join("");
+function renderProj(R){const el=$("#plProj");if(!el)return;
+  const W=340,H=176,top=26,bot=40,ch=H-top-bot,mxV=Math.max(1,...R.map(B=>Math.abs(B.free))),bw=W/R.length,sh=v=>HIDE?"•••":(Math.abs(v)>=1000?(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":Math.round(v).toString());
+  const minF=R.reduce((a,B)=>B.free<a.free?B:a,R[0]),maxF=R.reduce((a,B)=>B.free>a.free?B:a,R[0]),sav=R.reduce((t,B)=>t+B.svB,0);
+  let g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Quanto sobra para viver nos próximos 6 meses" style="display:block;overflow:visible">';
+  g+='<line x1="0" x2="'+W+'" y1="'+(top+ch)+'" y2="'+(top+ch)+'" stroke="var(--line)" stroke-width="1"/>';
+  R.forEach((B,i)=>{const v=Math.max(0,B.free),h=Math.max(3,v/mxV*ch),x=i*bw+bw*0.18,w=bw*0.64,y=top+ch-h,c=B.free<B.ess?"var(--bad)":B===maxF?"var(--save)":"#f08c00",m=MES[+B.ym.slice(5,7)-1].slice(0,3);
+    g+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="8" fill="'+c+'"/>';
+    g+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(y-7).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">'+sh(B.free)+'</text>';
+    g+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(top+ch+17)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+m+'</text>';
+    g+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(top+ch+33)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--save)">'+(B.svB>0.5?"+"+sh(B.svB):"—")+'</text>'});
+  g+='</svg>';
+  el.innerHTML='<div class="row" style="align-items:flex-end;margin-bottom:6px"><div class="grow"><span class="mut" style="font-size:13px;font-weight:600">Sobra para viver, por mês</span><div style="font-size:15px;font-weight:700;margin-top:2px">de '+fmt0(minF.free)+' a '+fmt0(maxF.free)+'</div></div><div style="text-align:right"><span class="mut" style="font-size:12px">guardado em 6 meses</span><div class="num" style="font-size:18px;font-weight:800;color:var(--save)">+'+fmt0(sav)+'</div></div></div>'+g+
+    '<p class="mut" style="font-size:12px;margin:6px 0 0;line-height:1.45">Barra = o que sobra depois de guardar, contas fixas e parcelas. Verde embaixo = vai para a caixinha. '+(maxF.free-minF.free>50?'O mês mais folgado é '+MES[+maxF.ym.slice(5,7)-1].toLowerCase()+', quando já acabaram mais parcelas.':'')+' Cada mês é pago com o salário do mês seguinte. Muda sozinho quando você lança algo.</p>'}
 function renderPlano(){
   const inc=+cfg.income||0,mes=ym=>MES[+ym.slice(5,7)-1],ml=ym=>mes(ym).toLowerCase();
   if(!inc){$("#plHero").innerHTML='<div class="phero"><small>Seu plano</small><div class="big">Falta o salário</div><div class="nt">Coloque seu salário em Início → Mais → Renda, perfil e ajustes.</div></div>';["#plAlert","#plSal","#plCats","#plMonths","#plFoodCard","#plChk","#plDiag"].forEach(x=>$(x).innerHTML="");return}
@@ -1236,6 +1251,7 @@ function renderPlano(){
     '<p class="mut" style="font-size:12.5px;margin:10px 0 0">Primeiro o necessário (comida, transporte, casa, saúde). Bebida, saídas e compras ficam com o que sobra.</p>';
   // próximos meses
   const rows=[];for(let i=0;i<7;i++){const ym=idxYm(ymIdx(nowYm)+i),B=budgetFor(ym,S);rows.push(B)}
+  try{renderProj(rows.slice(1,7))}catch(e){console.error(e)}
   const mx=inc;$("#plMonths").innerHTML=rows.map((B,i)=>{const w=v=>(Math.max(0,v)/mx*100).toFixed(1)+"%",okE=B.free>=B.ess;
     return '<div class="pm"><div class="mn">'+mes(B.ym).slice(0,3)+'<small>'+B.ym.slice(0,4)+'</small></div><div><div class="sb"><i style="width:'+w(B.sv)+';background:#2f9e44"></i><i style="width:'+w(B.fx+B.fin)+';background:#9aa0ac"></i><i style="width:'+w(B.parc-B.fin)+';background:#5c6bc0"></i><i style="width:'+w(B.free)+';background:#f08c00"></i></div><div class="tx">'+(B.parc-B.fin>1?'ainda tem '+fmt0(B.parc-B.fin)+' de parcelas':'sem parcelas antigas 🎉')+(okE?'':' · <b style="color:var(--bad)">apertado</b>')+'</div></div><div class="gv num"><span style="color:var(--ink)">'+fmt0(B.free)+'</span><small>para viver</small></div></div>'}).join("")+
     '<div class="lg2"><span><i style="background:#2f9e44"></i>guardar '+pc+'%</span><span><i style="background:#9aa0ac"></i>fixos (com carro)</span><span><i style="background:#5c6bc0"></i>parcelas</span><span><i style="background:#f08c00"></i>para viver</span></div>'+
@@ -1425,7 +1441,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612171800";
+const APP_VER="202612171810";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
