@@ -1207,14 +1207,14 @@ function renderProj(R){const el=$("#plProj");if(!el)return;
   const minF=R.reduce((a,B)=>B.free<a.free?B:a,R[0]),maxF=R.reduce((a,B)=>B.free>a.free?B:a,R[0]),sav=R.reduce((t,B)=>t+B.svB,0);
   let g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Quanto sobra para viver nos próximos 6 meses" style="display:block;overflow:visible">';
   g+='<line x1="0" x2="'+W+'" y1="'+(top+ch)+'" y2="'+(top+ch)+'" stroke="var(--line)" stroke-width="1"/>';
-  R.forEach((B,i)=>{const v=Math.max(0,B.free),h=Math.max(3,v/mxV*ch),x=i*bw+bw*0.18,w=bw*0.64,y=top+ch-h,c=B.free<B.ess?"var(--bad)":B===maxF?"var(--save)":"#f08c00",m=MES[+B.ym.slice(5,7)-1].slice(0,3);
+  R.forEach((B,i)=>{const v=Math.max(0,B.free),h=Math.max(3,v/mxV*ch),x=i*bw+bw*0.18,w=bw*0.64,y=top+ch-h,c=B.free<B.ess?"var(--bad)":"#f08c00",m=MES[+B.ym.slice(5,7)-1].slice(0,3);
     g+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="8" fill="'+c+'"/>';
     g+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(y-7).toFixed(1)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">'+sh(B.free)+'</text>';
     g+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(top+ch+17)+'" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">'+m+'</text>';
     g+='<text x="'+(i*bw+bw/2).toFixed(1)+'" y="'+(top+ch+33)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--save)">'+(B.svB>0.5?"+"+sh(B.svB):"—")+'</text>'});
   g+='</svg>';
   el.innerHTML='<div class="row" style="align-items:flex-end;margin-bottom:6px"><div class="grow"><span class="mut" style="font-size:13px;font-weight:600">Sobra para viver, por mês</span><div style="font-size:15px;font-weight:700;margin-top:2px">de '+fmt0(minF.free)+' a '+fmt0(maxF.free)+'</div></div><div style="text-align:right"><span class="mut" style="font-size:12px">guardado em 6 meses</span><div class="num" style="font-size:18px;font-weight:800;color:var(--save)">+'+fmt0(sav)+'</div></div></div>'+g+
-    '<p class="mut" style="font-size:12px;margin:6px 0 0;line-height:1.45">Barra = o que sobra depois de guardar, contas fixas e parcelas. Verde embaixo = vai para a caixinha. '+(maxF.free-minF.free>50?'O mês mais folgado é '+MES[+maxF.ym.slice(5,7)-1].toLowerCase()+', quando já acabaram mais parcelas.':'')+' Cada mês é pago com o salário do mês seguinte. Muda sozinho quando você lança algo.</p>'}
+    '<p class="mut" style="font-size:12px;margin:6px 0 0;line-height:1.45">Barra laranja: o que sobra para viver depois de guardar, contas fixas e parcelas. Número verde: o que vai para a caixinha. '+(maxF.free-minF.free>50?'Sobra mais a partir de '+MES[+maxF.ym.slice(5,7)-1].toLowerCase()+', quando as parcelas antigas acabam. ':'')+'Muda sozinho quando você lança algo.</p>'}
 function renderPlano(){
   const inc=+cfg.income||0,mes=ym=>MES[+ym.slice(5,7)-1],ml=ym=>mes(ym).toLowerCase();
   if(!inc){$("#plHero").innerHTML='<div class="phero"><small>Seu plano</small><div class="big">Falta o salário</div><div class="nt">Coloque seu salário em Início → Mais → Renda, perfil e ajustes.</div></div>';["#plAlert","#plSal","#plCats","#plMonths","#plFoodCard","#plChk","#plDiag"].forEach(x=>$(x).innerHTML="");return}
