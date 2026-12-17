@@ -474,6 +474,7 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <div class="tools">
   <div class="seg" role="group" aria-label="Filtro" id="flt"><button data-f="all" aria-pressed="true">Todos</button><button data-f="rev" aria-pressed="false">Para revisar</button><button data-f="div" aria-pressed="false">Divididos</button></div>
   <input id="q" type="search" placeholder="Buscar" aria-label="Buscar">
+  <div class="seg" role="group" aria-label="Ordem" id="gOrd"><button data-o="rec">Recentes</button><button data-o="old">Antigos</button><button data-o="big">Maior R$</button><button data-o="small">Menor R$</button></div>
 </div>
 <p class="mut" style="font-size:12.5px;margin:2px 2px 0">Toque num gasto para mudar a categoria ou de quem é: <b>Eu</b> · <b style="color:var(--ela)">/</b> meio a meio · <b style="color:var(--ela)">C</b> da Clarice · <b style="color:#0c8599">/M</b> meio a meio com o Moisés · <b style="color:#0c8599">Mo</b> do Moisés · 📌 sempre igual.</p>
 <div id="list"><p class="empty">Carregando…</p></div>
@@ -775,6 +776,7 @@ const ini=c=>String(c||"?").replace(/^i/,"I").slice(0,2);
 
 let db=null,rawM={},rawK={},entries=[],income=[],savings=[],goals=[],limits={},months={},marks={},rules={};
 let cfg={income:0,fixed:[],savePct:40,reserveMonths:6,acertos:[]};
+let gSort=(()=>{try{return localStorage.getItem("fin_gsort")||"rec"}catch(_){return"rec"}})(),rowAcc=null;
 let cur=null,tab="inicio",filter="all",q="",restArm=false,fMethod="Crédito",fWho="M",fCat="Alimentação",openRow=null;
 let toastT=null;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),2600)}
@@ -916,9 +918,15 @@ function renderGastos(){
   if(openCat){const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r){r.classList.add("open");fillCat(r,openCat)}}
   // lista
   const qq=q.trim().toLowerCase();
-  const html=accs(M).map(a=>{
-    const rows=a.items.filter(it=>{const e=eff(it);if(filter==="rev"&&e.s)return false;if(filter==="div"&&e.s!=="E"&&e.s!=="SE")return false;
-      if(qq&&!(it.desc+" "+(it.raw||"")+" "+catOf(it)).toLowerCase().includes(qq))return false;return true});
+  document.querySelectorAll("#gOrd button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o===gSort));
+  const keep=it=>{const e=eff(it);if(filter==="rev"&&e.s)return false;if(filter==="div"&&e.s!=="E"&&e.s!=="SE")return false;if(qq&&!(it.desc+" "+(it.raw||"")+" "+catOf(it)).toLowerCase().includes(qq))return false;return true};
+  const byD=(a,b)=>String(a.d||"").localeCompare(String(b.d||""))||(a.at||"").localeCompare(b.at||"");
+  let html;
+  if(gSort==="big"||gSort==="small"){rowAcc=new Map();const all=[];for(const a of accs(M))for(const it of a.items)if(keep(it)){all.push(it);if(accs(M).length>1)rowAcc.set(it,a.name)}
+    all.sort((a,b)=>gSort==="big"?(+b.v||0)-(+a.v||0):(+a.v||0)-(+b.v||0));
+    html=all.length?'<section class="acc"><div class="acch"><h3>'+(gSort==="big"?"Do maior para o menor":"Do menor para o maior")+'</h3><small class="mut">'+all.length+' gastos</small></div><div class="list">'+all.map(row).join("")+'</div></section>':"";rowAcc=null}
+  else html=accs(M).map(a=>{
+    const rows=a.items.filter(keep).sort((x,y)=>gSort==="old"?byD(x,y):byD(y,x));
     if(!rows.length&&(filter!=="all"||qq))return"";
     const ok=Math.abs((a.read||0)-(a.purchasesStatement??a.read??0))<0.01;
     const head=a.manual?'<small class="mut">'+(a.app?"lançado por você":"lançado à mão")+'</small>':'<small class="'+(ok?"ok":"ko")+'">'+(ok?"✓ confere":"⚠ não confere")+' · vence '+esc(dm(a.due))+'</small>';
@@ -942,7 +950,7 @@ function renderGastos(){
 function row(it){
   const e=eff(it),cat=catOf(it),selCat=rawCatOf(it),pinned=rules[it.key];const[me,ela]=shares(it.v,e.s);
   const tags=[];tags.push('<span class="chip"><i class="dot" style="background:'+col(cat)+'"></i>'+esc(cat)+'</span>');
-  if(it.p)tags.push('<span class="chip">'+esc(it.p)+'</span>');if(it.method)tags.push('<span class="chip">'+esc(it.method)+'</span>');
+  if(rowAcc&&rowAcc.get(it))tags.push('<span class="chip">💳 '+esc(rowAcc.get(it))+'</span>');if(it.p)tags.push('<span class="chip">'+esc(it.p)+'</span>');if(it.method)tags.push('<span class="chip">'+esc(it.method)+'</span>');
   if(e.s==="E")tags.push('<span class="chip" style="color:var(--ela)">meio a meio</span>');if(e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">da Clarice</span>');if(e.s==="X")tags.push('<span class="chip">não conta</span>');if(e.s==="EM")tags.push('<span class="chip" style="color:#0c8599">meio a meio · Moisés</span>');if(e.s==="SM")tags.push('<span class="chip" style="color:#0c8599">do Moisés</span>');
   if(e.src==="r")tags.push('<span class="chip">📌</span>');if(it.match)tags.push('<span class="chip" style="color:var(--save)">✓ extrato</span>');if(!e.s)tags.push('<span class="chip" style="color:var(--warn)">revisar</span>');
   return '<div class="it'+(e.s?"":" rv")+(openRow===it.id?" open":"")+'" data-id="'+esc(it.id)+'"><div class="hd"><span class="dt num">'+esc(dm(it.d))+'</span><span class="ds">'+esc(it.desc)+'<small>'+tags.join("")+'</small></span><span class="val num">'+fmt(it.v)+'</span></div>'+
@@ -967,6 +975,7 @@ $("#list").addEventListener("click",ev=>{
 $("#list").addEventListener("change",ev=>{const s=ev.target.closest("select[data-cat]");if(!s)return;const id=s.closest(".it").dataset.id;openRow=id;const it=allItems().find(i=>i.id===id);if(it&&it.eid)updEntry(it.eid,{cat:s.value});else setMark(id,{c:s.value})});
 document.querySelectorAll("#flt button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("#flt button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
 $("#q").addEventListener("input",e=>{q=e.target.value;render()});
+$("#gOrd").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b)return;gSort=b.dataset.o;try{localStorage.setItem("fin_gsort",gSort)}catch(_){}render()});
 $("#rest").onclick=()=>{
   const pend=allItems().filter(i=>!eff(i).s);if(!pend.length)return;
   if(!restArm){restArm=true;$("#rest").textContent="Confirmar: "+pend.length+" itens como só meus";setTimeout(()=>{restArm=false;$("#rest").textContent="Marcar o restante como só meu"},5000);return}
@@ -1416,7 +1425,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612171130";
+const APP_VER="202612171740";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
