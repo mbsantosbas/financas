@@ -390,11 +390,9 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <details class="box" id="scBox"><summary><span class="mi" style="background:#0e8fd6">📲</span><span class="mt">Atalho de dois toques</span></summary><div class="in">
   <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
   <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
-    <li><b>Instale o atalho</b><br><span id="scInst"></span></li>
-    <li><b>Gere a sua chave</b> e cole no atalho no lugar de <code>COLE_SUA_CHAVE</code>.<br>
-      <button class="btn2" id="scGen" type="button" style="margin-top:8px">Gerar minha chave</button>
-      <div id="scKey" style="display:none;margin-top:8px"><input id="scKeyV" readonly aria-label="Sua chave" style="font:14px ui-monospace,monospace"><button class="btn" id="scCopy" type="button" style="width:100%;margin-top:8px">Copiar chave</button><p class="mut" style="font-size:12.5px;margin:6px 0 0">Ela aparece só agora. Gerar de novo cancela a anterior (use se perder o celular).</p></div></li>
-    <li><b>Ligue nos dois toques</b>: Ajustes → Acessibilidade → Toque → Tocar Atrás → Toque Duplo → escolha <b>Lançar gasto</b>.</li>
+    <li><b>Gere a sua chave</b><br><button class="btn2" id="scGen" type="button" style="margin-top:8px">Gerar minha chave</button><div id="scKey" style="display:none;margin-top:8px"><input id="scKeyV" readonly aria-label="Sua chave" style="font:14px ui-monospace,monospace"><button class="btn" id="scCopy" type="button" style="width:100%;margin-top:8px">Copiar chave</button><p class="mut" style="font-size:12.5px;margin:6px 0 0">Ela aparece só agora. Gerar de novo cancela a anterior.</p></div></li>
+    <li><b>Monte o atalho</b> no app Atalhos: toque em <b>+</b> e adicione 3 ações, buscando por estas palavras:<ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:10px"><li>"<b>entrada</b>": Solicitar/Pedir Entrada, tipo Texto. Pergunta: <i>Gastou com quê?</i></li><li>"<b>conteúdo url</b>": Obter Conteúdo de URL. Cole o endereço, toque na seta e escolha Método <b>POST</b> e Corpo <b>JSON</b>. Adicione 2 campos de texto: <code>token</code> com a chave e <code>texto</code> com a variável Entrada Fornecida.<button class="btn2" id="scUrl" type="button" style="width:100%;margin-top:8px">Copiar endereço</button></li><li>"<b>notificação</b>": Mostrar Notificação, com a variável Conteúdo da URL.</li></ol><p class="mut" style="font-size:13px;margin:8px 0 0">Dê o nome <b>Lançar gasto</b> e toque nele uma vez para permitir a conexão.</p><span id="scInst" hidden></span></li>
+    <li><b>Troque nos dois toques</b>: Ajustes → Acessibilidade → Toque → Tocar Atrás → Toque Duplo → <b>Lançar gasto</b>. Se lá estiver um atalho que abre o app, é ele que deixa lento.</li>
   </ol>
   <details style="margin-top:14px"><summary class="mut" style="font-size:13px;cursor:pointer">Exemplos do que escrever</summary><p class="mut" style="font-size:13.5px;margin:6px 0 0">ifood 105 meio a meio · uber 23,50 pix · mercado 230 dividido débito · presente 80 <span data-pn="low">clarice</span> · farmácia 45<br>Sem dizer de quem é: vale a regra 📌 do lugar, senão só seu. Sem forma de pagamento: crédito.</p></details>
 </div></details>
@@ -1679,7 +1677,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231430";
+const APP_VER="202612231500";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -2192,6 +2190,7 @@ $("#scGen").onclick=async()=>{const b=$("#scGen");b.disabled=true;b.textContent=
     const{error}=await sb.rpc("set_quick_token",{p_hash:hash});if(error)throw error;
     $("#scKeyV").value=token;$("#scKey").style.display="";b.textContent="Gerar outra chave";}
   catch(e){toast("Não consegui gerar a chave ("+(e.message||e)+")");b.textContent="Gerar minha chave"}b.disabled=false};
+$("#scUrl").onclick=async()=>{try{await navigator.clipboard.writeText(LANCAR_URL);toast("Endereço copiado ✓")}catch(_){toast("Não consegui copiar")}};
 $("#scCopy").onclick=async()=>{const i=$("#scKeyV");try{await navigator.clipboard.writeText(i.value);toast("Chave copiada ✓")}catch(_){i.select();toast("Selecione e copie")}};
 $("#logout").onclick=async()=>{if(DB&&DB.pending()){toast("Ainda há lançamentos esperando internet. Conecte e espere enviar antes de sair.");return}try{[LS_DATA,LS_OUT,LS_HH,"fin-par"].forEach(k=>localStorage.removeItem(k))}catch(_){}if(sb)await sb.auth.signOut();location.reload()};
 $("#lOff").onclick=()=>{const D=openOffline();if(D){location.hash="lancar";start(D.db)}};
