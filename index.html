@@ -380,6 +380,7 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <details class="box"><summary><span class="mi" style="background:#8b5cf6">📈</span><span class="mt">Quanto guardei por mês</span></summary><div class="in" id="hist"></div></details>
 <details class="box"><summary><span class="mi" style="background:#d97706">🎯</span><span class="mt">Caixinhas</span></summary><div class="in"><div class="jars" id="jars"></div></div></details>
 </div>
+<button class="box tutrow" data-goto="claude" type="button"><span class="mi" style="background:#c96442">✳️</span><span class="mt">Conectar ao meu Claude</span><span class="chev2">›</span></button>
 <button class="box tutrow" data-goto="regras" type="button"><span class="mi" style="background:#0c8599">📐</span><span class="mt">Minhas regras de divisão</span><span class="chev2">›</span></button>
 <button class="box tutrow" id="tutOpenBtn" type="button"><span class="mi" style="background:#e67700">❓</span><span class="mt">Como usar o app</span><span class="chev2">›</span></button>
 <details class="box" id="scBox"><summary><span class="mi" style="background:#0e8fd6">📲</span><span class="mt">Atalho de dois toques</span></summary><div class="in">
@@ -437,20 +438,21 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 </section>
 <section class="tab" id="t-regras"><p class="lead">Diga como cada gasto deve ser calculado. A regra vale para os próximos lançamentos da sua conta, e você ainda pode mudar um por um.</p><div class="card" id="rgL" style="padding:4px 16px"></div><h2>Nova regra</h2><form class="card" id="rgF" autocomplete="off" style="display:grid;gap:12px"></form><p class="mut" style="font-size:12.5px">Se a regra dividir com outra porcentagem, a outra pessoa vê a porcentagem na tela Acerto. Combine antes.</p></section>
 <style>.pcs{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.pcs span{flex:1}.pcs select{width:auto;min-height:40px;padding:4px 30px 4px 12px}</style>
-<section class="tab" id="t-extrato">
-<style>.xi{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.xi:last-child{border:0}.xi .row{gap:10px;align-items:flex-start}.xi input[type=checkbox]{-webkit-appearance:auto;appearance:auto;accent-color:var(--save);width:22px;height:22px;min-height:0;flex:none;margin:2px 0 0}.xi.off{opacity:.55}.xi select{min-height:38px;font-size:14px;padding:4px 30px 4px 10px;width:100%}.xi .xc{display:grid;gap:8px}.xi .seg{width:100%}.xi .seg button{font-size:13px;min-height:38px;padding:0 4px;white-space:nowrap}.xi small{display:block}#clKey[hidden]{display:none!important}</style>
-<div class="card" id="extIn"><b>Escolha o arquivo do banco</b><p class="mut" style="font-size:14px;margin:6px 0 12px">Baixe a fatura ou o extrato no app do banco em <b>OFX</b> ou <b>CSV</b> e abra aqui. O arquivo é lido no seu celular e não é enviado para lugar nenhum. Só vai para a sua conta o que você salvar.</p>
-<label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Escolher arquivo<input type="file" id="extF" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></label><p id="extMsg" style="margin:10px 0 0;font-size:14px" role="status"></p></div>
-<div id="extOut"></div>
-<details class="box" id="clBox" style="margin-top:12px"><summary><span class="mi" style="background:#c96442">✳️</span><span class="mt">Enviar pelo meu Claude (PDF ou print)</span></summary><div class="in">
-<div class="note" style="--c:var(--warn);margin:0 0 12px"><b>Usa o limite do seu plano do Claude.</b> O extrato é lido pelo Claude, fora deste app. Ele só pode conferir e acrescentar gastos e guardar regras na sua conta: não apaga, não edita gastos e não mexe no app.</div>
+<section class="tab" id="t-claude"><div class="card" id="clBox">
+<div class="note" style="--c:var(--warn);margin:0 0 12px"><b>Usa o limite do seu plano do Claude.</b> O extrato é lido pelo Claude, fora deste app. Ele pode lançar, corrigir e apagar os <b>seus</b> gastos e guardar suas regras, sempre pedindo o seu ok. O que ele apaga vai para a lixeira, aqui embaixo. Ele não mexe no app nem na conta da outra pessoa.</div>
 <div id="clOn" hidden><p style="margin:0 0 10px">✓ Você já tem uma chave ativa.</p><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir o Claude</a><button class="btn2" type="button" id="clMsg" style="width:100%;margin-top:8px">Copiar pedido pronto</button></div>
 <p class="mut" style="font-size:14px;margin:12px 0 6px">Para conectar, uma vez só:</p>
 <ol class="mut" style="font-size:14px;margin:0 0 12px;padding-left:20px;display:grid;gap:6px"><li>Toque em <b>Gerar chave do Claude</b> abaixo.</li><li>Abra <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">claude.ai/customize/connectors</a> no navegador e toque em <b>Add</b> e <b>Add custom connector</b> (Adicionar conector personalizado).</li><li>Cole o <b>endereço</b>.</li><li>Em <b>Sign-in method</b> (forma de entrar), escolha <b>API key</b>, cole a <b>chave</b> e deixe <b>Authorization: Bearer</b>.</li></ol>
 <button class="btn2" type="button" id="clGen" style="width:100%">Gerar chave do Claude</button>
 <div id="clKey" hidden style="margin-top:10px;display:grid;gap:8px"></div>
 <button class="btn2" type="button" id="clOff" hidden style="width:100%;margin-top:8px;color:var(--bad)">Cancelar acesso do Claude</button>
-</div></details>
+</div><div id="lxBox" hidden><h2>Apagados pelo Claude</h2><div class="card" id="lxL" style="padding:4px 16px"></div></div></section>
+<section class="tab" id="t-extrato">
+<style>.xi{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.xi:last-child{border:0}.xi .row{gap:10px;align-items:flex-start}.xi input[type=checkbox]{-webkit-appearance:auto;appearance:auto;accent-color:var(--save);width:22px;height:22px;min-height:0;flex:none;margin:2px 0 0}.xi.off{opacity:.55}.xi select{min-height:38px;font-size:14px;padding:4px 30px 4px 10px;width:100%}.xi .xc{display:grid;gap:8px}.xi .seg{width:100%}.xi .seg button{font-size:13px;min-height:38px;padding:0 4px;white-space:nowrap}.xi small{display:block}#clKey[hidden]{display:none!important}</style>
+<div class="card" id="extIn"><b>Escolha o arquivo do banco</b><p class="mut" style="font-size:14px;margin:6px 0 12px">Baixe a fatura ou o extrato no app do banco em <b>OFX</b> ou <b>CSV</b> e abra aqui. O arquivo é lido no seu celular e não é enviado para lugar nenhum. Só vai para a sua conta o que você salvar.</p>
+<label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Escolher arquivo<input type="file" id="extF" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></label><p id="extMsg" style="margin:10px 0 0;font-size:14px" role="status"></p></div>
+<div id="extOut"></div>
+<button class="box tutrow" data-goto="claude" type="button" style="margin-top:12px"><span class="mi" style="background:#c96442">✳️</span><span class="mt">Tem só PDF ou print? Use o seu Claude</span><span class="chev2">›</span></button>
 </section>
 <section class="tab" id="t-acerto">
 <div class="row" style="justify-content:space-between;margin:0 0 10px"><button class="btn2" type="button" id="acPrev" aria-label="Mês anterior">‹</button><b id="acMes" style="font-size:17px"></b><button class="btn2" type="button" id="acNext" aria-label="Próximo mês">›</button></div>
@@ -1218,7 +1220,7 @@ function renderExt(){const o=$("#extOut");if(!EXT){o.innerHTML="";return}const S
   '<div class="card" style="margin-top:12px;padding:4px 16px">'+(S.map((x,i)=>'<div class="xi'+(x.on?"":" off")+'" data-xi="'+i+'"><label class="row"><input type="checkbox"'+(x.on?" checked":"")+' aria-label="Lançar '+esc(x.desc)+'"><span class="grow"><b>'+esc(x.desc)+'</b><small class="mut">'+esc(dm(x.d))+(x.p?" · parcela "+esc(x.p):"")+" · "+esc(x.method)+(x.rule?" · 📐 sua regra":"")+(x.why?' · <span style="color:var(--warn)">'+esc(x.why)+'</span>':"")+'</small></span><b class="num">'+fmt(x.v)+'</b></label>'+(x.on?'<div class="xc"><select aria-label="Categoria">'+CATS.map(c=>'<option'+(c===x.cat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select><div class="seg who">'+(x.s==="X"?[...W,["X","Não conta"]]:W).map(([k,l])=>'<button type="button" data-w="'+k+'" aria-pressed="'+(k==="E"?isE(x.s):x.s===k)+'">'+esc(l)+'</button>').join("")+'</div>'+(isE(x.s)?pcSel(x.s,'data-xpc'):"")+'</div>':"")+'</div>').join("")||'<p class="empty">Nenhum gasto neste arquivo.</p>')+'</div>'+
   '<button class="btn" type="button" id="extOk" style="width:100%;margin-top:14px;min-height:54px"'+(on.length?"":" disabled")+'>Salvar '+on.length+' gasto'+(on.length===1?"":"s")+'</button>'}
 $("#extF").addEventListener("change",async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;const M=$("#extMsg");EXT=null;renderExt();
-  if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){M.textContent="PDF não dá para ler aqui. Exporte em OFX ou CSV, ou use a opção do Claude, mais abaixo.";return}
+  if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){M.textContent="PDF não dá para ler aqui. Exporte em OFX ou CSV, ou use o seu Claude, no botão mais abaixo.";return}
   if(f.size>5e6){M.textContent="Arquivo grande demais. Envie um mês por vez.";return}
   if(!db){M.textContent="Espere os dados carregarem e tente de novo.";return}
   try{const b=await f.arrayBuffer();let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(b)}catch(_){t=new TextDecoder("windows-1252").decode(b)}
@@ -1244,7 +1246,9 @@ $("#rgL").addEventListener("click",ev=>{const b=ev.target.closest("[data-rgdel]"
 const CL_URL=SB_CON();function SB_CON(){return"https://toekanwxeppwjhopqprz.supabase.co/functions/v1/conector"}
 let clOn=null;function clPaint(){$("#clOn").hidden=!clOn;$("#clOff").hidden=!clOn;$("#clGen").textContent=clOn?"Gerar outra chave (cancela a atual)":"Gerar chave do Claude"}
 async function clCheck(){if(!sb)return;try{const{data,error}=await sb.rpc("conector_ativo");if(!error){clOn=!!data;clPaint()}}catch(_){}}
-$("#clBox").addEventListener("toggle",()=>{if($("#clBox").open)clCheck();else{$("#clKey").hidden=true;$("#clKey").innerHTML=""}});
+let LX=[],clSeen=false;
+function renderClaude(){if(!clSeen){clSeen=true;clCheck()}const L=[...LX].sort((a,b)=>String(b.apagado).localeCompare(String(a.apagado))).slice(0,30);$("#lxBox").hidden=!L.length;$("#lxL").innerHTML=L.map(e=>'<div class="lrow"><div class="t"><b>'+esc(e.desc)+'</b><small>'+esc(dm(e.d))+' · '+fmt(e.v)+'</small></div><button class="btn2" type="button" data-lx="'+esc(e.id)+'">Restaurar</button></div>').join("")}
+$("#lxL").addEventListener("click",async ev=>{const b=ev.target.closest("[data-lx]");if(!b||!db)return;const e=LX.find(x=>x.id===b.dataset.lx);if(!e)return;const{id,apagado,...d}=e;await db.doc("entries/"+id).set(d);await db.doc("lixeira/"+id).delete();toast("Gasto restaurado ✓")});
 $("#clGen").onclick=async()=>{const b=$("#clGen");b.disabled=true;try{const by=crypto.getRandomValues(new Uint8Array(24)),k="fcl_"+btoa(String.fromCharCode(...by)).replace(/\+/g,"-").replace(/\//g,"_"),hb=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)),h=[...new Uint8Array(hb)].map(x=>x.toString(16).padStart(2,"0")).join("");
   const{error}=await sb.rpc("conector_chave",{p_hash:h});if(error)throw error;clOn=true;clPaint();const f=(t,v)=>'<label><span class="mut" style="font-size:12px">'+t+'</span><input readonly value="'+esc(v)+'" style="font:13px ui-monospace,monospace"></label><button class="btn2" type="button" data-clc="'+esc(v)+'">Copiar '+t.toLowerCase()+'</button>';
   const K=$("#clKey");K.innerHTML=f("Endereço",CL_URL)+f("Chave",k)+'<p class="mut" style="font-size:12.5px;margin:0">A chave aparece só agora. É como uma senha: não mande para ninguém.</p>';K.hidden=false}catch(e){toast("Não consegui gerar a chave")}b.disabled=false};
@@ -1671,7 +1675,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231240";
+const APP_VER="202612231310";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -2059,7 +2063,7 @@ function greet(){const hr=new Date().getHours();return(hr>=5&&hr<12?"Bom dia":hr
 function tickGreet(){if(tab==="inicio"){const t=$("#ttl");const g=greet();if(t.textContent!==g)t.textContent=g}}
 setInterval(tickGreet,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tickGreet()});
 // ---------- navegação ----------
-const TABS=["regras","extrato","acerto","inicio","gastos","lancar","metas","plano","simular","futuros"],TT={regras:"Minhas regras",extrato:"Extrato",acerto:"Acerto",futuros:"Gastos futuros",inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",plano:"Seu plano",simular:"Simular"};
+const TABS=["claude","regras","extrato","acerto","inicio","gastos","lancar","metas","plano","simular","futuros"],TT={claude:"Meu Claude",regras:"Minhas regras",extrato:"Extrato",acerto:"Acerto",futuros:"Gastos futuros",inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",plano:"Seu plano",simular:"Simular"};
 function showTab(t){if(t==="mes")t="gastos";if(!TABS.includes(t))t="inicio";tab=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
   document.querySelectorAll("nav.bot button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   $("#msel").style.visibility=(t==="inicio"||t==="gastos")?"visible":"hidden";$("#ttl").textContent=t==="inicio"?greet():TT[t];$("#ttl").style.fontSize=t==="inicio"?"18px":"";
@@ -2074,7 +2078,7 @@ function fillMonths(){
   if(!cur||!months[cur])cur=months[today().slice(0,7)]?today().slice(0,7):keys[0]||null;
   sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+(k.slice(0,4)===today().slice(0,4)?"":" "+k.slice(2,4)))+'</option>').join("")||'<option>—</option>';
 }
-function render(){try{renderAcCard();if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas();else if(tab==="plano")renderPlano();else if(tab==="simular")renderThink();else if(tab==="futuros")renderFut();else if(tab==="acerto")renderAcerto();else if(tab==="extrato")renderExt();else if(tab==="regras")renderRules()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
+function render(){try{if(tab!=="claude"&&clSeen){clSeen=false;$("#clKey").hidden=true;$("#clKey").innerHTML=""}renderAcCard();if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas();else if(tab==="plano")renderPlano();else if(tab==="simular")renderThink();else if(tab==="futuros")renderFut();else if(tab==="acerto")renderAcerto();else if(tab==="extrato")renderExt();else if(tab==="regras")renderRules();else if(tab==="claude")renderClaude()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
 let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebuild();fpCache=null;fillMonths();fillDescs();render()})}
 showTab(/access_token|error=/.test(location.hash)?"inicio":(location.hash.slice(1)||"inicio"));
 
@@ -2185,6 +2189,7 @@ function start(d){db=d;clearTimeout(T0);
   db.collection("months").onSnapshot(s=>{rawM={};s.docs.forEach(d=>{if(d.exists)rawM[d.id]=d.data()});if(!s.metadata.fromCache)status("");refresh()},err);
   db.collection("marks").onSnapshot(s=>{const nm={};s.docs.forEach(d=>{const x=d.data()||{};nm[d.id]={items:{...(x.items||{})},claim:x.claim||0,settled:x.settled}});rawK=nm;refresh()},err);
   db.doc("rules/fixed").onSnapshot(s=>{const k=(s.exists&&s.data().keys)||{};rules={};for(const x in k)if(k[x])rules[x]=k[x];refresh()},err);
+  db.collection("lixeira").onSnapshot(s=>{LX=list(s);refresh()},err);
   db.doc("rules/pessoais").onSnapshot(s=>{const l=(s.exists&&s.data().list)||[];PR=Array.isArray(l)?l:[];refresh()},err);
   db.collection("entries").onSnapshot(s=>{entries=list(s);refresh()},err);
   db.collection("income").onSnapshot(s=>{income=list(s);refresh()},err);
