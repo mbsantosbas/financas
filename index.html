@@ -40,6 +40,11 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),li
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--soft);white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
 .tab{display:none}.tab.on{display:block;animation:fade .18s ease}
+.tab.on.nin{animation:navin .3s cubic-bezier(.22,.8,.24,1)}.tab.on.nbk{animation:navbk .3s cubic-bezier(.22,.8,.24,1)}.tab.on.nno{animation:none}
+@keyframes navin{from{transform:translateX(100%)}to{transform:none}}@keyframes navbk{from{transform:translateX(-30%);opacity:.4}to{transform:none;opacity:1}}
+#navBack{display:none;width:44px;height:44px;margin-left:-10px;border:0;background:none;border-radius:50%;place-items:center;flex:none;color:var(--ink)}#navBack:active{background:var(--soft)}
+header.sub #navBack{display:grid}header.sub .logo,header.sub #themeBtn{display:none!important}header.sub h1{font-size:20px!important}
+#catBox .chev{display:none}#catBox .c{cursor:default;padding:0}#catBox .its{background:none;padding:0;margin-top:14px;border-top:1px solid var(--line)}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .row{display:flex;align-items:center;gap:12px}
 .grow{flex:1}
@@ -143,7 +148,7 @@ details.box .in{padding:0 16px 16px}
 #ptr.go svg{animation:spin .8s linear infinite}
 </style>
 <header class="top"><div class="wrap">
-  <div style="display:flex;align-items:center;gap:10px;min-width:0"><img class="logo" src="alvo6-180.png" alt="" style="width:30px;height:30px;border-radius:8px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)"><h1 id="ttl">Início</h1></div>
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><button id="navBack" type="button" aria-label="Voltar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><img class="logo" src="alvo6-180.png" alt="" style="width:30px;height:30px;border-radius:8px;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15)"><h1 id="ttl">Início</h1></div>
   <div style="display:flex;align-items:center;gap:8px"><button id="themeBtn" class="eye" type="button" aria-label="Trocar tema claro ou escuro" style="font-size:16px">🌙</button><button id="eye" class="eye" type="button" aria-label="Esconder valores" aria-pressed="false"></button><label class="mpick" id="msel"><select id="month" aria-label="Mês"></select></label></div>
 </div></header>
 <main class="wrap">
@@ -236,6 +241,7 @@ details.box .in{padding:0 16px 16px}
 .menu details.box{margin:0;border:0;border-radius:0;background:transparent;border-top:1px solid var(--line)}
 .menu details.box:first-child{border-top:0}
 .menu .tutrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:12px 14px;min-height:56px;font:inherit;font-size:15.5px;font-weight:600;color:var(--ink);text-align:left}
+.menu>.tutrow:first-child{border-top:0}.menu .tutrow[hidden]{display:none}.menu .tutrow:active{background:var(--soft)}
 .menu .tutrow .chev2{margin-left:auto;color:var(--mut);font-size:20px}
 .menu details.box>summary{padding:12px 14px;font-size:15.5px;font-weight:600;gap:12px;justify-content:flex-start;min-height:56px}
 .menu details.box>summary::after{margin-left:auto;width:7px;height:7px;transform:rotate(-45deg);border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
@@ -376,7 +382,7 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 </div>
 <h2>Mais</h2>
 <div class="menu">
-<button class="box tutrow" data-goto="gastos" type="button"><span class="mi" style="background:#3b82f6">🧾</span><span class="mt">Todos os gastos e divisão com <span data-pn="a">a Clarice</span></span><span class="chev2">›</span></button>
+<button class="box tutrow" data-goto="gastos" type="button"><span class="mi" style="background:#3b82f6">🧾</span><span class="mt">Gastos e divisão com <span data-pn="a">a Clarice</span></span><span class="chev2">›</span></button>
 <div hidden><details class="box"><summary><span class="mi" style="background:#16a34a">💸</span><span class="mt" id="cycT">Para onde vai o salário</span></summary><div class="in"><div id="donutCyc"></div><div class="cyc" id="cycle" style="margin-top:6px"></div></div></details>
 <details class="box"><summary><span class="mi" style="background:#3a7bd5">📊</span><span class="mt">Resumo do mês · meta <span id="pctTxt">30%</span></span><span class="chip" id="goalChip"></span></summary><div class="in">
 <div class="kpis"><div class="kpi"><span>Entrou</span><b class="num" id="kIn">—</b><i id="kInS"></i></div><div class="kpi"><span>Saiu</span><b class="num" id="kOut">—</b><i id="kOutS"></i></div><div class="kpi"><span>Sobrou</span><b class="num" id="kLeft">—</b><i id="kLeftS"></i></div></div>
@@ -387,39 +393,9 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <button class="box tutrow" data-goto="claude" type="button"><span class="mi" style="background:#c96442">✳️</span><span class="mt">Conectar ao meu Claude</span><span class="chev2">›</span></button>
 <button class="box tutrow" data-goto="regras" type="button"><span class="mi" style="background:#0c8599">📐</span><span class="mt">Minhas regras de divisão</span><span class="chev2">›</span></button>
 <button class="box tutrow" id="tutOpenBtn" type="button"><span class="mi" style="background:#e67700">❓</span><span class="mt">Como usar o app</span><span class="chev2">›</span></button>
-<details class="box" id="scBox"><summary><span class="mi" style="background:#0e8fd6">📲</span><span class="mt">Atalho de dois toques</span></summary><div class="in">
-  <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
-  <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
-    <li><b>Gere a sua chave</b><br><button class="btn2" id="scGen" type="button" style="margin-top:8px">Gerar minha chave</button><div id="scKey" style="display:none;margin-top:8px"><input id="scKeyV" readonly aria-label="Sua chave" style="font:14px ui-monospace,monospace"><button class="btn" id="scCopy" type="button" style="width:100%;margin-top:8px">Copiar chave</button><p class="mut" style="font-size:12.5px;margin:6px 0 0">Ela aparece só agora. Gerar de novo cancela a anterior.</p></div></li>
-    <li><b>Monte o atalho</b> no app Atalhos: toque em <b>+</b> e adicione 3 ações, buscando por estas palavras:<ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:10px"><li>"<b>entrada</b>": Solicitar/Pedir Entrada, tipo Texto. Pergunta: <i>Gastou com quê?</i></li><li>"<b>conteúdo url</b>": Obter Conteúdo de URL. Cole o endereço, toque na seta e escolha Método <b>POST</b> e Corpo <b>JSON</b>. Adicione 2 campos de texto: <code>token</code> com a chave e <code>texto</code> com a variável Entrada Fornecida.<button class="btn2" id="scUrl" type="button" style="width:100%;margin-top:8px">Copiar endereço</button></li><li>"<b>notificação</b>": Mostrar Notificação, com a variável Conteúdo da URL.</li></ol><p class="mut" style="font-size:13px;margin:8px 0 0">Dê o nome <b>Lançar gasto</b> e toque nele uma vez para permitir a conexão.</p><span id="scInst" hidden></span></li>
-    <li><b>Troque nos dois toques</b>: Ajustes → Acessibilidade → Toque → Tocar Atrás → Toque Duplo → <b>Lançar gasto</b>. Se lá estiver um atalho que abre o app, é ele que deixa lento.</li>
-  </ol>
-  <details style="margin-top:14px"><summary class="mut" style="font-size:13px;cursor:pointer">Exemplos do que escrever</summary><p class="mut" style="font-size:13.5px;margin:6px 0 0">ifood 105 meio a meio · uber 23,50 pix · mercado 230 dividido débito · presente 80 <span data-pn="low">clarice</span> · farmácia 45<br>Sem dizer de quem é: vale a regra 📌 do lugar, senão só seu. Sem forma de pagamento: crédito.</p></details>
-</div></details>
-<details class="box" id="payBox"><summary><span class="mi" style="background:#7048e8">💳</span><span class="mt">Cartões e pagamentos</span></summary><div class="in" id="payIn"></div></details>
-<details class="box" id="cfgBox"><summary><span class="mi" style="background:#5d5d66">⚙️</span><span class="mt">Renda, perfil e ajustes</span></summary><div class="in">
-  <p class="mut" style="font-size:13px;margin:0 0 8px">Entradas extras do mês (13º, bônus, freela, reembolso). O salário entra sozinho todo mês.</p>
-  <form class="inrow" id="fIn" autocomplete="off">
-    <input id="iD" placeholder="Descrição" required aria-label="Descrição da entrada">
-    <input id="iV" inputmode="decimal" placeholder="Valor" required aria-label="Valor da entrada">
-    <input id="iDt" type="date" aria-label="Data da entrada">
-    <button class="btn" type="submit">Adicionar</button>
-  </form>
-  <div id="inList" style="margin-top:6px"></div>
-  <form class="inrow" id="fCfg" autocomplete="off" style="margin-top:16px">
-    <label><span class="mut" style="font-size:12px">Salário líquido/mês</span><input id="cInc" inputmode="decimal"></label>
-    <label><span class="mut" style="font-size:12px">Guardar no mínimo (%)</span><input id="cPct" inputmode="decimal"></label>
-    <label><span class="mut" style="font-size:12px">Reserva (meses)</span><input id="cRes" inputmode="decimal"></label>
-    <label style="flex-basis:100%"><span class="mut" style="font-size:12px">Como pago meus gastos</span><select id="cPay"><option value="credit">No crédito: o mês é pago com o salário do mês seguinte</option><option value="debit">No débito: o mês é pago com o salário do próprio mês</option></select></label>
-    <button class="btn" type="submit" style="align-self:end">Salvar</button>
-  </form>
-  <p class="mut" style="font-size:12px;margin:16px 0 4px">Gastos fixos fora das faturas</p>
-  <div id="fixList"></div>
-  <form class="inrow" id="fFix" autocomplete="off"><input id="xN" placeholder="Ex.: aluguel" required aria-label="Nome do gasto fixo"><input id="xV" inputmode="decimal" placeholder="Valor/mês" required aria-label="Valor"><button class="btn2" type="submit">Adicionar</button></form>
-  <p style="margin:18px 0 0"><button class="btn" id="obOpen" type="button" style="width:100%">Editar meu perfil financeiro</button></p>
-  <p style="margin:18px 0 0"><button class="btn2" id="logout" type="button">Sair da conta</button></p>
-  <p class="mut" id="verLine" style="font-size:12px;margin:12px 0 0"></p>
-</div></details>
+<button class="box tutrow" data-goto="atalho" type="button"><span class="mi" style="background:#0e8fd6">📲</span><span class="mt">Atalho de dois toques</span><span class="chev2">›</span></button>
+<button class="box tutrow" data-goto="cartoes" type="button"><span class="mi" style="background:#7048e8">💳</span><span class="mt">Cartões e pagamentos</span><span class="chev2">›</span></button>
+<button class="box tutrow" data-goto="ajustes" type="button"><span class="mi" style="background:#5d5d66">⚙️</span><span class="mt">Renda, perfil e ajustes</span><span class="chev2">›</span></button>
 </div>
 </section>
 
@@ -454,7 +430,7 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <div class="card" id="extIn"><b>Escolha o arquivo do banco</b><p class="mut" style="font-size:14px;margin:6px 0 12px">Baixe a fatura ou o extrato no app do banco em <b>OFX</b> ou <b>CSV</b> e abra aqui. O arquivo é lido no seu celular e não é enviado para lugar nenhum. Só vai para a sua conta o que você salvar.</p>
 <label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Escolher arquivo<input type="file" id="extF" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0"></label><p id="extMsg" style="margin:10px 0 0;font-size:14px" role="status"></p></div>
 <div id="extOut"></div>
-<button class="box tutrow" data-goto="claude" type="button" style="margin-top:12px"><span class="mi" style="background:#c96442">✳️</span><span class="mt">Tem só PDF ou print? Use o seu Claude</span><span class="chev2">›</span></button>
+<div class="menu" style="margin-top:12px"><button class="box tutrow" data-goto="claude" type="button"><span class="mi" style="background:#c96442">✳️</span><span class="mt">Só tem PDF ou print? Use o Claude</span><span class="chev2">›</span></button></div>
 </section>
 <section class="tab" id="t-acerto">
 <div class="row" style="justify-content:space-between;margin:0 0 10px"><button class="btn2" type="button" id="acPrev" aria-label="Mês anterior">‹</button><b id="acMes" style="font-size:17px"></b><button class="btn2" type="button" id="acNext" aria-label="Próximo mês">›</button></div>
@@ -521,17 +497,56 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <p class="mut" style="font-size:12.5px;margin:2px 2px 0">Toque num gasto para mudar a categoria ou de quem é: <b>Eu</b> · <b style="color:var(--ela)">/</b> meio a meio · <b style="color:var(--ela)" data-pn="ini">C</b> <span data-pn="da">da Clarice</span><span data-moi> · <b style="color:#0c8599">/M</b> meio a meio com o Moisés · <b style="color:#0c8599">Mo</b> do Moisés</span> · 📌 sempre igual.</p>
 <div id="list"><p class="empty">Carregando…</p></div>
 <p style="margin:12px 0 0"><button class="btn2" id="rest" style="width:100%">Marcar o restante como só meu</button></p>
-<details class="box" id="moiBox"><summary><span>Acerto com o Moisés</span><span class="num" id="moiSum" style="font-weight:700;color:#0c8599"></span></summary><div class="in"><div class="big2 num" id="tMoi">—</div><p class="mut" id="tMoiSub" style="font-size:13px;margin:2px 0 0"></p></div></details>
+<div class="menu" style="margin-top:16px">
+<button class="box tutrow" data-goto="moises" type="button" id="moiBox"><span class="mi" style="background:#0c8599">🤝</span><span class="mt">Acerto com o Moisés</span><span class="num" id="moiSum" style="font-weight:700;color:#0c8599"></span><span class="chev2">›</span></button>
 <button class="box tutrow" id="acGo" data-goto="acerto" type="button" hidden><span class="mi" style="background:var(--ela)">🤝</span><span class="mt">Acerto com <span data-pn="a">a Clarice</span></span><span class="num" id="acGoV" style="font-weight:700;color:var(--ela)"></span><span class="chev2">›</span></button>
-<details class="box cl" id="oldAc"><summary><span>Acerto com a Clarice</span><span class="num" id="clSum" style="font-weight:700;color:var(--ela)"></span></summary><div class="in">
+<button class="box tutrow" data-goto="acertoant" type="button" id="oldAc"><span class="mi" style="background:var(--ela)">🤝</span><span class="mt">Acerto com a Clarice</span><span class="num" id="clSum" style="font-weight:700;color:var(--ela)"></span><span class="chev2">›</span></button>
+<button class="box tutrow" data-goto="conferencia" type="button"><span class="mi" style="background:#5d5d66">🔎</span><span class="mt">Fora da conta e conferência</span><span class="chev2">›</span></button>
+</div>
+</section>
+<section class="tab" id="t-categoria"><div class="card cats" id="catBox"></div></section>
+<section class="tab" id="t-moises"><div class="card"><div class="num" id="tMoi" style="font-size:28px;font-weight:800;letter-spacing:-.02em;color:#0c8599">—</div><p class="mut" id="tMoiSub" style="font-size:13px;margin:2px 0 0"></p></div></section>
+<section class="tab" id="t-acertoant"><div class="card cl">
   <div class="big2 num" id="tEla">—</div><p class="mut" id="tElaSub" style="font-size:13px;margin:2px 0 10px"></p>
   <label><span class="mut" style="font-size:12px">Clarice diz que eu devo (R$)</span><input id="claim" inputmode="decimal" placeholder="0,00"></label>
   <p id="saldo" style="font-weight:700;color:var(--ela);margin:10px 0"></p>
   <button class="btn" data-copy="ela" style="width:100%;background:var(--ela)">Copiar resumo para o WhatsApp</button>
   <p class="mut" id="copymsg" style="font-size:13px;margin:8px 0 0"></p><textarea id="copytext" readonly style="display:none"></textarea>
-</div></details>
-<details class="box"><summary><span>Fora da conta e conferência das faturas</span></summary><div class="in"><div id="outside"></div><div id="recon"></div></div></details>
-</section>
+</div></section>
+<section class="tab" id="t-conferencia"><div class="card"><div id="outside"></div><div id="recon"></div></div></section>
+<section class="tab" id="t-atalho"><div class="card">
+  <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
+  <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
+    <li><b>Gere a sua chave</b><br><button class="btn2" id="scGen" type="button" style="margin-top:8px">Gerar minha chave</button><div id="scKey" style="display:none;margin-top:8px"><input id="scKeyV" readonly aria-label="Sua chave" style="font:14px ui-monospace,monospace"><button class="btn" id="scCopy" type="button" style="width:100%;margin-top:8px">Copiar chave</button><p class="mut" style="font-size:12.5px;margin:6px 0 0">Ela aparece só agora. Gerar de novo cancela a anterior.</p></div></li>
+    <li><b>Monte o atalho</b> no app Atalhos: toque em <b>+</b> e adicione 3 ações, buscando por estas palavras:<ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:10px"><li>"<b>entrada</b>": Solicitar/Pedir Entrada, tipo Texto. Pergunta: <i>Gastou com quê?</i></li><li>"<b>conteúdo url</b>": Obter Conteúdo de URL. Cole o endereço, toque na seta e escolha Método <b>POST</b> e Corpo <b>JSON</b>. Adicione 2 campos de texto: <code>token</code> com a chave e <code>texto</code> com a variável Entrada Fornecida.<button class="btn2" id="scUrl" type="button" style="width:100%;margin-top:8px">Copiar endereço</button></li><li>"<b>notificação</b>": Mostrar Notificação, com a variável Conteúdo da URL.</li></ol><p class="mut" style="font-size:13px;margin:8px 0 0">Dê o nome <b>Lançar gasto</b> e toque nele uma vez para permitir a conexão.</p><span id="scInst" hidden></span></li>
+    <li><b>Troque nos dois toques</b>: Ajustes → Acessibilidade → Toque → Tocar Atrás → Toque Duplo → <b>Lançar gasto</b>. Se lá estiver um atalho que abre o app, é ele que deixa lento.</li>
+  </ol>
+  <details style="margin-top:14px"><summary class="mut" style="font-size:13px;cursor:pointer">Exemplos do que escrever</summary><p class="mut" style="font-size:13.5px;margin:6px 0 0">ifood 105 meio a meio · uber 23,50 pix · mercado 230 dividido débito · presente 80 <span data-pn="low">clarice</span> · farmácia 45<br>Sem dizer de quem é: vale a regra 📌 do lugar, senão só seu. Sem forma de pagamento: crédito.</p></details>
+</div></section>
+<section class="tab" id="t-cartoes"><div class="card" id="payIn"></div></section>
+<section class="tab" id="t-ajustes"><div class="card">
+  <p class="mut" style="font-size:13px;margin:0 0 8px">Entradas extras do mês (13º, bônus, freela, reembolso). O salário entra sozinho todo mês.</p>
+  <form class="inrow" id="fIn" autocomplete="off">
+    <input id="iD" placeholder="Descrição" required aria-label="Descrição da entrada">
+    <input id="iV" inputmode="decimal" placeholder="Valor" required aria-label="Valor da entrada">
+    <input id="iDt" type="date" aria-label="Data da entrada">
+    <button class="btn" type="submit">Adicionar</button>
+  </form>
+  <div id="inList" style="margin-top:6px"></div>
+  <form class="inrow" id="fCfg" autocomplete="off" style="margin-top:16px">
+    <label><span class="mut" style="font-size:12px">Salário líquido/mês</span><input id="cInc" inputmode="decimal"></label>
+    <label><span class="mut" style="font-size:12px">Guardar no mínimo (%)</span><input id="cPct" inputmode="decimal"></label>
+    <label><span class="mut" style="font-size:12px">Reserva (meses)</span><input id="cRes" inputmode="decimal"></label>
+    <label style="flex-basis:100%"><span class="mut" style="font-size:12px">Como pago meus gastos</span><select id="cPay"><option value="credit">No crédito: o mês é pago com o salário do mês seguinte</option><option value="debit">No débito: o mês é pago com o salário do próprio mês</option></select></label>
+    <button class="btn" type="submit" style="align-self:end">Salvar</button>
+  </form>
+  <p class="mut" style="font-size:12px;margin:16px 0 4px">Gastos fixos fora das faturas</p>
+  <div id="fixList"></div>
+  <form class="inrow" id="fFix" autocomplete="off"><input id="xN" placeholder="Ex.: aluguel" required aria-label="Nome do gasto fixo"><input id="xV" inputmode="decimal" placeholder="Valor/mês" required aria-label="Valor"><button class="btn2" type="submit">Adicionar</button></form>
+  <p style="margin:18px 0 0"><button class="btn" id="obOpen" type="button" style="width:100%">Editar meu perfil financeiro</button></p>
+  <p style="margin:18px 0 0"><button class="btn2" id="logout" type="button">Sair da conta</button></p>
+  <p class="mut" id="verLine" style="font-size:12px;margin:12px 0 0"></p>
+</div></section>
 
 <!-- ============ LANÇAR ============ -->
 <section class="tab" id="t-lancar">
@@ -961,7 +976,7 @@ function recentList(n){const l=[...entries].sort((a,b)=>(b.at||b.d)>(a.at||a.d)?
 
 // ---------- INÍCIO ----------
 function renderInicio(){
-  $("#ttl").textContent=greet();const M=months[cur];if(!M)return;const S=stats(),V=monthView(cur),A=allowance(cur);
+  if(tab==="inicio")$("#ttl").textContent=greet();const M=months[cur];if(!M)return;const S=stats(),V=monthView(cur),A=allowance(cur);
   const isNow=cur===today().slice(0,7);
   const mn=MES[+cur.slice(5,7)-1].toLowerCase();
   $("#hLabel").textContent=isNow?"Pode gastar ainda em "+mn:"Sobrou para gastar em "+mn;
@@ -1000,7 +1015,9 @@ function renderInicio(){
   $("#jars").innerHTML=P.out.filter(o=>!o.pause).map(o=>{const p=o.T?Math.min(1,o.c/o.T):0,C=2*Math.PI*22;
     return '<div class="card jar"><div class="row"><svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--save)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*p)+' '+C+'" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">'+Math.round(p*100)+'%</text></svg><div class="grow"><h3>'+esc(o.g.name)+'</h3><span class="num" style="font-weight:700">'+fmt0(o.c)+'</span> <span class="mut num" style="font-size:12px">'+(o.T?'de '+fmt0(o.T):'guardado')+'</span></div></div></div>'}).join("")+'<div class="card jar" style="display:grid;place-items:center;flex-basis:40%"><button class="btn2" data-goto="metas">+ nova</button></div>';
   $("#recentHome").innerHTML=recentList(5);renderSc();renderExtra();try{renderPay()}catch(e){console.error(e)}
-  // ajustes
+  renderAjustes();
+}
+function renderAjustes(){
   const inc2=income.filter(i=>i.ym===cur);
   $("#inList").innerHTML=inc2.map(i=>'<div class="lrow"><div class="ic" style="background:var(--save)">+</div><div class="t"><b>'+esc(i.desc)+'</b><small>'+esc(dm(i.d))+'</small></div><span class="v num" style="color:var(--save)">'+fmt(i.v)+'</span><button class="x" data-idel="'+esc(i.id)+'" aria-label="Apagar">'+trash+'</button></div>').join("");
   if(!document.activeElement?.closest?.("#fCfg")){$("#cInc").value=cfg.income?String(cfg.income).replace(".",","):"";$("#cPct").value=cfg.savePct??"";$("#cRes").value=cfg.reserveMonths??"";$("#cPay").value=cfg.payMode||"credit"}
@@ -1023,10 +1040,9 @@ function renderGastos(){
     $("#gTot").innerHTML='<div class="row"><div class="grow"><span class="mut" style="font-size:13px">'+(now?(ov?"Passou do limite do mês":"Ainda pode gastar no mês, no total"):(ov?"Passou no mês":"Sobrou no mês"))+'</span><b class="num" style="display:block;font-size:30px;letter-spacing:-.03em;color:'+(ov?"var(--bad)":"var(--save)")+'">'+fmt0(Math.abs(A.left))+'</b></div><div class="mut num" style="text-align:right;font-size:12.5px">'+fmt0(sp)+' de '+fmt0(lim)+'<br>já guardando '+savePctV()+'%</div></div><div class="sb" style="margin-top:10px;height:10px"><i style="width:'+(rr*100)+'%;background:'+(ov?"var(--bad)":rr>.85?"var(--warn)":"var(--save)")+'"></i></div>';$("#gTot").style.display=""}else $("#gTot").style.display="none"}
   $("#budget").innerHTML=(W>1?'<p class="mut" style="font-size:12px;margin:0 0 4px">Este mês junta '+W+' faturas: valores por mês (÷'+W+').</p>':'')+(arr.map(x=>{const mx=Math.max(x.v,x.l,1),over=x.l&&x.v>x.l;
     if(x.fixed)return '<div class="c" data-cat="__fixos"><div class="row"><span class="cic" style="background:color-mix(in srgb,var(--ink) 8%,transparent)">📌</span><b class="grow">Contas fixas<small class="mut" style="display:block;font-weight:500;font-size:12px">todo mês, fora do cartão</small></b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div><div class="its"></div></div>';
-    return '<div class="c'+(over?' over':'')+(openCat===x.k?' open':'')+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 22%,var(--card))">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
+    return '<div class="c'+(over?' over':'')+''+'" data-cat="'+esc(x.k)+'"><div class="row"><span class="cic" style="background:color-mix(in srgb,'+col(x.k)+' 22%,var(--card))">'+cico(x.k)+'</span><b class="grow">'+esc(x.k)+(x.com?'<small class="mut" style="display:block;font-weight:500;font-size:12px">'+fmt0(x.com)+' de parcelas já compradas</small>':'')+'</b><span class="v num" style="font-weight:700">'+fmt(x.v)+'</span><span class="chev">›</span></div>'+
     '<div class="bar"><i style="width:'+(x.v/mx*100)+'%;background:linear-gradient(90deg,'+(over?'var(--bad)':col(x.k))+',color-mix(in srgb,'+(over?'var(--bad)':col(x.k))+' 60%,#fff))"></i>'+(x.l?'<u style="left:calc('+(x.l/mx*100)+'% - 1px)"></u>':'')+'</div>'+
     (x.k==="Parcelas"?'<small class="mut" style="font-size:12px">compras parceladas antes de 13/12 · não entram em Lazer, Compras etc.</small>':'<button class="lim" data-lim>')+(x.k==="Parcelas"?'':(x.l?(over?"passou "+fmt(x.v-x.l)+" · ":"resta "+fmt(x.l-x.v)+" · ")+"limite "+fmt(x.l)+(limits[x.k]>0?"":" (sugerido)"):"definir limite")+'</button>')+'<div class="its"></div></div>'}).join("")||'<p class="empty">Sem gastos neste mês.</p>');
-  if(openCat){const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r){r.classList.add("open");fillCat(r,openCat)}}
   // lista
   const qq=q.trim().toLowerCase();
   document.querySelectorAll("#gOrd button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o===gSort));
@@ -1102,9 +1118,11 @@ function fillCat(r,k){const box=r.querySelector(".its");let L=[];
     for(const x of committedItems(cur))if(x.cat===k)L.push({desc:x.desc,v:x.v,tag:"parcela "+x.p+" · já comprada"})}
   L.sort((a,b)=>b.v-a.v);
   box.innerHTML=L.length?L.map(x=>'<div class="ci"><span class="grow">'+esc(x.desc)+'<small>'+(x.d?esc(dm(x.d))+' · ':'')+esc(x.tag)+'</small></span><b class="num">'+fmt(x.v)+'</b></div>').join(""):'<p class="mut" style="font-size:13px;margin:8px 0 0">Nada lançado nesta categoria ainda.</p>'}
-$("#budget").addEventListener("click",ev=>{if(ev.target.closest("[data-lim],.limf"))return;const r=ev.target.closest(".c[data-cat]");if(!r)return;const k=r.dataset.cat;
-  const was=r.classList.contains("open");document.querySelectorAll("#budget .c.open").forEach(x=>x.classList.remove("open"));openCat=was?null:k;if(!was){r.classList.add("open");fillCat(r,k)}if(navigator.vibrate)navigator.vibrate(6)});
-$("#budget").addEventListener("click",ev=>{const b=ev.target.closest("[data-lim]");if(!b)return;const r=b.closest("[data-cat]"),k=r.dataset.cat;if(r.querySelector(".limf"))return;
+$("#budget").addEventListener("click",ev=>{if(ev.target.closest("[data-lim],.limf"))return;const r=ev.target.closest(".c[data-cat]");if(!r)return;openCat=r.dataset.cat;showTab("categoria");if(navigator.vibrate)navigator.vibrate(6)});
+// tela de uma categoria: a mesma linha da lista, aberta, com os gastos dentro
+function renderCat(){renderGastos();const B=$("#catBox"),r=openCat&&document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');$("#ttl").textContent=openCat==="__fixos"?"Contas fixas":openCat||"Categoria";
+  if(!r){B.innerHTML='<p class="empty">Nenhum gasto nesta categoria neste mês.</p>';return}const c=r.cloneNode(true);c.classList.add("open");c.querySelector(".limf")?.remove();B.replaceChildren(c);fillCat(c,openCat)}
+for(const el of [$("#budget"),$("#catBox")])el.addEventListener("click",ev=>{const b=ev.target.closest("[data-lim]");if(!b)return;const r=b.closest("[data-cat]"),k=r.dataset.cat;if(r.querySelector(".limf"))return;
   const f=document.createElement("form");f.className="limf";f.innerHTML='<input inputmode="decimal" placeholder="Limite por mês (0 = sugestão)" aria-label="Limite"><button class="btn" type="submit" style="min-height:40px">Salvar</button>';r.appendChild(f);const i=f.querySelector("input");i.value=limits[k]?String(limits[k]).replace(".",","):"";i.focus();
   f.onsubmit=e=>{e.preventDefault();const v=num(i.value);const val=v>0?r2(v):0;limits={...limits,[k]:val};if(k==="Alimentação"&&cfg.plan&&cfg.plan.food)cfg.plan={...cfg.plan,food:0};render();if(db)queue("budget/main",()=>upsert("budget/main",{limits:{...limits}}));toast(val?"Limite de "+k+": "+fmt(val):"Voltou para o limite sugerido")}});
 let claimT=null;
@@ -1677,7 +1695,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231500";
+const APP_VER="202612231530";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1905,8 +1923,8 @@ function renderHome(A,ds){
   $("#bub").innerHTML=[...CATS,...(catSp["Parcelas"]?["Parcelas"]:[])].map(c=>({c,v:catSp[c]||0,l:c==="Parcelas"?0:limitOf(c,S)*W})).sort((a,b)=>b.v-a.v).map(x=>{const r=x.l?x.v/x.l:0,Cc=2*Math.PI*23,cl=r>=1?"var(--bad)":r>=.85?"var(--warn)":CCOL[x.c];
     return '<button class="bb" data-cat="'+esc(x.c)+'"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" style="stroke:var(--ring)" stroke-width="5"/><circle cx="28" cy="28" r="23" fill="none" style="stroke:'+cl+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(Cc*Math.min(1,r))+' '+Cc+'" transform="rotate(-90 28 28)"/><text x="28" y="34" text-anchor="middle" font-size="18">'+cico(x.c)+'</text></svg><b>'+esc(x.c)+'</b><span class="num">'+fmt0(x.v)+(x.l?' · '+Math.round(r*100)+'%':'')+'</span></button>'}).join("");
 }
-document.addEventListener("click",ev=>{const t=ev.target.closest("[data-todo]");if(t){const g=t.dataset.todo;if(!g)return;if(g.startsWith("cat:")){openCat=g.slice(4);showTab("gastos")}else showTab(g);return}
-  const b=ev.target.closest(".bb[data-cat]");if(b){openCat=b.dataset.cat;showTab("gastos");setTimeout(()=>{const r=document.querySelector('#budget .c[data-cat="'+CSS.escape(openCat)+'"]');if(r)r.scrollIntoView({behavior:"smooth",block:"center"})},250)}});
+document.addEventListener("click",ev=>{const t=ev.target.closest("[data-todo]");if(t){const g=t.dataset.todo;if(!g)return;if(g.startsWith("cat:")){openCat=g.slice(4);showTab("categoria")}else showTab(g);return}
+  const b=ev.target.closest(".bb[data-cat]");if(b){openCat=b.dataset.cat;showTab("categoria")}});
 // ---------- Cartões e pagamentos (cadastro simples) ----------
 const PAYW={next:"Salário do mês seguinte",same:"Salário do mesmo mês",var:"Variável (sem salário fixo)"};
 const PAYS={"5du":"5º dia útil do mês seguinte",dia:"Dia fixo",var:"Variável"};
@@ -1935,7 +1953,7 @@ function paySave(pay,msg){const anyNext=pay.cards.some(c=>c.with==="next");saveC
 document.addEventListener("submit",ev=>{if(ev.target.id!=="payF")return;ev.preventDefault();paySave(payRead(),"Pagamentos salvos ✓")});
 document.addEventListener("click",ev=>{const b=ev.target.closest("#payAddC,#payAddM,[data-pcdel],[data-pmdel]");if(!b||!$("#payF"))return;const P=payRead();
   if(b.id==="payAddC")P.cards.push({id:"c"+Date.now().toString(36),name:"",close:"",due:"",with:"next"});else if(b.id==="payAddM")P.commit.push({id:"m"+Date.now().toString(36),name:"",v:0,due:"",first:"",n:"",with:"next"});
-  else if(b.dataset.pcdel)P.cards.splice(+b.dataset.pcdel,1);else P.commit.splice(+b.dataset.pmdel,1);cfg.pay=P;renderPay();$("#payBox").open=true});
+  else if(b.dataset.pcdel)P.cards.splice(+b.dataset.pcdel,1);else P.commit.splice(+b.dataset.pmdel,1);cfg.pay=P;renderPay()});
 // ---------- Meu dinheiro (saldo, reservado, posso gastar) ----------
 function cardShare(ym){if(!months[ym])return{card:0,fin:0,fin2:0};const V=monthView(ym);let card=0,fin=0,fin2=0;
   for(const it of allItems(ym)){if(it.partner)continue;const sh=shares(it.v,eff(it,ym).s)[0]/(V.W||1);if(it.fin){fin+=sh;if(it.nosave)fin2+=sh;continue}if(it.eid){const m=String(it.method||"");if(m&&!/cr[eé]d/i.test(m))continue}card+=sh}
@@ -2002,7 +2020,7 @@ function renderMoney(){if(!MNY||!$("#money"))return;const{ym,CI,W}=MNY,mn=MES[+y
     return row}).join("")+'</div>'+(rows.length>5&&!showAll?'<button class="lnk" type="button" data-mc="__all" style="display:block;margin:8px auto 2px">ver todas as '+rows.length+' categorias</button>':'');
   $("#money").innerHTML=h}
 document.addEventListener("click",ev=>{const m=ev.target.closest("[data-mc]");if(m&&m.closest("#money")){const c=m.dataset.mc;mnyOpen=mnyOpen===c&&c!=="__all"?null:c;renderMoney();if(navigator.vibrate)navigator.vibrate(8);return}
-  const g=ev.target.closest("[data-cat2]");if(g){openCat=g.dataset.cat2;showTab("gastos")}});
+  const g=ev.target.closest("[data-cat2]");if(g){if(g.dataset.cat2==="Contas fixas")showTab("gastos");else{openCat=g.dataset.cat2;showTab("categoria")}}});
 // ---------- tema claro/escuro ----------
 function applyTheme(){let t=null;try{t=localStorage.getItem("fin_theme")}catch(_){}const dark=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.classList.toggle("dark",dark);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?"#000000":"#f4f5f7";const b=$("#themeBtn");if(b)b.textContent=dark?"☀️":"🌙"}
@@ -2065,30 +2083,47 @@ function greet(){const hr=new Date().getHours();return(hr>=5&&hr<12?"Bom dia":hr
 function tickGreet(){if(tab==="inicio"){const t=$("#ttl");const g=greet();if(t.textContent!==g)t.textContent=g}}
 setInterval(tickGreet,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")tickGreet()});
 // ---------- navegação ----------
-const TABS=["claude","regras","extrato","acerto","inicio","gastos","lancar","metas","plano","simular","futuros"],TT={claude:"Meu Claude",regras:"Minhas regras",extrato:"Extrato",acerto:"Acerto",futuros:"Gastos futuros",inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",plano:"Seu plano",simular:"Simular"};
-function showTab(t){if(t==="mes")t="gastos";if(!TABS.includes(t))t="inicio";tab=t;document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
-  document.querySelectorAll("nav.bot button").forEach(b=>{if(b.dataset.tab===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  $("#msel").style.visibility=(t==="inicio"||t==="gastos")?"visible":"hidden";$("#ttl").textContent=t==="inicio"?greet():TT[t];$("#ttl").style.fontSize=t==="inicio"?"18px":"";
+const TABS=["categoria","moises","acertoant","conferencia","atalho","cartoes","ajustes","claude","regras","extrato","acerto","inicio","gastos","lancar","metas","plano","simular","futuros"],TT={categoria:"Categoria",moises:"Moisés",acertoant:"Acerto",conferencia:"Conferência",atalho:"Atalho de dois toques",cartoes:"Cartões e pagamentos",ajustes:"Perfil e ajustes",claude:"Meu Claude",regras:"Minhas regras",extrato:"Extrato",acerto:"Acerto",futuros:"Gastos futuros",inicio:"Início",gastos:"Gastos",lancar:"Lançar",metas:"Metas",plano:"Seu plano",simular:"Simular"};
+// abas de baixo = telas principais. O resto abre por cima, com botão voltar (e o gesto de voltar do celular).
+const ROOTS=["inicio","plano","lancar","simular","metas"],PAI={categoria:"gastos",moises:"gastos",acertoant:"gastos",conferencia:"gastos",extrato:"lancar"},COMMES=["inicio","gastos","categoria","moises","acertoant","conferencia"];
+let nd=(history.state&&history.state.nd)||0,nr=(history.state&&history.state.nr)||"inicio",goRoot=null,btnBack=false;const scr=[];
+if(history.state&&history.state.c)openCat=history.state.c;
+try{history.scrollRestoration="manual"}catch(_){}
+const navSt=()=>({nd,nr,c:tab==="categoria"?openCat:null}),okT=t=>t==="mes"?"gastos":TABS.includes(t)?t:"inicio",authH=()=>/access_token|error=|type=/.test(location.hash);
+function view(t,anim,y){tab=t;const root=ROOTS.includes(t);if(root)nr=t;
+  document.querySelectorAll(".tab").forEach(s=>{const on=s.id==="t-"+t;s.classList.remove("nin","nbk","nno");if(on&&anim)s.classList.add(anim);s.classList.toggle("on",on)});
+  document.querySelectorAll("nav.bot button").forEach(b=>{if(b.dataset.tab===nr)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  document.querySelector("header.top").classList.toggle("sub",!root);
+  $("#msel").style.display=COMMES.includes(t)?"":"none";$("#ttl").textContent=t==="inicio"?greet():TT[t];$("#ttl").style.fontSize=t==="inicio"?"18px":"";
   if(t==="inicio"){try{if(sessionStorage.getItem("fin_spin")){sessionStorage.removeItem("fin_spin");setTimeout(coinSpin,350)}}catch(_){}}
-  if(location.hash!=="#"+t&&!/access_token|error=|type=/.test(location.hash))history.replaceState(null,"","#"+t);render();window.scrollTo(0,0);if(t==="lancar")setTimeout(()=>$("#fV").focus(),80)}
+  render();window.scrollTo(0,y||0);if(t==="lancar"&&!y)setTimeout(()=>{if(tab==="lancar")$("#fV").focus()},80)}
+function showTab(t){t=okT(t);
+  if(ROOTS.includes(t)){const n=nd;nd=0;view(t);if(n>0&&!goRoot){goRoot=true;history.go(-n)}else if(!goRoot&&!authH())history.replaceState(navSt(),"","#"+t);return}
+  if(t===tab){view(t,"nno");return}
+  scr[nd]=scrollY;nd++;view(t,"nin");if(!goRoot)history.pushState(navSt(),"","#"+t)}
+function navBack(){if(nd>0){btnBack=true;history.back()}else{const p=PAI[tab]||"inicio";view(p,"nbk");history.replaceState(navSt(),"","#"+p)}}
+$("#navBack").onclick=navBack;
+window.addEventListener("popstate",()=>{const s=history.state;
+  if(goRoot){goRoot=null;const t=tab;if(nd>0){const n=nd,c=navSt();nd=0;history.replaceState({nd:0,nr},"","#"+nr);nd=n;history.pushState(c,"","#"+t)}else history.replaceState(navSt(),"","#"+t);return}
+  if(!s||s.nd===undefined)return;const an=btnBack?"nbk":"nno";btnBack=false;nd=s.nd;nr=s.nr||"inicio";if(s.c)openCat=s.c;view(okT(location.hash.slice(1)),an,scr[nd])}); // no gesto do iPhone a animação já é do sistema
 document.querySelectorAll("nav.bot button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-goto]");if(g)showTab(g.dataset.goto)});
-window.addEventListener("hashchange",()=>{if(!/access_token/.test(location.hash))showTab(location.hash.slice(1))});
+window.addEventListener("hashchange",()=>{if(authH()||goRoot)return;const t=okT(location.hash.slice(1));if(t===tab)return;nd=0;view(t);history.replaceState(navSt(),"","#"+t)});
 $("#month").onchange=e=>{cur=e.target.value;restArm=false;openRow=null;render()};
 function fillMonths(){
   const keys=Object.keys(months).sort().reverse();const sel=$("#month");
   if(!cur||!months[cur])cur=months[today().slice(0,7)]?today().slice(0,7):keys[0]||null;
   sel.innerHTML=keys.map(k=>'<option value="'+esc(k)+'"'+(k===cur?" selected":"")+'>'+esc(MES[+k.slice(5,7)-1].slice(0,3)+(k.slice(0,4)===today().slice(0,4)?"":" "+k.slice(2,4)))+'</option>').join("")||'<option>—</option>';
 }
-function render(){try{if(tab!=="claude"&&clSeen){clSeen=false;$("#clKey").hidden=true;$("#clKey").innerHTML=""}renderAcCard();if(tab==="inicio")renderInicio();else if(tab==="gastos")renderGastos();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas();else if(tab==="plano")renderPlano();else if(tab==="simular")renderThink();else if(tab==="futuros")renderFut();else if(tab==="acerto")renderAcerto();else if(tab==="extrato")renderExt();else if(tab==="regras")renderRules();else if(tab==="claude")renderClaude()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
+function render(){try{if(tab!=="claude"&&clSeen){clSeen=false;$("#clKey").hidden=true;$("#clKey").innerHTML=""}renderAcCard();if(tab==="inicio")renderInicio();else if(tab==="categoria")renderCat();else if(["gastos","moises","acertoant","conferencia"].includes(tab))renderGastos();else if(tab==="atalho")renderSc();else if(tab==="cartoes")renderPay();else if(tab==="ajustes")renderAjustes();else if(tab==="lancar")renderLancar();else if(tab==="metas")renderMetas();else if(tab==="plano")renderPlano();else if(tab==="simular")renderThink();else if(tab==="futuros")renderFut();else if(tab==="acerto")renderAcerto();else if(tab==="extrato")renderExt();else if(tab==="regras")renderRules();else if(tab==="claude")renderClaude()}catch(e){console.error(e);status("Erro ao desenhar: "+e.message,true)}}
 let rq=0;function refresh(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;rebuild();fpCache=null;fillMonths();fillDescs();render()})}
-showTab(/access_token|error=/.test(location.hash)?"inicio":(location.hash.slice(1)||"inicio"));
 
 // ---------- conexão (Supabase) ----------
 const SB_URL="https://toekanwxeppwjhopqprz.supabase.co",SB_KEY="sb_publishable_o4RQ2Qh33As-FUT6n9p5Wg_DMEjdVzA";
 let KEEP=true;try{KEEP=localStorage.getItem("fin_keep")!=="0"}catch(_){}
 const store=(()=>{try{return KEEP?window.localStorage:window.sessionStorage}catch(_){return undefined}})();
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:store,storageKey:"fin-auth"}}):null;
+if(authH())view("inicio");else{const t=okT(location.hash.slice(1)||"inicio");if(ROOTS.includes(t))nd=0;view(t);history.replaceState(navSt(),"","#"+t)}
 // ---------- offline: cópia local dos dados + fila de envio ----------
 const LS_DATA="fin-data",LS_OUT="fin-outbox",LS_HH="fin-hh";
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}}
