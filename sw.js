@@ -1,7 +1,7 @@
 // Finanças — service worker: deixa o app abrir sem internet.
 // Abertura: cópia guardada primeiro, versão nova buscada por trás e usada na próxima abertura.
 // Biblioteca do Supabase, fontes e ícones: cache primeiro.
-const CACHE = "fin-v42";
+const CACHE = "fin-v43";
 const SHELL = ["./", "./index.html", "./manifest.json", "./alvo6-180.png", "./alvo6-192.png", "./alvo6-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 

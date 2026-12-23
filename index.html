@@ -470,11 +470,13 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 .it .ctl{display:none;margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center}
 .it.open .ctl,.it.rv .ctl{display:flex}
 .it .ctl select{min-height:40px;padding:8px 30px 8px 10px;font-size:14px;width:auto;max-width:180px;flex:1 1 140px}
+.sp.own{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:10px 0 0}.sp.own button{min-width:0;min-height:38px;padding:0;font-size:14px}
 .sp{display:flex;gap:6px;margin-left:auto}
 .sp button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:15px}
 .sp button[aria-pressed=true]{color:#fff;border-color:transparent}
 .sp .bM[aria-pressed=true]{background:var(--ui);color:var(--on-ui)}.sp .bE[aria-pressed=true],.sp .bSE[aria-pressed=true]{background:var(--ela)}
 .sp .sug{border:2px dashed var(--ela)}.sp .bM.sug{border-color:var(--ui)}
+.sp .bEM[aria-pressed=true],.sp .bSM[aria-pressed=true]{background:#0c8599}.it .ctl .pcs{width:100%;margin-top:0}.it .ctl .pcs select{flex:none}
 .sp .bX[aria-pressed=true]{background:var(--mut);color:#fff}
 .sp .pin[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .part{font-size:12.5px;color:var(--mut);width:100%}
@@ -494,7 +496,7 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
   <input id="q" type="search" placeholder="Buscar" aria-label="Buscar">
   <div class="seg" role="group" aria-label="Ordem" id="gOrd"><button data-o="rec">Recentes</button><button data-o="old">Antigos</button><button data-o="big">Maior R$</button><button data-o="small">Menor R$</button></div>
 </div>
-<p class="mut" style="font-size:12.5px;margin:2px 2px 0">Toque num gasto para mudar a categoria ou de quem é: <b>Eu</b> · <b style="color:var(--ela)">/</b> meio a meio · <b style="color:var(--ela)" data-pn="ini">C</b> <span data-pn="da">da Clarice</span><span data-moi> · <b style="color:#0c8599">/M</b> meio a meio com o Moisés · <b style="color:#0c8599">Mo</b> do Moisés</span> · 📌 sempre igual.</p>
+<p class="mut" style="font-size:12.5px;margin:2px 2px 0">De quem é cada gasto: <b>Eu</b> só meu · <b style="color:var(--ela)">/</b> meio a meio · <b style="color:var(--ela)" data-pn="ini">C</b> <span data-pn="da">da Clarice</span><span data-moi> · <b style="color:#0c8599">/M</b> meio a meio com o Moisés · <b style="color:#0c8599">Mo</b> do Moisés</span> · <b>—</b> não conta. Toque no gasto para mudar a categoria, repetir sempre 📌 ou apagar.</p>
 <div id="list"><p class="empty">Carregando…</p></div>
 <p style="margin:12px 0 0"><button class="btn2" id="rest" style="width:100%">Marcar o restante como só meu</button></p>
 <div class="menu" style="margin-top:16px">
@@ -1078,11 +1080,12 @@ function row(it){
   const e=eff(it),cat=catOf(it),selCat=rawCatOf(it),pinned=rules[it.key];const[me,ela]=shares(it.v,e.s);
   const tags=[];tags.push('<span class="chip"><i class="dot" style="background:'+col(cat)+'"></i>'+esc(cat)+'</span>');
   if(rowAcc&&rowAcc.get(it))tags.push('<span class="chip">💳 '+esc(rowAcc.get(it))+'</span>');if(it.p)tags.push('<span class="chip">'+esc(it.p)+'</span>');if(it.method)tags.push('<span class="chip">'+esc(it.method)+'</span>');
-  if(isE(e.s))tags.push('<span class="chip" style="color:var(--ela)">'+divT(e.s)+'</span>');if(e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">'+esc(daP())+'</span>');if(e.s==="X")tags.push('<span class="chip">não conta</span>');if(e.s==="EM")tags.push('<span class="chip" style="color:#0c8599">meio a meio · Moisés</span>');if(e.s==="SM")tags.push('<span class="chip" style="color:#0c8599">do Moisés</span>');
+  const mine=!it.partner;if(isE(e.s)&&(!mine||e.s!=="E"))tags.push('<span class="chip" style="color:var(--ela)">'+divT(e.s)+'</span>');if(!mine&&e.s==="SE")tags.push('<span class="chip" style="color:var(--ela)">'+esc(daP())+'</span>');if(!mine&&e.s==="X")tags.push('<span class="chip">não conta</span>');if(!mine&&e.s==="EM")tags.push('<span class="chip" style="color:#0c8599">meio a meio · Moisés</span>');if(!mine&&e.s==="SM")tags.push('<span class="chip" style="color:#0c8599">do Moisés</span>');
   if(e.src==="r")tags.push('<span class="chip">📌</span>');if(it.match)tags.push('<span class="chip" style="color:var(--save)">✓ extrato</span>');if(!e.s)tags.push('<span class="chip" style="color:var(--warn)">revisar</span>');
   return '<div class="it'+(e.s?"":" rv")+(openRow===it.id?" open":"")+'" data-id="'+esc(it.id)+'"><div class="hd"><span class="dt num">'+esc(dm(it.d))+'</span><span class="ds">'+esc(it.desc)+'<small>'+tags.join("")+'</small></span><span class="val num">'+fmt(it.v)+'</span></div>'+
-  (it.partner?'<div class="ctl"><span class="part">sua parte '+fmt(me)+' · quem pagou foi '+esc(aP())+'. Para mudar, '+elaP()+' edita na conta '+(parO()?"dele":"dela")+'.</span></div></div>':'<div class="ctl"><select data-cat aria-label="Categoria">'+CATS.map(c=>'<option'+(c===selCat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select>'+
-  '<span class="sp">'+SPL.filter(x=>moiOn()||(x[0]!=="EM"&&x[0]!=="SM")).map(([k,l,t])=>'<button class="b'+k+(!e.s&&sugOf(it)===k?" sug":"")+'" data-s="'+k+'" title="'+t+'" aria-pressed="'+(k==="E"?isE(e.s):e.s===k)+'">'+l+'</button>').join("")+
+  (it.partner?'<div class="ctl"><span class="part">sua parte '+fmt(me)+' · quem pagou foi '+esc(aP())+'. Para mudar, '+elaP()+' edita na conta '+(parO()?"dele":"dela")+'.</span></div></div>':'<div class="sp own" role="group" aria-label="De quem é">'+SPL.filter(x=>moiOn()||(x[0]!=="EM"&&x[0]!=="SM")).map(([k,l,t])=>'<button class="b'+k+(!e.s&&sugOf(it)===k?" sug":"")+'" data-s="'+k+'" title="'+t+'" aria-pressed="'+(k==="E"?isE(e.s):e.s===k)+'">'+l+'</button>').join("")+'</div>'+
+  '<div class="ctl"><select data-cat aria-label="Categoria">'+CATS.map(c=>'<option'+(c===selCat?" selected":"")+'>'+esc(c)+'</option>').join("")+'</select>'+
+  '<span class="sp">'+
   (it.eid?'<button class="x" data-del title="Apagar lançamento" aria-label="Apagar">'+trash+'</button>':'<button class="pin" data-pin title="Repetir sempre neste estabelecimento" aria-pressed="'+(!!pinned)+'">📌</button>')+'</span>'+
   (isE(e.s)?pcSel(e.s,'data-pcs'):'')+(isE(e.s)||e.s==="SE"?'<span class="part">minha parte '+fmt(me)+' · '+esc(parN())+' '+fmt(ela)+'</span>':'')+'</div></div>');
 }
@@ -1093,8 +1096,8 @@ function setRule(key,val){rules={...rules};if(val)rules[key]=val;else delete rul
 $("#list").addEventListener("click",ev=>{
   const itEl=ev.target.closest(".it");if(!itEl)return;const id=itEl.dataset.id;const b=ev.target.closest("button");
   if(!b){if(ev.target.closest(".hd")){openRow=openRow===id?null:id;itEl.classList.toggle("open",openRow===id);document.querySelectorAll(".it.open").forEach(x=>{if(x!==itEl)x.classList.remove("open")})}return}
-  const it=allItems().find(i=>i.id===id);if(!it)return;openRow=id;
-  if(b.dataset.s){const e=eff(it);if(it.eid){updEntry(it.eid,{s:b.dataset.s});return}setMark(id,{s:e.s===b.dataset.s&&e.src==="m"?null:b.dataset.s})}
+  const it=allItems().find(i=>i.id===id);if(!it)return;if(!b.dataset.s)openRow=id;
+  if(b.dataset.s){const e=eff(it);toast(it.desc+": "+(e.s===b.dataset.s&&e.src==="m"&&!it.eid?"desmarcado":SPL.find(x=>x[0]===b.dataset.s)[2].replace(/^./,c=>c.toLowerCase())+" ✓"));if(it.eid){updEntry(it.eid,{s:b.dataset.s});return}setMark(id,{s:e.s===b.dataset.s&&e.src==="m"?null:b.dataset.s})}
   else if(b.hasAttribute("data-del"))armDel(b,"e"+it.eid,()=>delEntry(it.eid));
   else if(b.hasAttribute("data-pin")){if(rules[it.key]){setRule(it.key,null);toast("Regra removida: "+it.desc)}
     else{const e=eff(it);if(!e.s){toast("Escolha de quem é antes de fixar 📌");return}setRule(it.key,e.s);toast("📌 "+it.desc+": sempre "+(isE(e.s)?divT(e.s):SPL.find(x=>x[0]===e.s)[2].toLowerCase()))}}
@@ -1695,7 +1698,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231530";
+const APP_VER="202612231545";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
