@@ -77,6 +77,10 @@ details.box .in{padding:0 16px 16px}
   <p class="mut" id="lMsg" role="status" style="font-size:14px"></p>
 </form></div>
 
+<div id="oa" hidden role="dialog" aria-modal="true" aria-labelledby="oaT" style="position:fixed;inset:0;z-index:59;background:var(--bg);overflow:auto;padding:24px"><style>#oa[hidden]{display:none}</style><div style="max-width:400px;margin:8vh auto 0;display:grid;gap:14px"><div style="font-size:44px">✳️ ↔ 🎯</div><h1 id="oaT" style="font-size:24px">Conectar seu Claude ao Finances?</h1><p class="mut" id="oaQ" style="margin:0"></p>
+<div class="card"><b>Ele vai poder</b><p style="margin:6px 0 12px">Ver, lançar, corrigir e apagar os seus gastos e guardar suas regras.</p><b>Ele não vai poder</b><p style="margin:6px 0 0">Ver a conta da outra pessoa, seu salário ou seu saldo, nem mexer no app.</p></div>
+<p class="mut" style="font-size:13.5px;margin:0">Vai para <b>claude.ai</b> e usa o limite do seu plano do Claude. Só permita se foi você que começou agora. Dá para cancelar quando quiser em Início → Conectar ao meu Claude.</p>
+<button class="btn" type="button" id="oaY" style="min-height:54px">Permitir</button><button class="btn2" type="button" id="oaN">Agora não</button><p id="oaM" role="status" style="margin:0;font-size:14px"></p></div></div>
 <div id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutT">
 <style>
 #tut{position:fixed;inset:0;z-index:58;background:var(--bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 18px)}
@@ -440,12 +444,12 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 <style>.pcs{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}.pcs span{flex:1}.pcs select{width:auto;min-height:40px;padding:4px 30px 4px 12px}</style>
 <section class="tab" id="t-claude"><div class="card" id="clBox">
 <div class="note" style="--c:var(--warn);margin:0 0 12px"><b>Usa o limite do seu plano do Claude.</b> O extrato é lido pelo Claude, fora deste app. Ele pode lançar, corrigir e apagar os <b>seus</b> gastos e guardar suas regras, sempre pedindo o seu ok. O que ele apaga vai para a lixeira, aqui embaixo. Ele não mexe no app nem na conta da outra pessoa.</div>
-<div id="clOn" hidden><p style="margin:0 0 10px">✓ Você já tem uma chave ativa.</p><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir o Claude</a><button class="btn2" type="button" id="clMsg" style="width:100%;margin-top:8px">Copiar pedido pronto</button></div>
-<p class="mut" style="font-size:14px;margin:12px 0 6px">Para conectar, uma vez só:</p>
+<div id="clOn" hidden><p style="margin:0 0 10px">✓ Seu Claude está conectado.</p><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Abrir o Claude</a><button class="btn2" type="button" id="clMsg" style="width:100%;margin-top:8px">Copiar pedido pronto</button></div>
+<div id="clNew"><a class="btn" id="clGo" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:54px">Conectar ao Claude</a><ol class="mut" style="font-size:14px;margin:12px 0;padding-left:20px;display:grid;gap:6px"><li>O Claude abre com tudo preenchido. Toque em <b>Continuar</b> e <b>Adicionar</b>.</li><li>Toque em <b>Conectar</b>, se ele pedir.</li><li>Volta para cá: toque em <b>Permitir</b>. Pronto.</li></ol></div><details style="margin-top:10px"><summary class="mut" style="font-size:13px;cursor:pointer">Não funcionou? Conectar com chave</summary><p class="mut" style="font-size:14px;margin:12px 0 6px">Para conectar, uma vez só:</p>
 <ol class="mut" style="font-size:14px;margin:0 0 12px;padding-left:20px;display:grid;gap:6px"><li>Toque em <b>Gerar chave do Claude</b> abaixo.</li><li>Abra <a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">claude.ai/customize/connectors</a> no navegador e toque em <b>Add</b> e <b>Add custom connector</b> (Adicionar conector personalizado).</li><li>Cole o <b>endereço</b>.</li><li>Em <b>Sign-in method</b> (forma de entrar), escolha <b>API key</b>, cole a <b>chave</b> e deixe <b>Authorization: Bearer</b>.</li></ol>
 <button class="btn2" type="button" id="clGen" style="width:100%">Gerar chave do Claude</button>
 <div id="clKey" hidden style="margin-top:10px;display:grid;gap:8px"></div>
-<button class="btn2" type="button" id="clOff" hidden style="width:100%;margin-top:8px;color:var(--bad)">Cancelar acesso do Claude</button>
+</details><button class="btn2" type="button" id="clOff" hidden style="width:100%;margin-top:8px;color:var(--bad)">Cancelar acesso do Claude</button>
 </div><div id="lxBox" hidden><h2>Apagados pelo Claude</h2><div class="card" id="lxL" style="padding:4px 16px"></div></div></section>
 <section class="tab" id="t-extrato">
 <style>.xi{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.xi:last-child{border:0}.xi .row{gap:10px;align-items:flex-start}.xi input[type=checkbox]{-webkit-appearance:auto;appearance:auto;accent-color:var(--save);width:22px;height:22px;min-height:0;flex:none;margin:2px 0 0}.xi.off{opacity:.55}.xi select{min-height:38px;font-size:14px;padding:4px 30px 4px 10px;width:100%}.xi .xc{display:grid;gap:8px}.xi .seg{width:100%}.xi .seg button{font-size:13px;min-height:38px;padding:0 4px;white-space:nowrap}.xi small{display:block}#clKey[hidden]{display:none!important}</style>
@@ -1244,9 +1248,9 @@ $("#rgF").addEventListener("submit",ev=>{ev.preventDefault();const t=$("#rgT").v
 $("#rgL").addEventListener("click",ev=>{const b=ev.target.closest("[data-rgdel]");if(b)armDel(b,"rg"+b.dataset.rgdel,()=>{PR=PR.filter((_,i)=>i!==+b.dataset.rgdel);saveRules()})});
 // ---------- conector do Claude ----------
 const CL_URL=SB_CON();function SB_CON(){return"https://toekanwxeppwjhopqprz.supabase.co/functions/v1/conector"}
-let clOn=null;function clPaint(){$("#clOn").hidden=!clOn;$("#clOff").hidden=!clOn;$("#clGen").textContent=clOn?"Gerar outra chave (cancela a atual)":"Gerar chave do Claude"}
+let clOn=null;function clPaint(){$("#clOn").hidden=!clOn;$("#clNew").hidden=!!clOn;$("#clOff").hidden=!clOn;$("#clGen").textContent=clOn?"Gerar outra chave (cancela a anterior)":"Gerar chave do Claude"}
 async function clCheck(){if(!sb)return;try{const{data,error}=await sb.rpc("conector_ativo");if(!error){clOn=!!data;clPaint()}}catch(_){}}
-let LX=[],clSeen=false;
+let LX=[],clSeen=false;$("#clGo").href="https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Finances&connectorUrl="+encodeURIComponent(CL_URL);
 function renderClaude(){if(!clSeen){clSeen=true;clCheck()}const L=[...LX].sort((a,b)=>String(b.apagado).localeCompare(String(a.apagado))).slice(0,30);$("#lxBox").hidden=!L.length;$("#lxL").innerHTML=L.map(e=>'<div class="lrow"><div class="t"><b>'+esc(e.desc)+'</b><small>'+esc(dm(e.d))+' · '+fmt(e.v)+'</small></div><button class="btn2" type="button" data-lx="'+esc(e.id)+'">Restaurar</button></div>').join("")}
 $("#lxL").addEventListener("click",async ev=>{const b=ev.target.closest("[data-lx]");if(!b||!db)return;const e=LX.find(x=>x.id===b.dataset.lx);if(!e)return;const{id,apagado,...d}=e;await db.doc("entries/"+id).set(d);await db.doc("lixeira/"+id).delete();toast("Gasto restaurado ✓")});
 $("#clGen").onclick=async()=>{const b=$("#clGen");b.disabled=true;try{const by=crypto.getRandomValues(new Uint8Array(24)),k="fcl_"+btoa(String.fromCharCode(...by)).replace(/\+/g,"-").replace(/\//g,"_"),hb=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)),h=[...new Uint8Array(hb)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -1675,7 +1679,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231310";
+const APP_VER="202612231430";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -2025,7 +2029,7 @@ function tutClose(){$("#tut").hidden=true;try{if($("#tutNo").checked)localStorag
 $("#tutNext").onclick=()=>{if(tutI<TUT.length-1){tutI++;tutRender()}else tutClose()};
 $("#tutBack").onclick=()=>{if(tutI>0){tutI--;tutRender()}};
 $("#tutSkip").onclick=tutClose;
-function tutMaybe(){let seen=false;try{seen=localStorage.getItem("fin_tut")==="1"}catch(_){}if(!seen&&cfg.profileDone&&$("#ob").style.display==="none"&&$("#tut").hidden)tutOpen(false)}
+function tutMaybe(){let seen=false;try{seen=localStorage.getItem("fin_tut")==="1"}catch(_){}if(!seen&&cfg.profileDone&&$("#ob").style.display==="none"&&$("#tut").hidden&&!OA)tutOpen(false)}
 // ---------- moeda-guardiã ----------
 let bigCur=null,bigAnim=null;
 function countBig(v){const el=$("#hLeft");el.style.color=v<0?"var(--bad)":"";if(HIDE||bigCur===null||matchMedia("(prefers-reduced-motion: reduce)").matches){bigCur=v;el.textContent=fmt(v);return}
@@ -2133,6 +2137,16 @@ function makeDb(household){initPar(household);
   setInterval(()=>{if(outbox.length||!NET.online)retry()},30000);
   return{db,load,fromLocal,retry,offline,pending:()=>outbox.length};
 }
+// ---------- pedido de conexão vindo do Claude ----------
+const OA=(()=>{const q=new URLSearchParams(location.search);if(q.get("response_type")!=="code")return null;const o={ret:q.get("redirect_uri")||"",st:q.get("state")||"",ch:q.get("code_challenge")||"",res:(q.get("resource")||CL_URL).replace(/\/$/,"")};
+  o.ok=o.ret==="https://claude.ai/api/mcp/auth_callback"&&q.get("code_challenge_method")==="S256"&&/^[\w-]{43}$/.test(o.ch)&&o.res===CL_URL&&window.top===window.self;return o})();
+async function oaStart(){if(!OA)return;$("#oa").hidden=false;const M=$("#oaM"),fim=()=>{history.replaceState(null,"",location.pathname);location.reload()};$("#oaN").onclick=()=>{if(!OA.ok){fim();return}location.replace(OA.ret+"?error=access_denied&state="+encodeURIComponent(OA.st))};
+  if(!OA.ok){$("#oaY").hidden=true;$("#oaQ").textContent="Este pedido de conexão não é válido. Comece de novo pelo botão do app.";return}
+  let s=null;try{({data:{session:s}}=await sb.auth.getSession())}catch(_){}
+  if(!s){$("#oa").hidden=true;$("#login").style.display="";$("#lMsg").textContent="Entre com a sua conta do Finances para conectar o Claude.";return}
+  $("#oaQ").textContent="Conta do Finances: "+((s.user&&s.user.email)||"a sua");
+  $("#oaY").onclick=async()=>{$("#oaY").disabled=true;M.textContent="Conectando…";try{const c=[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join(""),h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(c)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+    const{error}=await sb.rpc("conector_permitir",{p_codigo_hash:h,p_desafio:OA.ch,p_retorno:OA.ret});if(error)throw error;location.replace(OA.ret+"?code="+c+"&state="+encodeURIComponent(OA.st))}catch(e){$("#oaY").disabled=false;M.textContent="Não consegui conectar. Verifique a internet e tente de novo."}}}
 let DB=null;
 setInterval(()=>{if(document.visibilityState==="visible"&&navigator.onLine)loadPar()},45000);
 function openOffline(){const hh=lsGet(LS_HH,null);if(!hh)return null;const D=makeDb(hh);if(!D.fromLocal())return null;D.offline();$("#login").style.display="none";DB=D;return D}
@@ -2198,11 +2212,11 @@ function start(d){db=d;clearTimeout(T0);
   db.doc("budget/main").onSnapshot(s=>{limits={...((s.exists&&s.data().limits)||{})};refresh()},err);
   db.doc("settings/main").onSnapshot(s=>{if(s.exists)cfg={...cfg,...s.data()};refresh();let pd=false;try{pd=localStorage.getItem("fin_pd")==="1"}catch(_){}
     if(cfg.profileDone){try{localStorage.setItem("fin_pd","1")}catch(_){}if($("#ob").style.display!=="none"&&OB&&!OB.manual)obClose();if(window.__srv)setTimeout(tutMaybe,600)}
-    else if(!pd&&!obShown&&window.__srv)setTimeout(()=>{if(!obShown&&!cfg.profileDone&&window.__srv)obOpen()},300)},err);
+    else if(!pd&&!obShown&&window.__srv)setTimeout(()=>{if(!obShown&&!cfg.profileDone&&window.__srv&&!OA)obOpen()},300)},err);
 }
 (async()=>{
   T0=setTimeout(()=>status("Os dados ainda não chegaram. Verifique a conexão; o app continua tentando.",true),10000);
-  const d=await boot();if(!d){clearTimeout(T0);return}start(d);
+  const d=await boot();oaStart();if(!d){clearTimeout(T0);return}start(d);
 })();
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
