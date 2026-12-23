@@ -517,10 +517,12 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 </div></section>
 <section class="tab" id="t-conferencia"><div class="card"><div id="outside"></div><div id="recon"></div></div></section>
 <section class="tab" id="t-atalho"><div class="card">
-  <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você escreve <b>ifood 105 meio a meio</b> e pronto, sem abrir nada.</p>
+  <p class="mut" style="font-size:14px;margin:0 0 12px">Dois toques nas costas do iPhone abrem uma caixinha: você diz o que foi, o valor e de quem é, sem abrir nada. Sai no crédito; se for outra forma, escreva junto: <b>uber pix</b>.</p>
   <ol style="margin:0;padding-left:20px;display:grid;gap:14px;font-size:15px">
     <li><b>Gere a sua chave</b><br><button class="btn2" id="scGen" type="button" style="margin-top:8px">Gerar minha chave</button><div id="scKey" style="display:none;margin-top:8px"><input id="scKeyV" readonly aria-label="Sua chave" style="font:14px ui-monospace,monospace"><button class="btn" id="scCopy" type="button" style="width:100%;margin-top:8px">Copiar chave</button><p class="mut" style="font-size:12.5px;margin:6px 0 0">Ela aparece só agora. Gerar de novo cancela a anterior.</p></div></li>
-    <li><b>Monte o atalho</b> no app Atalhos: toque em <b>+</b> e adicione 3 ações, buscando por estas palavras:<ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:10px"><li>"<b>entrada</b>": Solicitar/Pedir Entrada, tipo Texto. Pergunta: <i>Gastou com quê?</i></li><li>"<b>conteúdo url</b>": Obter Conteúdo de URL. Cole o endereço, toque na seta e escolha Método <b>POST</b> e Corpo <b>JSON</b>. Adicione 2 campos de texto: <code>token</code> com a chave e <code>texto</code> com a variável Entrada Fornecida.<button class="btn2" id="scUrl" type="button" style="width:100%;margin-top:8px">Copiar endereço</button></li><li>"<b>notificação</b>": Mostrar Notificação, com a variável Conteúdo da URL.</li></ol><p class="mut" style="font-size:13px;margin:8px 0 0">Dê o nome <b>Lançar gasto</b> e toque nele uma vez para permitir a conexão.</p><span id="scInst" hidden></span></li>
+    <li id="scPronto" hidden><b>Instale o atalho</b><br>Toque no botão e em <b>Adicionar Atalho</b>. Quando ele pedir, cole a sua chave.<span id="scInst"></span><p class="mut" style="font-size:13px;margin:8px 0 0">Se ele não pedir a chave, abra o atalho e confira se a do campo <code>token</code> é a sua. Com a chave de outra pessoa, o gasto vai para a conta dela.</p></li>
+    <li id="scMeu" hidden><b>Cole a chave no seu atalho</b><br>O seu é o <b>Lançar Gasto</b>, que já está no iPhone. Abra nos três pontinhos, toque na setinha do bloco verde e cole a chave no campo <code>token</code>. Só precisa fazer isso se gerar uma chave nova.</li>
+    <li id="scMao"><b>Monte o atalho</b> no app Atalhos: toque em <b>+</b> e adicione 3 ações, buscando por estas palavras:<ol style="margin:8px 0 0;padding-left:18px;display:grid;gap:10px"><li>"<b>entrada</b>": Solicitar/Pedir Entrada, tipo Texto. Pergunta: <i>Gastou com quê?</i></li><li>"<b>conteúdo url</b>": Obter Conteúdo de URL. Cole o endereço, toque na seta e escolha Método <b>POST</b> e Corpo <b>JSON</b>. Adicione 2 campos de texto: <code>token</code> com a chave e <code>texto</code> com a variável Entrada Fornecida.<button class="btn2" id="scUrl" type="button" style="width:100%;margin-top:8px">Copiar endereço</button></li><li>"<b>notificação</b>": Mostrar Notificação, com a variável Conteúdo da URL.</li></ol><p class="mut" style="font-size:13px;margin:8px 0 0">Dê o nome <b>Lançar gasto</b> e toque nele uma vez para permitir a conexão.</p></li>
     <li><b>Troque nos dois toques</b>: Ajustes → Acessibilidade → Toque → Tocar Atrás → Toque Duplo → <b>Lançar gasto</b>. Se lá estiver um atalho que abre o app, é ele que deixa lento.</li>
   </ol>
   <details style="margin-top:14px"><summary class="mut" style="font-size:13px;cursor:pointer">Exemplos do que escrever</summary><p class="mut" style="font-size:13.5px;margin:6px 0 0">ifood 105 meio a meio · uber 23,50 pix · mercado 230 dividido débito · presente 80 <span data-pn="low">clarice</span> · farmácia 45<br>Sem dizer de quem é: vale a regra 📌 do lugar, senão só seu. Sem forma de pagamento: crédito.</p></details>
@@ -1719,7 +1721,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231600";
+const APP_VER="202612231615";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -2242,8 +2244,10 @@ $("#lSign").onclick=async()=>{const email=$("#lEmail").value.trim(),pw=$("#lPass
 
 // ---------- atalho iPhone ----------
 const LANCAR_URL=SB_URL+"/functions/v1/lancar";
-function renderSc(){const u=cfg.shortcutUrl;$("#scInst").innerHTML=u?'<a class="btn" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(u)+'">Adicionar atalho ao iPhone</a>':
-  '<span class="mut" style="font-size:13.5px">No app Atalhos, crie um com 3 ações: <b>Pedir Entrada</b> (texto) → <b>Obter Conteúdo do URL</b> (POST, JSON com <code>token</code> = sua chave e <code>texto</code> = Entrada Fornecida) no endereço <code style="word-break:break-all">'+esc(LANCAR_URL)+'</code> → <b>Mostrar Notificação</b> (Conteúdo do URL).</span>'}
+let scUrl="",scBusca=false; // link do atalho pronto: só para quem está logado, nunca no código
+function renderSc(){const meu=parHH==="casa",u=!meu&&/^https:\/\/www\.icloud\.com\/shortcuts\/[0-9a-f]+$/i.test(scUrl)?scUrl:"";$("#scMeu").hidden=!meu;$("#scPronto").hidden=!u;$("#scMao").hidden=meu||!!u;
+  $("#scInst").innerHTML=u?'<a class="btn" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" href="'+esc(u)+'">Adicionar atalho ao iPhone</a>':"";
+  if(!meu&&!u&&!scBusca&&sb&&tab==="atalho"){scBusca=true;sb.rpc("atalho_link").then(({data})=>{if(data){scUrl=data;renderSc()}else scBusca=false},()=>{scBusca=false})}}
 $("#scGen").onclick=async()=>{const b=$("#scGen");b.disabled=true;b.textContent="Gerando…";
   try{const by=crypto.getRandomValues(new Uint8Array(24));const token="fin_"+btoa(String.fromCharCode(...by)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
     const hb=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(token));const hash=[...new Uint8Array(hb)].map(x=>x.toString(16).padStart(2,"0")).join("");
