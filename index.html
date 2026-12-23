@@ -527,7 +527,7 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 </div></section>
 <section class="tab" id="t-cartoes"><div class="card" id="payIn"></div></section>
 <section class="tab" id="t-ajustes"><div class="card">
-  <p class="mut" style="font-size:13px;margin:0 0 8px">Entradas extras do mês (13º, bônus, freela, reembolso). O salário entra sozinho todo mês.</p>
+  <p class="mut" style="font-size:13px;margin:0 0 8px">Entradas extras do mês (13º, bônus, freela, reembolso). O salário entra sozinho todo mês. Também dá para lançar no botão +.</p>
   <form class="inrow" id="fIn" autocomplete="off">
     <input id="iD" placeholder="Descrição" required aria-label="Descrição da entrada">
     <input id="iV" inputmode="decimal" placeholder="Valor" required aria-label="Valor da entrada">
@@ -564,10 +564,22 @@ h2{font-size:19px!important;letter-spacing:-.01em;margin-top:26px!important}
 .who button[aria-pressed=true][data-w=E],.who button[aria-pressed=true][data-w=SE]{background:var(--ela);color:#fff}
 .who button[aria-pressed=true][data-w=M]{background:var(--ui);color:var(--on-ui)}
 #impact{display:none;margin:0 0 12px}
+#fEnt[hidden],#fAdd[hidden],#lExt[hidden]{display:none}#lTipo [data-lt=e][aria-pressed=true]{background:var(--save);color:var(--bg)}
 .leftmini{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin-bottom:12px}
 </style>
 <div class="leftmini card" style="padding:12px 16px;display:grid;gap:6px;justify-content:stretch"><div class="row"><span class="mut grow" id="lLeftT">Pode gastar este mês</span><b class="num" id="lLeft">—</b></div><div class="row" id="lDayRow"><span class="mut grow">Dia a dia hoje</span><b class="num" id="lDay">—</b></div></div>
-<button class="btn2" type="button" data-goto="extrato" style="width:100%;margin:0 0 12px;min-height:48px">📄 Enviar extrato ou fatura do banco</button>
+<div class="seg" id="lTipo" role="group" aria-label="O que vai lançar" style="margin:0 0 12px"><button type="button" data-lt="g" aria-pressed="true" style="min-height:44px">− Gasto</button><button type="button" data-lt="e" aria-pressed="false" style="min-height:44px">+ Entrada</button></div>
+<form id="fEnt" autocomplete="off" hidden>
+  <div class="amt"><small>Quanto entrou</small><input id="eV" inputmode="decimal" placeholder="R$ 0,00" required aria-label="Valor da entrada" style="color:var(--save)"></div>
+  <span class="lbl">De onde veio</span>
+  <input id="eD" placeholder="Ex.: reembolso do escritório" maxlength="60" required aria-label="De onde veio">
+  <div class="cchips" id="eS" role="group" aria-label="Sugestões" style="margin-top:8px"><button type="button">💸 Pix recebido</button><button type="button">↩️ Reembolso</button><button type="button">🎁 Presente</button><button type="button">💼 Trabalho extra</button><button type="button">🏷️ Venda</button><button type="button">💰 13º ou bônus</button></div>
+  <span class="lbl">Data</span>
+  <input id="eDt" type="date" aria-label="Data da entrada">
+  <button class="btn" type="submit" style="width:100%;margin-top:18px;min-height:56px;font-size:17px">Lançar entrada</button>
+  <p class="mut" style="font-size:12.5px;margin:10px 2px 0">O salário do mês já entra sozinho, não lance aqui. Também não lance a parte que outra pessoa te paga de um gasto dividido: esse dinheiro já tem destino, a fatura.</p>
+</form>
+<button class="btn2" type="button" id="lExt" data-goto="extrato" style="width:100%;margin:0 0 12px;min-height:48px">📄 Enviar extrato ou fatura do banco</button>
 <div id="impact" class="note"></div>
 <form id="fAdd" autocomplete="off">
   <div class="amt"><small>Valor</small><input id="fV" inputmode="decimal" placeholder="R$ 0,00" required aria-label="Valor"><div style="display:flex;justify-content:center;align-items:center;gap:10px;min-height:28px"><button type="button" class="btn2" id="fPlus" style="min-height:32px;padding:0 12px;font-size:13px">+ somar outro valor</button><span class="mut num" id="fSum" style="font-size:13px"></span></div></div>
@@ -974,7 +986,8 @@ const delArm={};
 function armDel(btn,key,fn){if(delArm[key]){delete delArm[key];fn();return}delArm[key]=1;const t=btn.innerHTML;btn.textContent="Apagar?";btn.classList.add("arm");setTimeout(()=>{delete delArm[key];if(btn.isConnected){btn.innerHTML=t;btn.classList.remove("arm")}},4000)}
 const trash='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 function entryRow(e){return '<div class="lrow"><div class="ic" style="background:color-mix(in srgb,'+col(e.cat)+' 22%,var(--card))">'+cico(e.cat)+'</div><div class="t"><b>'+esc(e.desc)+'</b><small>'+esc(dm(e.d))+' · '+esc(e.cat)+' · '+(isE(e.s)?divT(e.s):e.s==="SE"?daP():e.s==="EM"?"meio a meio com o Moisés":e.s==="SM"?"do Moisés":"só meu")+(e.match?" · ✓":"")+'</small></div><span class="v num">'+fmt(e.v)+'</span><button class="x xg" data-rdel="'+esc(e.id)+'" aria-label="Apagar">'+trash+'</button></div>'}
-function recentList(n){const l=[...entries].sort((a,b)=>(b.at||b.d)>(a.at||a.d)?1:-1).slice(0,n);return l.length?l.map(entryRow).join(""):'<p class="empty" style="padding:14px">Nada lançado ainda. Toque no + para começar.</p>'}
+function incRow(i){return '<div class="lrow"><div class="ic" style="background:color-mix(in srgb,var(--save) 22%,var(--card));color:var(--save);font-weight:800">+</div><div class="t"><b>'+esc(i.desc)+'</b><small>'+esc(dm(i.d))+' · entrada</small></div><span class="v num" style="color:var(--save)">+'+fmt(i.v)+'</span><button class="x xg" data-irdel="'+esc(i.id)+'" aria-label="Apagar">'+trash+'</button></div>'}
+function recentList(n){const l=[...entries.map(e=>[e,entryRow]),...income.map(e=>[e,incRow])].sort((a,b)=>String(b[0].at||b[0].d).localeCompare(String(a[0].at||a[0].d))).slice(0,n);return l.length?l.map(x=>x[1](x[0])).join(""):'<p class="empty" style="padding:14px">Nada lançado ainda. Toque no + para começar.</p>'}
 
 // ---------- INÍCIO ----------
 function renderInicio(){
@@ -1280,10 +1293,18 @@ $("#clOff").onclick=ev=>armDel(ev.currentTarget,"clOff",async()=>{try{const{erro
 $("#clMsg").onclick=async()=>{try{await navigator.clipboard.writeText("Leia o extrato que anexei e lance os gastos no Finances. Confira antes o que já existe, me mostre a lista e pergunte o que é dividido com "+aP()+" antes de salvar.");toast("Pedido copiado ✓ Cole no Claude e anexe o extrato.")}catch(_){toast("Não consegui copiar")}};
 
 // ---------- ajustes ----------
-$("#fIn").addEventListener("submit",async ev=>{ev.preventDefault();const v=num($("#iV").value),desc=$("#iD").value.trim(),d=$("#iDt").value||today();
-  if(!(v>0)||!desc){toast("Preencha descrição e valor");return}if(!db)return;
-  try{await db.collection("income").doc().set({ym:d.slice(0,7),d,desc,v:r2(v),at:new Date().toISOString()});$("#iV").value="";$("#iD").value="";toast("Entrada adicionada em "+labelYm(d.slice(0,7)))}catch(e){toast("Não consegui salvar")}});
-$("#inList").addEventListener("click",ev=>{const b=ev.target.closest("[data-idel]");if(b)armDel(b,"i"+b.dataset.idel,()=>{const id=b.dataset.idel;income=income.filter(x=>x.id!==id);rebuild();render();if(db)queue("income/"+id,()=>db.doc("income/"+id).delete())})});
+async function addIncome(v,desc,d){if(!(v>0)||!desc){toast(v>0?"Diga de onde veio":"Digite o valor");return false}if(!db){toast("Sem conexão agora");return false}
+  const data={ym:d.slice(0,7),d,desc,v:r2(v),cx:true,at:new Date().toISOString()};
+  try{const ref=db.collection("income").doc();await ref.set(data);income=[...income.filter(x=>x.id!==ref.id),{...data,id:ref.id}];rebuild();render();toast("Entrada de "+fmt(data.v)+(d>today()?" anotada: soma no saldo em "+dm(d):" lançada ✓"));return true}catch(e){toast("Não consegui salvar");return false}}
+$("#fIn").addEventListener("submit",async ev=>{ev.preventDefault();if(await addIncome(num($("#iV").value),$("#iD").value.trim(),$("#iDt").value||today())){$("#iV").value="";$("#iD").value=""}});
+$("#fEnt").addEventListener("submit",async ev=>{ev.preventDefault();if(await addIncome(num($("#eV").value),$("#eD").value.trim(),$("#eDt").value||today())){$("#eV").value="";$("#eD").value="";$("#eDt").value=today();document.activeElement?.blur?.();window.scrollTo({top:0,behavior:"smooth"});if(navigator.vibrate)navigator.vibrate(15)}});
+$("#eS").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)$("#eD").value=b.textContent.replace(/^\S+\s/,"")});
+$("#eDt").value=today();
+function setTipo(t,foco){const e=t==="e";$("#fEnt").hidden=!e;$("#fAdd").hidden=e;$("#lExt").hidden=e;$("#impact").style.display="none";$("#bigHint").style.display="none";document.querySelectorAll("#lTipo button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lt===t));if(foco)$(e?"#eV":"#fV").focus()}
+$("#lTipo").addEventListener("click",ev=>{const b=ev.target.closest("[data-lt]");if(b)setTipo(b.dataset.lt,true)});
+function delIncome(id){income=income.filter(x=>x.id!==id);rebuild();render();if(db)queue("income/"+id,()=>db.doc("income/"+id).delete());toast("Entrada apagada")}
+$("#inList").addEventListener("click",ev=>{const b=ev.target.closest("[data-idel]");if(b)armDel(b,"i"+b.dataset.idel,()=>delIncome(b.dataset.idel))});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-irdel]");if(b)armDel(b,"i"+b.dataset.irdel,()=>delIncome(b.dataset.irdel))});
 function saveCfg(patch){cfg={...cfg,...patch};render();if(db)queue("settings/main",()=>upsert("settings/main",patch))}
 $("#fCfg").addEventListener("submit",ev=>{ev.preventDefault();const i=num($("#cInc").value),p=num($("#cPct").value),r=num($("#cRes").value);
   saveCfg({income:i>=0?r2(i):cfg.income,savePct:p>=0?p:cfg.savePct,reserveMonths:r>0?r:cfg.reserveMonths,payMode:$("#cPay").value});document.activeElement.blur();toast("Ajustes salvos")});
@@ -1698,7 +1719,7 @@ paintEye();
 applyTheme();$("#themeBtn").onclick=()=>{const d=!document.documentElement.classList.contains("dark");try{localStorage.setItem("fin_theme",d?"dark":"light")}catch(_){}applyTheme();if(navigator.vibrate)navigator.vibrate(8)};
 
 // ---------- atualizar (botão + puxar para baixo) ----------
-const APP_VER="202612231545";
+const APP_VER="202612231600";
 let syncing=false;
 const verTxt=v=>v.slice(6,8)+"/"+v.slice(4,6)+" "+v.slice(8,10)+":"+v.slice(10,12);
 setTimeout(()=>{const v=$("#verLine");if(v)v.textContent="Versão do app: "+verTxt(APP_VER)},0);
@@ -1963,7 +1984,8 @@ function cardShare(ym){if(!months[ym])return{card:0,fin:0,fin2:0};const V=monthV
   for(const x of committedItems(ym)){if(x.fin){fin+=x.v;if(x.nosave)fin2+=x.v}else card+=x.v}return{card,fin,fin2}}
 function cashView(){const K=cfg.cash;if(!K||!(+K.v>=0)||!K.d)return null;const now=today().slice(0,7);let out=0;
   for(const e of entries){if(!e.d||e.d<=K.d||e.fin)continue;const m=String(e.method||"");if(!m||/cr[eé]d/i.test(m))continue;out+=+e.v||0}
-  const saldo=(+K.v)-out,nx=K.next||{},inc=+nx.v||0,res=[],mn=ym=>MES[+ym.slice(5,7)-1].toLowerCase(),pay=payCfg();
+  let ent=0;for(const i of income)if(i.cx&&i.d&&i.d<=today()&&(i.d>K.d||(i.d===K.d&&String(i.at||"")>String(K.at||""))))ent+=+i.v||0; // entradas depois do último saldo
+  const saldo=(+K.v)-out+ent,nx=K.next||{},inc=+nx.v||0,res=[],mn=ym=>MES[+ym.slice(5,7)-1].toLowerCase(),pay=payCfg();
   const dueMax=Math.max(0,...pay.cards.map(c=>+c.due||0)),dnow=new Date().getDate();
   if(dueMax&&dnow<=dueMax+2){const pv=idxYm(ymIdx(now)-1),p=cardShare(pv);if(p.card>0.5)res.push({n:"Faturas de "+mn(pv)+" (sua parte)",v:p.card});if(p.fin-p.fin2>0.5)res.push({n:"Carro ("+mn(pv)+")",v:p.fin-p.fin2});if(p.fin2>0.5)res.push({n:"Seguro ("+mn(pv)+")",v:p.fin2})}
   const cs=cardShare(now);res.push({n:"Faturas do cartão (sua parte)",v:cs.card,sub:"compras de "+mn(now)+" + parcelas"});
@@ -2099,7 +2121,7 @@ function view(t,anim,y){tab=t;const root=ROOTS.includes(t);if(root)nr=t;
   document.querySelector("header.top").classList.toggle("sub",!root);
   $("#msel").style.display=COMMES.includes(t)?"":"none";$("#ttl").textContent=t==="inicio"?greet():TT[t];$("#ttl").style.fontSize=t==="inicio"?"18px":"";
   if(t==="inicio"){try{if(sessionStorage.getItem("fin_spin")){sessionStorage.removeItem("fin_spin");setTimeout(coinSpin,350)}}catch(_){}}
-  render();window.scrollTo(0,y||0);if(t==="lancar"&&!y)setTimeout(()=>{if(tab==="lancar")$("#fV").focus()},80)}
+  if(t==="lancar"&&!y)setTipo("g");render();window.scrollTo(0,y||0);if(t==="lancar"&&!y)setTimeout(()=>{if(tab==="lancar")$("#fV").focus()},80)}
 function showTab(t){t=okT(t);
   if(ROOTS.includes(t)){const n=nd;nd=0;view(t);if(n>0&&!goRoot){goRoot=true;history.go(-n)}else if(!goRoot&&!authH())history.replaceState(navSt(),"","#"+t);return}
   if(t===tab){view(t,"nno");return}
